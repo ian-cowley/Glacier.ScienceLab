@@ -62,18 +62,49 @@
   <header>
     <div class="kicker">Ian Cowley · Zero-CDN Science &amp; AI Exhibition</div>
     <h1>Glacier.ScienceLab</h1>
-    <p>Eight end-to-end computational physics suites combining CUDA numerical solvers, scratch-trained neural PDE/geodesic/Hamiltonian surrogates, watertight Sculta CAD sculptures, Blender 5.3 Cycles/EEVEE cinema, and live WebGPU / WebNN / WebGL2 interactive browser labs.</p>
+    <p>Ten end-to-end computational physics suites combining CUDA numerical solvers, scratch-trained neural PDE/geodesic/Hamiltonian/phase-transition surrogates, watertight Sculta CAD sculptures, Blender 5.3 Cycles/EEVEE cinema, and live WebGPU / WebNN / WebGL2 interactive browser labs.</p>
     <div class="top-links">
       <a class="pill" href="https://github.com/ian-cowley/Glacier.ScienceLab">GitHub Repository</a>
-      <a class="pill" href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v2.1.0">v2.1.0 Release (Poincaré)</a>
-      <a class="pill" href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v2.0.0">v2.0.0 Release (Laplace &amp; Maxwell)</a>
-      <a class="pill" href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v1.0.0">v1.0.0 Release (Suites #1–#5)</a>
-      <a class="pill" href="orbital_harmonics.html">Orbital Harmonics (3-Body)</a>
-      <a class="pill" href="chladni_resonance_lab.html">Chladni Resonance Lab</a>
+      <a class="pill" href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v3.0.0">v3.0.0 (Boltzmann &amp; Alfvén)</a>
+      <a class="pill" href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v2.1.0">v2.1.0 (Poincaré)</a>
+      <a class="pill" href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v2.0.0">v2.0.0 (Laplace &amp; Maxwell)</a>
+      <a class="pill" href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v1.0.0">v1.0.0 (Suites #1–#5)</a>
     </div>
   </header>
 
   <section class="grid">
+    <article class="card">
+      <img src="project_alfven/cinema/alfven_stellarator_cycles.png" alt="Project Alfvén Stellarator Fusion Torus" />
+      <div class="card-body">
+        <div class="tag">Plasma MHD · 3.7× Neural Speedup</div>
+        <h2>PROJECT ALFVÉN</h2>
+        <p>512² 2/3 de-aliased spectral MHD (Orszag–Tang vortex, C^∞ periodic Harris sheet magnetic reconnection plasmoids), ALFVEN-FNO2d (0.0496 rel-L2, 3.7× speedup), and glowing plasma torus inside 12 twisted copper coils.</p>
+        <div class="links">
+          <a class="primary" href="project_alfven/alfven_mhd_studio.html">Open MHD Studio</a>
+          <a href="project_alfven/colab/alfven_mhd_still_4k.png">4K Gallery</a>
+          <a href="project_alfven/colab/alfven_mhd_plate_4k.png">MHD Plate</a>
+          <a href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v3.0.0/alfven_mhd_4k.mp4">4K Film</a>
+          <a href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v3.0.0/alfven_stellarator_turntable.mp4">Turntable</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <img src="project_boltzmann/cinema/boltzmann_lattice_cycles.png" alt="Project Boltzmann Topological XY Vortex" />
+      <div class="card-body">
+        <div class="tag">StatMech · T_c Discovered ±0.017</div>
+        <h2>PROJECT BOLTZMANN</h2>
+        <p>512² CUDA checkerboard Metropolis 2D Ising &amp; XY BKT vortices (+1028/-1028 neutral charge), BOLTZMANN-CNN (99.69% phase acc, T_c=2.2862 vs Onsager 2.2692), and concentric +1 XY vortex dipole array CAD.</p>
+        <div class="links">
+          <a class="primary" href="project_boltzmann/boltzmann_statmech_studio.html">Open Ising/XY Studio</a>
+          <a href="project_boltzmann/colab/boltzmann_statmech_still_4k.png">4K Gallery</a>
+          <a href="project_boltzmann/colab/boltzmann_statmech_plate_4k.png">StatMech Plate</a>
+          <a href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v3.0.0/boltzmann_statmech_4k.mp4">4K Film</a>
+          <a href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v3.0.0/boltzmann_lattice_turntable.mp4">Turntable</a>
+        </div>
+      </div>
+    </article>
+
     <article class="card">
       <img src="project_poincare/colab/poincare_chaos_still_4k.png" alt="Project Poincaré Chaos Fractals and Strange Attractors" />
       <div class="card-body">

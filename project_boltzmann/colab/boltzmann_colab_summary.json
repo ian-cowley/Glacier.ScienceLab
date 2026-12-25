@@ -1,0 +1,24 @@
+{
+  "project": "PROJECT BOLTZMANN",
+  "gpu_name": "Tesla T4",
+  "film_resolution": "3840x2160 @ 30fps (16.0s, 480 frames)",
+  "still_resolution": "3840x2160 (2x2 Ising & BKT XY gallery)",
+  "still_render_s": 3.47,
+  "anim_render_s": 143.22,
+  "total_wall_s": 168.72,
+  "mp4_bytes": 335305163,
+  "still_bytes": 11323195,
+  "cnn": {
+    "params": 41586,
+    "train_samples": 1280,
+    "test_samples": 320,
+    "dataset_gen_s": 7.99,
+    "train_s": 7.21,
+    "temp_mae": 0.0523,
+    "temp_r2_pct": 98.84,
+    "phase_acc_pct": 99.69,
+    "tc_onsager": 2.2692,
+    "tc_discovered": 2.2862,
+    "tc_abs_err": 0.017
+  }
+}

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PROJECT BOLTZMANN — 2D Ising &amp; XY BKT Vortex Studio</title>
+<style>
+  :root { --bg: #050912; --panel: rgba(9, 15, 28, 0.88); --border: rgba(104, 224, 250, 0.28); --gold: #f6bd60; --cyan: #6ad4ff; --mint: #72f0be; --text: #eef3fc; --muted: #98aecb; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; height: 100vh; display: flex; }
+  canvas#cv { flex: 1; display: block; image-rendering: pixelated; cursor: crosshair; background: #050912; }
+  .hud { position: fixed; top: 18px; left: 18px; width: 320px; background: var(--panel); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; box-shadow: 0 18px 46px rgba(0,0,0,0.52); z-index: 10; }
+  .kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--cyan); }
+  h1 { font-size: 19px; margin: 3px 0 6px; }
+  .sub { font-size: 11.5px; color: var(--muted); line-height: 1.4; margin-bottom: 12px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+  .tab { flex: 1; border: 1px solid rgba(255,255,255,0.14); background: rgba(18, 28, 48, 0.85); color: var(--muted); font-size: 11.5px; font-weight: 700; padding: 7px 8px; border-radius: 9px; cursor: pointer; }
+  .tab.active { border-color: var(--cyan); color: var(--cyan); background: rgba(106, 212, 255, 0.12); }
+  .ctrl { margin-bottom: 10px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .ctrl span { color: var(--gold); font-variant-numeric: tabular-nums; font-weight: 700; }
+  input[type=range] { width: 100%; accent-color: var(--cyan); }
+  .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  button.act { flex: 1; min-width: 84px; padding: 7px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700; border: 1px solid rgba(106,212,255,0.45); background: rgba(106,212,255,0.12); color: var(--cyan); cursor: pointer; }
+  button.act:hover { border-color: var(--gold); color: var(--gold); background: rgba(246,189,96,0.14); }
+  .metrics { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 11px; }
+  .mbox { background: rgba(6, 11, 22, 0.72); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 6px 8px; }
+  .mbox b { display: block; font-size: 13px; color: var(--mint); font-variant-numeric: tabular-nums; }
+  canvas#spark { width: 100%; height: 52px; margin-top: 10px; border-radius: 8px; background: rgba(6,11,22,0.85); border: 1px solid rgba(255,255,255,0.08); display: block; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud">
+  <div class="kicker">Glacier.ScienceLab · Suite #9</div>
+  <h1>PROJECT BOLTZMANN</h1>
+  <div class="sub">Zero-CDN Metropolis-Hastings 2D Ising (T<sub>c</sub>=2.269) &amp; 2D XY BKT vortices. Drag to paint spins, press <b>M</b> for sound.</div>
+  <div class="tabs">
+    <button class="tab active" id="tabIsing">2D Ising</button>
+    <button class="tab" id="tabXY">XY BKT Vortices</button>
+  </div>
+  <div id="isingCtrl">
+    <div class="ctrl"><label>Temperature T (T<sub>c</sub>=2.269) <span id="vTemp">2.27</span></label><input type="range" id="rTemp" min="0.80" max="4.00" step="0.02" value="2.27" /></div>
+    <div class="ctrl"><label>External Field h <span id="vField">0.00</span></label><input type="range" id="rField" min="-0.60" max="0.60" step="0.02" value="0.00" /></div>
+  </div>
+  <div id="xyCtrl" class="hidden">
+    <div class="ctrl"><label>Temperature T (T<sub>BKT</sub>≈0.89) <span id="vTXY">0.78</span></label><input type="range" id="rTXY" min="0.20" max="1.80" step="0.02" value="0.78" /></div>
+  </div>
+  <div class="btns">
+    <button class="act" id="btnHot">Randomize</button>
+    <button class="act" id="btnQuench">Quench</button>
+    <button class="act" id="btnMute">Sound: Off (M)</button>
+    <button class="act" id="btnSnap">Save PNG</button>
+  </div>
+  <div class="metrics">
+    <div class="mbox">Order |M|<b id="mMag">0.000</b></div>
+    <div class="mbox" id="mLbl2">Onsager M*<b id="mRef">0.000</b></div>
+  </div>
+  <canvas id="spark" width="280" height="52"></canvas>
+</div>
+<script>
+(() => {
+  const TC = 2 / Math.log(1 + Math.SQRT2);
+  const L = 128, N = L * L;
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const off = document.createElement('canvas'); off.width = L; off.height = L;
+  const octx = off.getContext('2d');
+  const img = octx.createImageData(L, L);
+  const sp = document.getElementById('spark').getContext('2d');
+
+  let mode = 'ising', temp = TC, field = 0, tempXY = 0.78;
+  const spins = new Int8Array(N);
+  const theta = new Float32Array(N);
+  const hist = [];
+  let audioCtx = null, muted = true, lastBeep = 0;
+
+  function resize() { cv.width = window.innerWidth; cv.height = window.innerHeight; ctx.imageSmoothingEnabled = false; }
+  window.addEventListener('resize', resize); resize();
+
+  function initHot() {
+    for (let i = 0; i < N; i++) { spins[i] = Math.random() < 0.5 ? -1 : 1; theta[i] = (Math.random() * 2 - 1) * Math.PI; }
+    hist.length = 0;
+  }
+  initHot();
+
+  function onsager(T) {
+    if (T >= TC) return 0;
+    const s = Math.sinh(2 / T);
+    return Math.pow(Math.max(0, 1 - Math.pow(s, -4)), 0.125);
+  }
+  function wrapPi(a) { a = (a + Math.PI) % (2 * Math.PI); return a < 0 ? a + Math.PI : a - Math.PI; }
+
+  let painting = false;
+  cv.addEventListener('pointerdown', e => { painting = true; paintAt(e); });
+  window.addEventListener('pointerup', () => painting = false);
+  cv.addEventListener('pointermove', e => { if (painting) paintAt(e); });
+  function paintAt(e) {
+    const gx = Math.floor(e.clientX / cv.width * L);
+    const gy = Math.floor(e.clientY / cv.height * L);
+    for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+      const x = (gx + dx + L) % L, y = (gy + dy + L) % L;
+      spins[y * L + x] = 1; theta[y * L + x] = 0;
+    }
+  }
+  function toggleMute() {
+    muted = !muted;
+    if (!muted && !audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    document.getElementById('btnMute').textContent = muted ? 'Sound: Off (M)' : 'Sound: On (M)';
+  }
+  window.addEventListener('keydown', e => { if (e.key === 'm' || e.key === 'M') toggleMute(); });
+  function tickSound(val) {
+    if (muted || !audioCtx) return;
+    const now = audioCtx.currentTime; if (now - lastBeep < 0.25) return; lastBeep = now;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'triangle'; o.frequency.value = 180 + val * 360;
+    g.gain.setValueAtTime(0.025, now); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+    o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.2);
+  }
+
+  function stepIsing() {
+    const beta = 1 / temp;
+    for (let k = 0; k < N * 2; k++) {
+      const i = (Math.random() * N) | 0;
+      const x = i % L, y = (i / L) | 0;
+      const nb = spins[y * L + ((x + 1) % L)] + spins[y * L + ((x + L - 1) % L)] + spins[((y + 1) % L) * L + x] + spins[((y + L - 1) % L) * L + x];
+      const s = spins[i];
+      const dE = 2 * s * (nb + field);
+      if (dE <= 0 || Math.random() < Math.exp(-beta * dE)) spins[i] = -s;
+    }
+    let mSum = 0;
+    const d = img.data;
+    const upR = temp < 2 ? 245 : temp < 2.6 ? 108 : 244;
+    const upG = temp < 2 ? 184 : temp < 2.6 ? 228 : 112;
+    const upB = temp < 2 ? 62  : temp < 2.6 ? 250 : 72;
+    for (let i = 0; i < N; i++) {
+      mSum += spins[i];
+      const p = i * 4;
+      if (spins[i] > 0) { d[p] = upR; d[p+1] = upG; d[p+2] = upB; d[p+3] = 255; }
+      else { d[p] = 10; d[p+1] = 19; d[p+2] = 44; d[p+3] = 255; }
+    }
+    const mag = Math.abs(mSum) / N;
+    document.getElementById('mMag').textContent = mag.toFixed(3);
+    document.getElementById('mRef').textContent = onsager(temp).toFixed(3);
+    hist.push(mag); if (hist.length > 140) hist.shift();
+    tickSound(mag);
+  }
+
+  function stepXY() {
+    const beta = 1 / tempXY;
+    for (let k = 0; k < N; k++) {
+      const i = (Math.random() * N) | 0;
+      const x = i % L, y = (i / L) | 0;
+      const t0 = theta[i];
+      const prop = t0 + (Math.random() * 2 - 1) * 0.9;
+      const r = theta[y * L + ((x + 1) % L)], l = theta[y * L + ((x + L - 1) % L)];
+      const dn = theta[((y + 1) % L) * L + x], up = theta[((y + L - 1) % L) * L + x];
+      const eo = -(Math.cos(t0 - r) + Math.cos(t0 - l) + Math.cos(t0 - dn) + Math.cos(t0 - up));
+      const en = -(Math.cos(prop - r) + Math.cos(prop - l) + Math.cos(prop - dn) + Math.cos(prop - up));
+      const dE = en - eo;
+      if (dE <= 0 || Math.random() < Math.exp(-beta * dE)) theta[i] = wrapPi(prop);
+    }
+    const d = img.data; let mx = 0, my = 0;
+    for (let i = 0; i < N; i++) {
+      const a = theta[i] + Math.PI;
+      mx += Math.cos(theta[i]); my += Math.sin(theta[i]);
+      const p = i * 4;
+      d[p] = (0.5 + 0.45 * Math.cos(a - 0.1)) * 200;
+      d[p+1] = (0.46 + 0.42 * Math.cos(a - 2.15)) * 200;
+      d[p+2] = (0.52 + 0.44 * Math.cos(a - 4.25)) * 200;
+      d[p+3] = 255;
+    }
+    octx.putImageData(img, 0, 0);
+    // Overlay glowing +1 gold / -1 cyan topological defects
+    let vp = 0, vn = 0;
+    for (let y = 0; y < L; y++) for (let x = 0; x < L; x++) {
+      const t00 = theta[y * L + x], t10 = theta[y * L + ((x + 1) % L)];
+      const t11 = theta[((y + 1) % L) * L + ((x + 1) % L)], t01 = theta[((y + 1) % L) * L + x];
+      const q = (wrapPi(t10 - t00) + wrapPi(t11 - t10) + wrapPi(t01 - t11) + wrapPi(t00 - t01)) / (2 * Math.PI);
+      if (q > 0.65) { vp++; octx.strokeStyle = '#ffcf38'; octx.beginPath(); octx.arc(x, y, 2.2, 0, 6.28); octx.stroke(); }
+      else if (q < -0.65) { vn++; octx.strokeStyle = '#2ef4ff'; octx.beginPath(); octx.arc(x, y, 2.2, 0, 6.28); octx.stroke(); }
+    }
+    const mag = Math.hypot(mx, my) / N;
+    document.getElementById('mMag').textContent = mag.toFixed(3);
+    document.getElementById('mRef').textContent = `+${vp} / -${vn}`;
+    hist.push(mag); if (hist.length > 140) hist.shift();
+    tickSound(Math.min(1, (vp + vn) / 60));
+  }
+
+  function frame() {
+    if (mode === 'ising') { stepIsing(); octx.putImageData(img, 0, 0); }
+    else stepXY();
+    ctx.drawImage(off, 0, 0, cv.width, cv.height);
+    sp.clearRect(0, 0, 280, 52);
+    sp.strokeStyle = '#72f0be'; sp.lineWidth = 1.6; sp.beginPath();
+    for (let i = 0; i < hist.length; i++) {
+      const px = i * 2, py = 48 - hist[i] * 42;
+      if (i === 0) sp.moveTo(px, py); else sp.lineTo(px, py);
+    }
+    sp.stroke();
+    requestAnimationFrame(frame);
+  }
+
+  const tI = document.getElementById('tabIsing'), tX = document.getElementById('tabXY');
+  tI.onclick = () => { mode = 'ising'; tI.classList.add('active'); tX.classList.remove('active'); document.getElementById('isingCtrl').classList.remove('hidden'); document.getElementById('xyCtrl').classList.add('hidden'); document.getElementById('mLbl2').firstChild.textContent = 'Onsager M*'; };
+  tX.onclick = () => { mode = 'xy'; tX.classList.add('active'); tI.classList.remove('active'); document.getElementById('xyCtrl').classList.remove('hidden'); document.getElementById('isingCtrl').classList.add('hidden'); document.getElementById('mLbl2').firstChild.textContent = 'Vortices +/-'; };
+  document.getElementById('rTemp').oninput = e => { temp = +e.target.value; document.getElementById('vTemp').textContent = temp.toFixed(2); };
+  document.getElementById('rField').oninput = e => { field = +e.target.value; document.getElementById('vField').textContent = field.toFixed(2); };
+  document.getElementById('rTXY').oninput = e => { tempXY = +e.target.value; document.getElementById('vTXY').textContent = tempXY.toFixed(2); };
+  document.getElementById('btnHot').onclick = initHot;
+  document.getElementById('btnQuench').onclick = () => { if (mode === 'ising') { temp = 1.3; document.getElementById('rTemp').value = 1.3; document.getElementById('vTemp').textContent = '1.30'; } else { tempXY = 0.4; document.getElementById('rTXY').value = 0.4; document.getElementById('vTXY').textContent = '0.40'; } };
+  document.getElementById('btnMute').onclick = toggleMute;
+  document.getElementById('btnSnap').onclick = () => { const a = document.createElement('a'); a.download = `boltzmann_${mode}.png`; a.href = cv.toDataURL('image/png'); a.click(); };
+  frame();
+})();
+</script>
+</body>
+</html>

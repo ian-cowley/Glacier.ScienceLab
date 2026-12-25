@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PROJECT ALFVÉN — 2D MHD Plasma &amp; Magnetic Reconnection Studio</title>
+<style>
+  :root { --bg: #050912; --panel: rgba(9, 15, 28, 0.88); --border: rgba(255, 136, 88, 0.30); --gold: #ff9c68; --cyan: #6ad4ff; --mint: #72f0be; --text: #eef3fc; --muted: #98aecb; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; height: 100vh; display: flex; }
+  canvas { flex: 1; display: block; cursor: crosshair; background: #050912; }
+  .hud { position: fixed; top: 18px; left: 18px; width: 320px; background: var(--panel); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; box-shadow: 0 18px 46px rgba(0,0,0,0.52); z-index: 10; }
+  .kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
+  h1 { font-size: 19px; margin: 3px 0 6px; }
+  .sub { font-size: 11.5px; color: var(--muted); line-height: 1.4; margin-bottom: 12px; }
+  .ctrl { margin-bottom: 10px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .ctrl span { color: var(--cyan); font-variant-numeric: tabular-nums; font-weight: 700; }
+  input[type=range] { width: 100%; accent-color: var(--gold); }
+  select { width: 100%; background: #0f1a30; color: var(--text); border: 1px solid rgba(255,255,255,0.16); border-radius: 8px; padding: 6px 8px; font-size: 12px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  button.act { flex: 1; min-width: 84px; padding: 7px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700; border: 1px solid rgba(255,156,104,0.45); background: rgba(255,156,104,0.12); color: var(--gold); cursor: pointer; }
+  button.act:hover { border-color: var(--cyan); color: var(--cyan); background: rgba(106,212,255,0.14); }
+  .metrics { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 11px; }
+  .mbox { background: rgba(6, 11, 22, 0.72); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 6px 8px; }
+  .mbox b { display: block; font-size: 13px; color: var(--mint); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud">
+  <div class="kicker">Glacier.ScienceLab · Suite #10</div>
+  <h1>PROJECT ALFVÉN</h1>
+  <div class="sub">Zero-CDN incompressible 2D MHD plasma simulator (|J<sub>z</sub>| current sheets, A<sub>z</sub> flux lines, ω vorticity). Drag to stir plasma, press <b>M</b> for sound.</div>
+  <div class="ctrl"><label>Preset</label>
+    <select id="sPreset">
+      <option value="ot">Orszag–Tang Vortex</option>
+      <option value="harris">Harris Magnetic Reconnection</option>
+      <option value="alfven">Alfvén Wave Pulse</option>
+    </select>
+  </div>
+  <div class="ctrl"><label>View Field</label>
+    <select id="sView">
+      <option value="jz">Current Density |J_z| + Flux Contours</option>
+      <option value="az">Magnetic Potential A_z</option>
+      <option value="vort">Plasma Vorticity ω</option>
+    </select>
+  </div>
+  <div class="ctrl"><label>Resistivity η <span id="vEta">0.008</span></label><input type="range" id="rEta" min="0.001" max="0.040" step="0.001" value="0.008" /></div>
+  <div class="btns">
+    <button class="act" id="btnReset">Reset</button>
+    <button class="act" id="btnPause">Pause</button>
+    <button class="act" id="btnMute">Sound: Off (M)</button>
+    <button class="act" id="btnSnap">Save PNG</button>
+  </div>
+  <div class="metrics">
+    <div class="mbox">Sim Time<b id="mTime">0.00 s</b></div>
+    <div class="mbox">Peak |J_z|<b id="mJz">0.00</b></div>
+  </div>
+</div>
+<script>
+(() => {
+  const N = 96, NN = N * N, DX = (2 * Math.PI) / N, INV2DX = 0.5 / DX, INV_DX2 = 1 / (DX * DX);
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  const off = document.createElement('canvas'); off.width = N; off.height = N;
+  const octx = off.getContext('2d'), img = octx.createImageData(N, N);
+
+  let vx = new Float32Array(NN), vy = new Float32Array(NN);
+  let az = new Float32Array(NN), azN = new Float32Array(NN), jz = new Float32Array(NN);
+  let w = new Float32Array(NN), wN = new Float32Array(NN), psi = new Float32Array(NN);
+  let preset = 'ot', view = 'jz', eta = 0.008, paused = false, simTime = 0;
+
+  let audioCtx = null, muted = true, lastHum = 0;
+  function toggleMute() {
+    muted = !muted;
+    if (!muted && !audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    document.getElementById('btnMute').textContent = muted ? 'Sound: Off (M)' : 'Sound: On (M)';
+  }
+  window.addEventListener('keydown', e => { if (e.key === 'm' || e.key === 'M') toggleMute(); });
+
+  function resize() { cv.width = window.innerWidth; cv.height = window.innerHeight; }
+  window.addEventListener('resize', resize); resize();
+
+  const idx = (x, y) => ((y + N) % N) * N + ((x + N) % N);
+  function init() {
+    simTime = 0;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const X = x * DX, Y = y * DX, i = y * N + x;
+      if (preset === 'ot') {
+        w[i] = 2 * (Math.cos(X) + Math.cos(Y));
+        az[i] = Math.cos(Y) + 0.5 * Math.cos(2 * X);
+      } else if (preset === 'harris') {
+        const s = 0.35;
+        az[i] = (Math.log(Math.cosh((Y - 0.5 * Math.PI) / s)) - Math.log(Math.cosh((Y - 1.5 * Math.PI) / s))) * 0.14 + 0.22 * Math.cos(X) * Math.sin(Y);
+        w[i] = 0.65 * Math.sin(2 * X) * Math.sin(2 * Y);
+      } else {
+        const dx = X - Math.PI, dy = Y - Math.PI, r2 = dx * dx + dy * dy;
+        az[i] = Math.cos(Y) + 0.85 * Math.exp(-r2 * 1.8);
+        w[i] = 2.6 * Math.exp(-r2 * 2.2) * Math.sin(2 * dx);
+      }
+      psi[i] = 0;
+    }
+    solvePsi();
+  }
+
+  function solvePsi() {
+    // 14 damped Jacobi iterations for fast interactive Poisson inversion -lap(psi) = w
+    for (let it = 0; it < 14; it++) {
+      for (let y = 0; y < N; y++) {
+        const y0 = y * N, yp = ((y + 1) % N) * N, ym = ((y + N - 1) % N) * N;
+        for (let x = 0; x < N; x++) {
+          const xp = (x + 1) % N, xm = (x + N - 1) % N;
+          psi[y0 + x] = 0.25 * (psi[y0 + xp] + psi[y0 + xm] + psi[yp + x] + psi[ym + x] + w[y0 + x] * DX * DX);
+        }
+      }
+    }
+    for (let y = 0; y < N; y++) {
+      const y0 = y * N, yp = ((y + 1) % N) * N, ym = ((y + N - 1) % N) * N;
+      for (let x = 0; x < N; x++) {
+        const xp = (x + 1) % N, xm = (x + N - 1) % N;
+        vx[y0 + x] = (psi[yp + x] - psi[ym + x]) * INV2DX;
+        vy[y0 + x] = -(psi[y0 + xp] - psi[y0 + xm]) * INV2DX;
+        jz[y0 + x] = -(az[y0 + xp] + az[y0 + xm] + az[yp + x] + az[ym + x] - 4 * az[y0 + x]) * INV_DX2;
+      }
+    }
+  }
+
+  function step() {
+    const dt = 0.015;
+    solvePsi();
+    for (let y = 0; y < N; y++) {
+      const y0 = y * N, yp = ((y + 1) % N) * N, ym = ((y + N - 1) % N) * N;
+      for (let x = 0; x < N; x++) {
+        const xp = (x + 1) % N, xm = (x + N - 1) % N, i = y0 + x;
+        const bx = (az[yp + x] - az[ym + x]) * INV2DX;
+        const by = -(az[y0 + xp] - az[y0 + xm]) * INV2DX;
+        const wx = (w[y0 + xp] - w[y0 + xm]) * INV2DX, wy = (w[yp + x] - w[ym + x]) * INV2DX;
+        const jx = (jz[y0 + xp] - jz[y0 + xm]) * INV2DX, jy = (jz[yp + x] - jz[ym + x]) * INV2DX;
+        const lapW = (w[y0 + xp] + w[y0 + xm] + w[yp + x] + w[ym + x] - 4 * w[i]) * INV_DX2;
+        const lapA = (az[y0 + xp] + az[y0 + xm] + az[yp + x] + az[ym + x] - 4 * az[i]) * INV_DX2;
+        wN[i] = Math.max(-25, Math.min(25, w[i] + dt * (-(vx[i] * wx + vy[i] * wy) + (bx * jx + by * jy) + eta * lapW)));
+        azN[i] = Math.max(-6, Math.min(6, az[i] + dt * (vx[i] * by - vy[i] * bx + eta * lapA)));
+      }
+    }
+    const tw = w; w = wN; wN = tw;
+    const ta = az; az = azN; azN = ta;
+    simTime += dt;
+  }
+
+  let drag = false, px0 = 0, py0 = 0;
+  cv.addEventListener('pointerdown', e => { drag = true; px0 = e.clientX; py0 = e.clientY; });
+  window.addEventListener('pointerup', () => drag = false);
+  cv.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const gx = Math.floor(e.clientX / cv.width * N), gy = Math.floor(e.clientY / cv.height * N);
+    const dv = ((e.clientX - px0) - (e.clientY - py0)) * 0.16;
+    for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) w[idx(gx + dx, gy + dy)] += dv;
+    px0 = e.clientX; py0 = e.clientY;
+  });
+
+  function render() {
+    if (!paused) { step(); step(); }
+    const d = img.data; let jmax = 0;
+    for (let i = 0; i < NN; i++) {
+      const p = i * 4;
+      const av = Math.abs(jz[i]); if (av > jmax) jmax = av;
+      if (view === 'jz') {
+        const s = Math.min(1.25, av * 0.14);
+        const cont = Math.abs(Math.sin(az[i] * 7.5)) < 0.085 ? 1 : 0;
+        let r = Math.min(1, 0.02 + 1.08 * Math.pow(s, 0.72));
+        let g = Math.min(1, 0.02 + 0.68 * Math.pow(s, 1.35));
+        let b = Math.min(1, 0.07 + 0.72 * Math.sin(Math.min(1, s) * 2.35));
+        if (cont) { r = r * 0.55 + 0.12; g = g * 0.55 + 0.44; b = b * 0.55 + 0.48; }
+        d[p] = r * 255; d[p+1] = g * 255; d[p+2] = b * 255; d[p+3] = 255;
+      } else if (view === 'az') {
+        const s = Math.max(-1, Math.min(1, az[i] * 0.8));
+        d[p] = (0.1 + 0.85 * Math.max(0, s)) * 255;
+        d[p+1] = (0.2 + 0.6 * (1 - Math.abs(s))) * 255;
+        d[p+2] = (0.25 + 0.75 * Math.max(0, -s)) * 255;
+        d[p+3] = 255;
+      } else {
+        const s = Math.max(-1, Math.min(1, w[i] * 0.25));
+        const pos = Math.max(0, s), neg = Math.max(0, -s);
+        d[p] = (0.03 + 1.0 * pos) * 255; d[p+1] = (0.05 + 0.55 * pos + 0.82 * neg) * 255; d[p+2] = (0.1 + 0.96 * neg) * 255; d[p+3] = 255;
+      }
+    }
+    octx.putImageData(img, 0, 0);
+    ctx.drawImage(off, 0, 0, cv.width, cv.height);
+    document.getElementById('mTime').textContent = simTime.toFixed(2) + ' s';
+    document.getElementById('mJz').textContent = jmax.toFixed(2);
+    if (!muted && audioCtx && audioCtx.currentTime - lastHum > 0.25) {
+      lastHum = audioCtx.currentTime;
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'sine'; o.frequency.value = 65 + Math.min(180, jmax * 6);
+      g.gain.setValueAtTime(0.025, lastHum); g.gain.exponentialRampToValueAtTime(0.0001, lastHum + 0.24);
+      o.connect(g); g.connect(audioCtx.destination); o.start(lastHum); o.stop(lastHum + 0.25);
+    }
+    requestAnimationFrame(render);
+  }
+
+  document.getElementById('sPreset').onchange = e => { preset = e.target.value; init(); };
+  document.getElementById('sView').onchange = e => { view = e.target.value; };
+  document.getElementById('rEta').oninput = e => { eta = +e.target.value; document.getElementById('vEta').textContent = eta.toFixed(3); };
+  document.getElementById('btnReset').onclick = init;
+  document.getElementById('btnPause').onclick = e => { paused = !paused; e.target.textContent = paused ? 'Resume' : 'Pause'; };
+  document.getElementById('btnMute').onclick = toggleMute;
+  document.getElementById('btnSnap').onclick = () => { const a = document.createElement('a'); a.download = `alfven_${preset}.png`; a.href = cv.toDataURL('image/png'); a.click(); };
+  init(); render();
+})();
+</script>
+</body>
+</html>

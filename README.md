@@ -2,14 +2,22 @@
 
 Computational physics, scratch-trained neural PDE and geodesic surrogates, watertight parametric CAD sculptures (**Sculta**), **Blender 5.3** cinema renders, and zero-CDN real-time **WebGPU / WebNN / WebGL2 / Canvas2D** interactive laboratories.
 
-All eight suites combine real numerical solvers, mathematical sanity proofs, visual QA contact sheets, and interactive browser apps with zero external CDN dependencies. Heavy 4K UHD films, 1080p Blender turntables, trained PyTorch checkpoints (`.pt`), and 3D printable `.stl` meshes live in the [**`v2.1.0`**](https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v2.1.0) (Poincaré), [**`v2.0.0`**](https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v2.0.0) (Laplace & Maxwell), and [**`v1.0.0`**](https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v1.0.0) (Einstein, Feynman, Prometheus, Genesis & Resonance) GitHub Releases.
+All ten suites combine real numerical solvers, mathematical sanity proofs, visual QA contact sheets, and interactive browser apps with zero external CDN dependencies. Heavy 4K UHD films, 1080p Blender turntables, trained PyTorch checkpoints (`.pt`), and 3D printable `.stl` meshes live in the [**`v3.0.0`**](https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v3.0.0) (Boltzmann & Alfvén), [**`v2.1.0`**](https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v2.1.0) (Poincaré), [**`v2.0.0`**](https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v2.0.0) (Laplace & Maxwell), and [**`v1.0.0`**](https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v1.0.0) (Einstein, Feynman, Prometheus, Genesis & Resonance) GitHub Releases.
 
 ---
 
 ## Hero Showcase
 
-| **PROJECT POINCARÉ** — Chaos Fractals & 3D Strange Attractors (`CUDA RK4`) | **Hénon–Heiles KAM Tori & `POINCARE-HNN` Plate** |
+| **PROJECT ALFVÉN** — Stellarator Fusion Torus & Twisted Coils (`Blender 5.3 Cycles`) | **PROJECT BOLTZMANN** — `+1` XY Topological Vortex Dipole Array (`Blender 5.3 Cycles`) |
 | :---: | :---: |
+| ![Alfvén Stellarator Cycles](project_alfven/cinema/alfven_stellarator_cycles.png) | ![Boltzmann Lattice Cycles](project_boltzmann/cinema/boltzmann_lattice_cycles.png) |
+| **Spectral MHD Plasma** — Orszag–Tang, Reconnection & Vorticity (`512²` CUDA) | **2D Ising & BKT Phase Transitions** (`512²` CUDA MCMC) |
+| ![Alfvén MHD 4K](project_alfven/colab/alfven_mhd_still_4k.png) | ![Boltzmann StatMech 4K](project_boltzmann/colab/boltzmann_statmech_still_4k.png) |
+
+| **Alfvén Spectrum & `ALFVEN-FNO2d` Plate** | **Onsager Exact & `BOLTZMANN-CNN` $T_c$ Discovery Plate** |
+| :---: | :---: |
+| ![Alfvén MHD Plate](project_alfven/colab/alfven_mhd_plate_4k.png) | ![Boltzmann StatMech Plate](project_boltzmann/colab/boltzmann_statmech_plate_4k.png) |
+| **PROJECT POINCARÉ** — Chaos Fractals & 3D Strange Attractors (`CUDA RK4`) | **Hénon–Heiles KAM Tori & `POINCARE-HNN` Plate** |
 | ![Poincaré Chaos 4K](project_poincare/colab/poincare_chaos_still_4k.png) | ![Poincaré Chaos Plate](project_poincare/colab/poincare_chaos_plate_4k.png) |
 | **Lorenz Attractor** — Sculta 12-Part Copper/Brass CAD → Blender 5.3 Cycles OptiX | **Tidal Orrery** — Sculta 11-Part CAD → Blender 5.3 Cycles OptiX |
 | ![Poincaré Attractor Cycles](project_poincare/cinema/poincare_attractor_cycles.png) | ![Tidal Orrery Cycles](project_laplace/cinema/laplace_orrery_cycles.png) |
@@ -45,8 +53,10 @@ Where do scratch-trained neural operators actually beat optimized CUDA numerical
 | **PROJECT EINSTEIN** | `EINSTEIN-SIREN` (`200k` params) | 3D Schwarzschild Null Geodesic RK4 (`40k` unseen rays) | **`99.89%`** capture · `0.0131 rad` deflection MAE | `679.47 ms` | **`6.14 ms`** | **`110.7×`** |
 | **PROJECT POINCARÉ** | `POINCARE-HNN` (`33.8k` params) | 2D Chaotic Hénon–Heiles Hamiltonian (`400`-step rollout) | **`99.97%`** R² · **`0.349%`** median \|ΔE/E₀\| | `1.643%` drift (`MLP-ODE`) | **`0.349%`** drift (`HNN`) | **`4.7×` better** conservation |
 | **PROJECT LAPLACE** | `LAPLACE-FNO2d` (`7.09M` params) | Rotating-Sphere Shallow-Water Tides (`128×64`, `32` RK2 steps) | **`0.0425`** rel-L2 · `0.0060` η MAE | `264.81 ms` | **`67.50 ms`** | **`3.9×`** |
+| **PROJECT ALFVÉN** | `ALFVEN-FNO2d` (`9.45M` params) | 2D Resistive Spectral MHD (`128×128`, `24` RK4 steps) | **`0.0496`** rel-L2 · `0.0057` `A_z` MAE | `502.06 ms` | **`137.38 ms`** | **`3.7×`** |
 | **PROJECT MAXWELL** | `MAXWELL-FNO2d` (`9.45M` params) | 2D TMz Yee FDTD EM Scattering (`128×128`, `220` steps) | **`91.22%`** corr · `0.4054` rel-L2 | `360.45 ms` | **`174.85 ms`** | **`2.1×`** |
 | **PROJECT PROMETHEUS** | `PROMETHEUS-FNO2d` (`1.19M` params) | 2D Incompressible Navier–Stokes (`128×128`) | `0.0528` 1-step rel-L2 | `499.22 ms` | **`261.50 ms`** | **`1.9×`** |
+| **PROJECT BOLTZMANN** | `BOLTZMANN-CNN` (`41.6k` params) | 2D Ising Phase & $T_c$ Discovery (`64×64` raw spins) | **`99.69%`** phase acc · `98.84%` T R² | `T_c = 2.2692` (Onsager) | **`T_c = 2.2862`** (`\|Δ\|=0.0170`) | Zero labels at $T_c$ |
 | **PROJECT FEYNMAN** | `FEYNMAN-FNO1d` (`2.40M` params) | 1D Schrödinger Tunneling (`N=256`, `64` SSFM steps) | **`99.72%`** state fidelity · `0.0102` trans. MAE | **`5.37 ms`** (`cuFFT`) | `37.71 ms` | `0.14×` |
 
 > **Takeaway:** On small 1D grids (`N=256`), raw `cuFFT` dominates. On 2D PDEs (`128×64` to `128×128`), Fourier Neural Operators consistently outperform explicit CUDA time-stepping (`1.9×`–`3.9×`). On sequential 3D curved-spacetime ODE raytracing (`~150` RK4 steps/ray), a compact sinusoidal neural surrogate (`EINSTEIN-SIREN`) delivers a **`110.7×` speedup** at `99.89%` accuracy. On chaotic Hamiltonian dynamics (`Hénon–Heiles`), baking symplectic structure directly into the network (`POINCARE-HNN`) cuts 400-step energy drift by **`4.7×`** at matched parameter count.
@@ -58,6 +68,8 @@ Where do scratch-trained neural operators actually beat optimized CUDA numerical
 Every interactive app is a standalone single-file HTML page — zero external CDNs, hardware-accelerated WebGPU / WebNN / WebGL2 + Canvas2D fallbacks, and optional WebAudio physics synths (muted by default, press `M`).
 
 - **[`index.html`](index.html)** — Master exhibition gallery landing page
+- **[`project_alfven/alfven_mhd_studio.html`](project_alfven/alfven_mhd_studio.html)** — Live 2D resistive MHD plasma & magnetic reconnection sandbox (Orszag–Tang, Harris Sheet, Alfvén Pulse; click-drag stirring)
+- **[`project_boltzmann/boltzmann_statmech_studio.html`](project_boltzmann/boltzmann_statmech_studio.html)** — Live 2D Ising (`T_c=2.269`) & 2D XY BKT topological vortex sandbox (`+1`/`-1` defects, quench button & live `M(T)` sparkline)
 - **[`project_poincare/poincare_chaos_studio.html`](project_poincare/poincare_chaos_studio.html)** — Interactive Double-Pendulum RK4 Chaos Swarm (`20`–`400` twin pendulums) & orbiting 3D Strange Attractors (Lorenz, Aizawa, Halvorsen, Dadras) with WebAudio chimes & PNG export
 - **[`project_laplace/laplace_tide_engine_v2.html`](project_laplace/laplace_tide_engine_v2.html)** — Refined Lunar+Solar Spring/Neap Tidal Engine (zero-leak WebNN buffers, WebGL2 raymarched globe, solar terminator, surf synth & PNG export)
 - **[`project_laplace/laplace_kerr_radiance_v2.html`](project_laplace/laplace_kerr_radiance_v2.html)** — Refined Kerr Radiance Photon Engine (procedural `@builtin(vertex_index)` WGSL `1M`–`16.7M` photons, WebGL2 fallback, ISCO shrinking, relativistic polar jets & Doppler beaming)
@@ -74,6 +86,16 @@ Every interactive app is a standalone single-file HTML page — zero external CD
 ---
 
 ## Release Assets (4K Films, Turntables, Checkpoints & STLs)
+
+### [`v3.0.0`](https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v3.0.0) — PROJECT BOLTZMANN & PROJECT ALFVÉN (10-Suite Exhibition)
+
+| Category | Asset | Details |
+| :--- | :--- | :--- |
+| **4K UHD Colab Films** | [`boltzmann_statmech_4k.mp4`](https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v3.0.0/boltzmann_statmech_4k.mp4) | `3840×2160 @ 30fps`, `16s`, 2D Ising quench, critical opalescence & BKT vortex annihilation |
+| | [`alfven_mhd_4k.mp4`](https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v3.0.0/alfven_mhd_4k.mp4) | `3840×2160 @ 30fps`, `16s`, Orszag–Tang current sheets, Harris magnetic reconnection & corona turbulence |
+| **1080p Blender 5.3 Cinema** | [`boltzmann_lattice_turntable.mp4`](https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v3.0.0/boltzmann_lattice_turntable.mp4) | `1920×1080 @ 24fps`, `12s`, `+1` XY topological vortex brass & sapphire dipole array |
+| | [`alfven_stellarator_turntable.mp4`](https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v3.0.0/alfven_stellarator_turntable.mp4) | `1920×1080 @ 24fps`, `12s`, glowing fusion plasma torus inside 12 twisted copper coils |
+| **PyTorch Checkpoints** | [`boltzmann_cnn.pt`](https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v3.0.0/boltzmann_cnn.pt) · [`alfven_fno2d.pt`](https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v3.0.0/alfven_fno2d.pt) | Trained from scratch on CUDA (`Tesla T4`) |
 
 ### [`v2.1.0`](https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v2.1.0) — PROJECT POINCARÉ
 
