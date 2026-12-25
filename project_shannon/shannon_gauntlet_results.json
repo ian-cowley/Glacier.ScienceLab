@@ -15,13 +15,20 @@
       "hostname": "ASUSHX",
       "cpu_threads": 24,
       "qpc_frequency_hz": 10000000
+    },
+    "mac": {
+      "target_bytes": 131072,
+      "hostname": "Ians-Mac-mini.local",
+      "chip": "Apple M6",
+      "feat_rng": false,
+      "platform": "macos_arm64"
     }
   },
-  "total_sources_tested": 19,
-  "sources_passed": 10,
-  "sources_raw_biased": 3,
-  "sources_failed": 6,
-  "sources_unsupported": 1,
+  "total_sources_tested": 26,
+  "sources_passed": 12,
+  "sources_raw_biased": 5,
+  "sources_failed": 9,
+  "sources_unsupported": 3,
   "sources": [
     {
       "name": "linux_rdrand",
@@ -1516,6 +1523,576 @@
         }
       ],
       "verdict": "PASS"
+    },
+    {
+      "ns_per_word": 0,
+      "note": "hw.optional.arm.FEAT_RNG=0 on this silicon",
+      "elapsed_ms": 0,
+      "supported": false,
+      "kind": "hardware_trng_drbg",
+      "mb_per_s": 0,
+      "name": "mac_arm_rndr",
+      "n_bytes": 0,
+      "platform_key": "mac",
+      "verdict": "UNSUPPORTED"
+    },
+    {
+      "ns_per_word": 0,
+      "note": "hw.optional.arm.FEAT_RNG=0 on this silicon",
+      "elapsed_ms": 0,
+      "supported": false,
+      "kind": "hardware_trng_raw",
+      "mb_per_s": 0,
+      "name": "mac_arm_rndrrs",
+      "n_bytes": 0,
+      "platform_key": "mac",
+      "verdict": "UNSUPPORTED"
+    },
+    {
+      "ns_per_word": 5.93,
+      "note": "SecRandomCopyBytes (corecrypto/SEP)",
+      "elapsed_ms": 0.097,
+      "supported": true,
+      "kind": "os_csprng",
+      "mb_per_s": 1287.001,
+      "name": "mac_secrandom",
+      "n_bytes": 131072,
+      "platform_key": "mac",
+      "n_bits": 1048576,
+      "h1": 7.99862,
+      "h_inf": 7.82258,
+      "ones_frac": 0.499664,
+      "monobit_p": 0.4918,
+      "chi2_stat": 250.78,
+      "chi2_p": 0.563,
+      "runs_p": 0.6024,
+      "autocorr_lags_1_16": [
+        -0.00128,
+        0.00288,
+        0.00192,
+        0.00123,
+        0.00015,
+        0.0044,
+        0.00405,
+        -0.0013,
+        -0.00457,
+        -0.00096,
+        0.0022,
+        0.00248,
+        0.00617,
+        0.00343,
+        -0.00224,
+        -0.00231
+      ],
+      "max_abs_autocorr": 0.00617,
+      "zlib_ratio": 1.00035,
+      "marsaglia_mod_zero_frac": 0.0,
+      "marsaglia_ks_stat": 0.01071,
+      "marsaglia_ks_p": 0.1617,
+      "marsaglia_empty_bin_frac": 0.0389,
+      "mc_pi_hat": 3.14675,
+      "mc_pi_err": 0.005157,
+      "mc_pi_curve": [
+        {
+          "n": 500,
+          "pi_hat": 3.16,
+          "err": 0.018407
+        },
+        {
+          "n": 1000,
+          "pi_hat": 3.176,
+          "err": 0.034407
+        },
+        {
+          "n": 2000,
+          "pi_hat": 3.146,
+          "err": 0.004407
+        },
+        {
+          "n": 4000,
+          "pi_hat": 3.166,
+          "err": 0.024407
+        },
+        {
+          "n": 8000,
+          "pi_hat": 3.1405,
+          "err": 0.001093
+        },
+        {
+          "n": 16000,
+          "pi_hat": 3.14675,
+          "err": 0.005157
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "ns_per_word": 515.8,
+      "note": "Pure CNTVCT_EL0 timing delta parity (32-step L1/L2 load)",
+      "elapsed_ms": 67.607,
+      "supported": true,
+      "kind": "cpu_jitter_raw",
+      "mb_per_s": 1.849,
+      "name": "mac_cntvct_jitter_raw",
+      "n_bytes": 131072,
+      "platform_key": "mac",
+      "n_bits": 1048576,
+      "h1": 4.54011,
+      "h_inf": 1.4354,
+      "ones_frac": 0.191854,
+      "monobit_p": 0.0,
+      "chi2_stat": 4770723.57,
+      "chi2_p": 0.0,
+      "runs_p": 0.0,
+      "autocorr_lags_1_16": [
+        0.30548,
+        0.3797,
+        0.55028,
+        0.37705,
+        0.47834,
+        0.41928,
+        0.33198,
+        0.53885,
+        0.39332,
+        0.34329,
+        0.43439,
+        0.41746,
+        0.37998,
+        0.40848,
+        0.36032,
+        0.4628
+      ],
+      "max_abs_autocorr": 0.55028,
+      "zlib_ratio": 0.22655,
+      "marsaglia_mod_zero_frac": 0.237044,
+      "marsaglia_ks_stat": 0.26067,
+      "marsaglia_ks_p": 0.0,
+      "marsaglia_empty_bin_frac": 0.1889,
+      "mc_pi_hat": 3.99325,
+      "mc_pi_err": 0.851657,
+      "mc_pi_curve": [
+        {
+          "n": 500,
+          "pi_hat": 3.96,
+          "err": 0.818407
+        },
+        {
+          "n": 1000,
+          "pi_hat": 3.98,
+          "err": 0.838407
+        },
+        {
+          "n": 2000,
+          "pi_hat": 3.99,
+          "err": 0.848407
+        },
+        {
+          "n": 4000,
+          "pi_hat": 3.995,
+          "err": 0.853407
+        },
+        {
+          "n": 8000,
+          "pi_hat": 3.9975,
+          "err": 0.855907
+        },
+        {
+          "n": 16000,
+          "pi_hat": 3.99325,
+          "err": 0.851657
+        }
+      ],
+      "verdict": "FAIL"
+    },
+    {
+      "ns_per_word": 2075.44,
+      "note": "SHA-256 4:1 conditioned pure CNTVCT_EL0 jitter",
+      "elapsed_ms": 272.032,
+      "supported": true,
+      "kind": "cpu_jitter_sha256",
+      "mb_per_s": 0.46,
+      "name": "mac_cntvct_jitter_whitened",
+      "n_bytes": 131072,
+      "platform_key": "mac",
+      "n_bits": 1048576,
+      "h1": 7.9951,
+      "h_inf": 7.60126,
+      "ones_frac": 0.500076,
+      "monobit_p": 0.8758,
+      "chi2_stat": 922.82,
+      "chi2_p": 2.141e-76,
+      "runs_p": 0.0825,
+      "autocorr_lags_1_16": [
+        -0.00631,
+        0.00558,
+        0.00414,
+        -0.00065,
+        0.00586,
+        0.00619,
+        -0.00051,
+        0.00063,
+        -0.00104,
+        0.00375,
+        0.0035,
+        0.00055,
+        -0.00392,
+        -0.00175,
+        -0.00194,
+        -0.00035
+      ],
+      "max_abs_autocorr": 0.00631,
+      "zlib_ratio": 0.97268,
+      "marsaglia_mod_zero_frac": 0.0,
+      "marsaglia_ks_stat": 0.00755,
+      "marsaglia_ks_p": 0.5592,
+      "marsaglia_empty_bin_frac": 0.0278,
+      "mc_pi_hat": 3.154,
+      "mc_pi_err": 0.012407,
+      "mc_pi_curve": [
+        {
+          "n": 500,
+          "pi_hat": 3.096,
+          "err": 0.045593
+        },
+        {
+          "n": 1000,
+          "pi_hat": 3.236,
+          "err": 0.094407
+        },
+        {
+          "n": 2000,
+          "pi_hat": 3.3,
+          "err": 0.158407
+        },
+        {
+          "n": 4000,
+          "pi_hat": 3.223,
+          "err": 0.081407
+        },
+        {
+          "n": 8000,
+          "pi_hat": 3.157,
+          "err": 0.015407
+        },
+        {
+          "n": 16000,
+          "pi_hat": 3.154,
+          "err": 0.012407
+        }
+      ],
+      "verdict": "RAW_BIASED"
+    },
+    {
+      "ns_per_word": 107.53,
+      "note": "2-pthread shared counter race LSB",
+      "elapsed_ms": 14.095,
+      "supported": true,
+      "kind": "multicore_race_raw",
+      "mb_per_s": 8.869,
+      "name": "mac_core_race_raw",
+      "n_bytes": 131072,
+      "platform_key": "mac",
+      "n_bits": 1048576,
+      "h1": 3.67854,
+      "h_inf": 1.94357,
+      "ones_frac": 0.118287,
+      "monobit_p": 0.0,
+      "chi2_stat": 3570259.84,
+      "chi2_p": 0.0,
+      "runs_p": 0.0,
+      "autocorr_lags_1_16": [
+        0.12896,
+        0.07289,
+        0.11221,
+        0.14966,
+        0.11513,
+        0.0885,
+        0.10266,
+        0.11332,
+        0.0948,
+        0.08431,
+        0.08595,
+        0.08095,
+        0.07678,
+        0.06631,
+        0.06785,
+        0.06403
+      ],
+      "max_abs_autocorr": 0.14966,
+      "zlib_ratio": 0.3968,
+      "marsaglia_mod_zero_frac": 0.000458,
+      "marsaglia_ks_stat": 0.11194,
+      "marsaglia_ks_p": 1.167e-119,
+      "marsaglia_empty_bin_frac": 0.45,
+      "mc_pi_hat": 4.0,
+      "mc_pi_err": 0.858407,
+      "mc_pi_curve": [
+        {
+          "n": 500,
+          "pi_hat": 4.0,
+          "err": 0.858407
+        },
+        {
+          "n": 1000,
+          "pi_hat": 4.0,
+          "err": 0.858407
+        },
+        {
+          "n": 2000,
+          "pi_hat": 4.0,
+          "err": 0.858407
+        },
+        {
+          "n": 4000,
+          "pi_hat": 4.0,
+          "err": 0.858407
+        },
+        {
+          "n": 8000,
+          "pi_hat": 4.0,
+          "err": 0.858407
+        },
+        {
+          "n": 16000,
+          "pi_hat": 4.0,
+          "err": 0.858407
+        }
+      ],
+      "verdict": "FAIL"
+    },
+    {
+      "ns_per_word": 442.21,
+      "note": "SHA-256 4:1 conditioned 2-pthread race",
+      "elapsed_ms": 57.962,
+      "supported": true,
+      "kind": "multicore_race_sha256",
+      "mb_per_s": 2.157,
+      "name": "mac_core_race_whitened",
+      "n_bytes": 131072,
+      "platform_key": "mac",
+      "n_bits": 1048576,
+      "h1": 7.99846,
+      "h_inf": 7.85534,
+      "ones_frac": 0.499785,
+      "monobit_p": 0.6603,
+      "chi2_stat": 279.56,
+      "chi2_p": 0.1392,
+      "runs_p": 0.8619,
+      "autocorr_lags_1_16": [
+        0.00249,
+        0.00159,
+        0.00147,
+        -0.0035,
+        -0.0005,
+        -0.00012,
+        -0.00241,
+        -0.0011,
+        0.00108,
+        -0.0015,
+        -0.00371,
+        -0.00083,
+        -0.00216,
+        0.00103,
+        -0.00074,
+        0.0026
+      ],
+      "max_abs_autocorr": 0.00371,
+      "zlib_ratio": 1.00035,
+      "marsaglia_mod_zero_frac": 0.0,
+      "marsaglia_ks_stat": 0.00401,
+      "marsaglia_ks_p": 0.9944,
+      "marsaglia_empty_bin_frac": 0.0444,
+      "mc_pi_hat": 3.123,
+      "mc_pi_err": 0.018593,
+      "mc_pi_curve": [
+        {
+          "n": 500,
+          "pi_hat": 3.224,
+          "err": 0.082407
+        },
+        {
+          "n": 1000,
+          "pi_hat": 3.212,
+          "err": 0.070407
+        },
+        {
+          "n": 2000,
+          "pi_hat": 3.156,
+          "err": 0.014407
+        },
+        {
+          "n": 4000,
+          "pi_hat": 3.108,
+          "err": 0.033593
+        },
+        {
+          "n": 8000,
+          "pi_hat": 3.1225,
+          "err": 0.019093
+        },
+        {
+          "n": 16000,
+          "pi_hat": 3.123,
+          "err": 0.018593
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "ns_per_word": 157.49,
+      "note": "Apple M6 zero-seed 512x1 inter-core arrival race d0vs1_diff=0.5581",
+      "elapsed_ms": 20.642,
+      "supported": true,
+      "kind": "gpu_atomic_race_raw",
+      "mb_per_s": 6.056,
+      "name": "mac_metal_gpu_race_raw",
+      "n_bytes": 131072,
+      "platform_key": "mac",
+      "n_bits": 1048576,
+      "h1": 3.81577,
+      "h_inf": 2.07914,
+      "ones_frac": 0.5,
+      "monobit_p": 1.0,
+      "chi2_stat": 5050887.94,
+      "chi2_p": 0.0,
+      "runs_p": 1.027e-150,
+      "autocorr_lags_1_16": [
+        0.72987,
+        0.68532,
+        0.66464,
+        0.64489,
+        0.63317,
+        0.62653,
+        0.61663,
+        0.60582,
+        0.59846,
+        0.5906,
+        0.58364,
+        0.57965,
+        0.57593,
+        0.56755,
+        0.55891,
+        0.55132
+      ],
+      "max_abs_autocorr": 0.72987,
+      "zlib_ratio": 0.28821,
+      "marsaglia_mod_zero_frac": 0.0,
+      "marsaglia_ks_stat": 0.1053,
+      "marsaglia_ks_p": 6.679e-106,
+      "marsaglia_empty_bin_frac": 0.1278,
+      "mc_pi_hat": 3.18275,
+      "mc_pi_err": 0.041157,
+      "mc_pi_curve": [
+        {
+          "n": 500,
+          "pi_hat": 3.816,
+          "err": 0.674407
+        },
+        {
+          "n": 1000,
+          "pi_hat": 3.372,
+          "err": 0.230407
+        },
+        {
+          "n": 2000,
+          "pi_hat": 3.298,
+          "err": 0.156407
+        },
+        {
+          "n": 4000,
+          "pi_hat": 3.353,
+          "err": 0.211407
+        },
+        {
+          "n": 8000,
+          "pi_hat": 3.177,
+          "err": 0.035407
+        },
+        {
+          "n": 16000,
+          "pi_hat": 3.18275,
+          "err": 0.041157
+        }
+      ],
+      "verdict": "FAIL"
+    },
+    {
+      "ns_per_word": 634.68,
+      "note": "SHA-256 4:1 conditioned Apple M6 zero-seed arrival race d0vs1_diff=0.5581",
+      "elapsed_ms": 83.189,
+      "supported": true,
+      "kind": "gpu_atomic_race_sha256",
+      "mb_per_s": 1.503,
+      "name": "mac_metal_gpu_race_whitened",
+      "n_bytes": 131072,
+      "platform_key": "mac",
+      "n_bits": 1048576,
+      "h1": 7.9984,
+      "h_inf": 7.78811,
+      "ones_frac": 0.500453,
+      "monobit_p": 0.3535,
+      "chi2_stat": 289.72,
+      "chi2_p": 0.06654,
+      "runs_p": 0.1057,
+      "autocorr_lags_1_16": [
+        0.00745,
+        0.00133,
+        -0.00116,
+        0.00919,
+        -0.00075,
+        -0.00065,
+        -0.00205,
+        -0.00108,
+        0.00041,
+        0.00583,
+        -0.00174,
+        -0.00502,
+        -0.00267,
+        -0.00319,
+        0.00158,
+        -0.00277
+      ],
+      "max_abs_autocorr": 0.00919,
+      "zlib_ratio": 0.9427,
+      "marsaglia_mod_zero_frac": 0.0,
+      "marsaglia_ks_stat": 0.01252,
+      "marsaglia_ks_p": 0.06473,
+      "marsaglia_empty_bin_frac": 0.0333,
+      "mc_pi_hat": 3.11,
+      "mc_pi_err": 0.031593,
+      "mc_pi_curve": [
+        {
+          "n": 500,
+          "pi_hat": 3.064,
+          "err": 0.077593
+        },
+        {
+          "n": 1000,
+          "pi_hat": 3.232,
+          "err": 0.090407
+        },
+        {
+          "n": 2000,
+          "pi_hat": 3.16,
+          "err": 0.018407
+        },
+        {
+          "n": 4000,
+          "pi_hat": 3.13,
+          "err": 0.011593
+        },
+        {
+          "n": 8000,
+          "pi_hat": 3.11,
+          "err": 0.031593
+        },
+        {
+          "n": 16000,
+          "pi_hat": 3.11,
+          "err": 0.031593
+        }
+      ],
+      "verdict": "RAW_BIASED"
     }
   ]
 }

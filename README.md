@@ -8,7 +8,7 @@ All eleven suites combine real numerical solvers or bare-metal hardware experime
 
 ## Hero Showcase
 
-| **PROJECT SHANNON** — Hardware & Quantum Entropy Lab (`Win11 + Linux .200`) | **PROJECT ALFVÉN** — Stellarator Fusion Torus & Twisted Coils (`Blender 5.3 Cycles`) |
+| **PROJECT SHANNON** — Hardware & Quantum Entropy Lab (`Win11 + Linux + Apple M6`) | **PROJECT ALFVÉN** — Stellarator Fusion Torus & Twisted Coils (`Blender 5.3 Cycles`) |
 | :---: | :---: |
 | ![Shannon Entropy 4K Plate](project_shannon/shannon_entropy_plate_4k.png) | ![Alfvén Stellarator Cycles](project_alfven/cinema/alfven_stellarator_cycles.png) |
 
@@ -139,16 +139,21 @@ Watertight **Sculta** source scripts (`.sculta`), `.glb`, `.3mf`, `.step`, and d
 
 ## Hardware & Quantum Entropy Lab (`PROJECT SHANNON` — Suite #11)
 
-Measured live on bare-metal **Windows 11** and **Linux** (`AMD Ryzen AI 9 HX 370` silicon, `128 KB` per stream) with a standalone **Apple Silicon M6** native probe (`project_shannon/probes/run_mac_quantum_entropy.sh`):
+Measured live across **three bare-metal machines** (`Win11` + `Linux` AMD Ryzen AI 9 HX 370 + `macOS` Apple M6 Mac Mini with Metal 4 UMA, `128 KB` per stream, `26` live streams):
 
 | Source | Platform | Verdict | `H1` (b/B) | `H_inf` | Marsaglia `(9,-6,1)` p | Throughput |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | `ctrl_xoshiro256ss` | Linux | **PASS** | `7.9986` | `7.8477` | `0.890` | `14,129.1 MB/s` |
+| `mac_secrandom` (SEP / corecrypto) | **Apple M6** | **PASS** | `7.9986` | `7.8226` | `0.162` | **`1,287.0 MB/s`** |
 | `linux_getrandom` | Linux | **PASS** | `7.9985` | `7.8176` | `0.141` | `473.5 MB/s` |
 | `win11_cng_csprng` | Win11 | **PASS** | `7.9986` | `7.8226` | `0.072` | `425.5 MB/s` |
 | `linux_rdrand` (on-die TRNG/DRBG) | Linux | **PASS** | `7.9987` | `7.8351` | `0.632` | `237.8 MB/s` |
-| `linux_rdseed` | Linux | UNSUPP | — | — | — | `CPUID.07H:EBX.18=0` |
+| `linux_rdseed` / `mac_arm_rndr` | Linux / M6 | UNSUPP | — | — | — | `CPUID.07H:EBX.18=0` / `FEAT_RNG` absent |
 | `linux_rdtscp_naive_stuck` | Linux | **FAIL** | `-0.0000` | `-0.0000` | `0.00e+00` | `6.58 MB/s` (coarse-TSC trap) |
+| `mac_cntvct_jitter_whitened` (pure timing, 4:1) | **Apple M6** | RAW WARN | `7.9951` | `7.6013` | `0.559` | `0.46 MB/s` (`zlib=0.9727`) |
+| `mac_core_race_whitened` | **Apple M6** | **PASS** | `7.9985` | `7.8553` | `0.994` | `2.16 MB/s` |
+| `mac_metal_gpu_race_raw` (`512×1` zero-seed) | **Apple M6** | FAIL | `3.8158` | `2.0791` | `6.68e-106` | `6.06 MB/s` (`55.81%` run-to-run flip) |
+| `mac_metal_gpu_race_whitened` (4:1 SHA-256) | **Apple M6** | RAW WARN | `7.9984` | `7.7881` | `0.065` | `1.50 MB/s` (7/8 pass, `zlib=0.9427`) |
 | `linux_rdtscp_jitter_whitened` | Linux | **PASS** | `7.9988` | `7.8656` | `0.302` | `0.60 MB/s` |
 | `linux_core_race_whitened` | Linux | **PASS** | `7.9986` | `7.8028` | `0.239` | `2.12 MB/s` |
 | `win11_core_race_whitened` | Win11 | **PASS** | `7.9988` | `7.8528` | `0.558` | `0.66 MB/s` |
