@@ -1,0 +1,27 @@
+# PROJECT ALFVÉN — Stellarator Fusion Torus & Twisted Copper Coils (mm)
+units("mm")
+
+# 4 rubber feet (z=0..4)
+foot_fl = cyl(7.0, 4.0, segs=28, z0=0, at=(-42, -36, 0)) | mat("rubber_foot", color=(0.08, 0.08, 0.09), roughness=0.9)
+foot_fr = cyl(7.0, 4.0, segs=28, z0=0, at=( 42, -36, 0)) | mat("rubber_foot", color=(0.08, 0.08, 0.09), roughness=0.9)
+foot_bl = cyl(7.0, 4.0, segs=28, z0=0, at=(-42,  36, 0)) | mat("rubber_foot", color=(0.08, 0.08, 0.09), roughness=0.9)
+foot_br = cyl(7.0, 4.0, segs=28, z0=0, at=( 42,  36, 0)) | mat("rubber_foot", color=(0.08, 0.08, 0.09), roughness=0.9)
+
+# Anodized slate circular plinth (z=3.6..15.6)
+plinth = cyl(64.0, 12.0, segs=64, z0=3.6) | bevel(top_rim, 2.2, segs=2) | mat("anodized_slate", color=(0.11, 0.14, 0.20), metallic=0.82, roughness=0.32)
+trim_ring = torus(56.0, 1.5, segs=64, rings=16) | move(0, 0, 15.8) | mat("brushed_brass", color=(0.86, 0.67, 0.30), metallic=0.95, roughness=0.22)
+plaque = box(38.0, 3.0, 7.6, at=(0, -63.0, 9.6)) | mat("brushed_brass", color=(0.86, 0.67, 0.30), metallic=0.95, roughness=0.22)
+
+# Central brushed-brass solenoid column
+solenoid = cyl(10.5, 42.0, segs=48, z0=14.6) | bevel(top_rim, 1.2, segs=2) | mat("brushed_brass", color=(0.86, 0.67, 0.30), metallic=0.95, roughness=0.22)
+
+# Glowing ruby-amber fusion plasma torus centered at Z=38
+plasma_torus = torus(36.0, 8.6, segs=64, rings=24) | move(0, 0, 38.0) | mat("fusion_plasma", color=(1.0, 0.36, 0.18), emissive=(1.0, 0.42, 0.14), emissive_strength=3.5, transmission=0.65, ior=1.15, roughness=0.06)
+
+# 12 radially arrayed twisted toroidal field coils (stellarator symmetry!)
+def coil(i) = torus(15.5, 2.2, segs=36, rings=14) | rot(90, 22.0 * sin(2 * pi * i / 6.0), 0) | rot(0, 0, 360.0 * i / 12.0) | move(36.0 * cos(2 * pi * i / 12.0), 36.0 * sin(2 * pi * i / 12.0), 38.0)
+coils = [coil(i) for i in range(12)] | mat("brushed_copper", color=(0.94, 0.52, 0.24), metallic=0.96, roughness=0.18)
+
+# 4 vertical brass stanchions supporting the coil assembly
+def post(i) = cyl(2.0, 9.0, segs=24, z0=14.6, at=(36.0 * cos(2 * pi * i / 4.0), 36.0 * sin(2 * pi * i / 4.0), 14.6))
+posts = [post(i) for i in range(4)] | mat("brushed_brass", color=(0.86, 0.67, 0.30), metallic=0.95, roughness=0.22)

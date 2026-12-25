@@ -1,0 +1,28 @@
+# PROJECT BOLTZMANN — Topological +1 XY Vortex Magnetic Dipole Array (mm)
+units("mm")
+
+# 4 rubber feet (z=0..4)
+foot_fl = cyl(7.0, 4.0, segs=28, z0=0, at=(-46, -46, 0)) | mat("rubber_foot", color=(0.08, 0.08, 0.09), roughness=0.9)
+foot_fr = cyl(7.0, 4.0, segs=28, z0=0, at=( 46, -46, 0)) | mat("rubber_foot", color=(0.08, 0.08, 0.09), roughness=0.9)
+foot_bl = cyl(7.0, 4.0, segs=28, z0=0, at=(-46,  46, 0)) | mat("rubber_foot", color=(0.08, 0.08, 0.09), roughness=0.9)
+foot_br = cyl(7.0, 4.0, segs=28, z0=0, at=( 46,  46, 0)) | mat("rubber_foot", color=(0.08, 0.08, 0.09), roughness=0.9)
+
+# Beveled anodized-slate square plinth (124x124x12, z=3.6..15.6)
+plinth = box(124.0, 124.0, 12.0, z0=3.6) | bevel(vertical, 10.0, segs=3) | bevel(top_rim, 2.0, segs=2) | mat("anodized_slate", color=(0.11, 0.14, 0.20), metallic=0.82, roughness=0.32)
+
+# Brushed brass front nameplate & concentric rings
+plaque = box(40.0, 3.0, 7.6, at=(0, -61.5, 9.6)) | mat("brushed_brass", color=(0.86, 0.67, 0.30), metallic=0.95, roughness=0.22)
+inner_ring = torus(22.0, 1.1, segs=56, rings=12) | move(0, 0, 15.8) | mat("brushed_brass", color=(0.86, 0.67, 0.30), metallic=0.95, roughness=0.22)
+outer_ring = torus(44.0, 1.2, segs=64, rings=12) | move(0, 0, 15.8) | mat("brushed_brass", color=(0.86, 0.67, 0.30), metallic=0.95, roughness=0.22)
+
+# Glowing topological +1 vortex core pillar
+vortex_core = cyl(2.8, 22.0, segs=32, z0=14.6) | mat("vortex_gold", color=(1.0, 0.80, 0.26), emissive=(1.0, 0.76, 0.20), emissive_strength=2.5, roughness=0.18)
+
+# Concentric rings of tangential dipole needles (exact +1 winding number!)
+def ring_pin(idx, n, r) = cyl(1.2, 16.0, segs=16, z0=14.6, at=(r * cos(2 * pi * idx / n), r * sin(2 * pi * idx / n), 14.6))
+def ring_head(idx, n, r) = cyl(1.4, 9.2, segs=14, axis=x, at=(-2.2, 0, 0)) | add(cone(2.9, 0.15, 6.2) | rot(0, 90, 0) | move(5.0, 0, 0)) | rot(0, 0, 360.0 * idx / n + 90.0) | move(r * cos(2 * pi * idx / n), r * sin(2 * pi * idx / n), 31.0)
+
+pins_inner = [ring_pin(i, 8, 22.0) for i in range(8)] | mat("brushed_brass", color=(0.86, 0.67, 0.30), metallic=0.95, roughness=0.22)
+pins_outer = [ring_pin(i, 16, 44.0) for i in range(16)] | mat("brushed_brass", color=(0.86, 0.67, 0.30), metallic=0.95, roughness=0.22)
+needles_inner = [ring_head(i, 8, 22.0) for i in range(8)] | mat("brushed_brass", color=(0.95, 0.74, 0.28), metallic=0.95, roughness=0.18)
+needles_outer = [ring_head(i, 16, 44.0) for i in range(16)] | mat("sapphire_spin", color=(0.14, 0.64, 0.98), metallic=0.90, roughness=0.16)
