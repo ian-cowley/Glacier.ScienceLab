@@ -1,0 +1,26 @@
+{
+  "gpu_name": "Tesla T4",
+  "vram_gb": 14.56,
+  "total_elapsed_s": 108.38,
+  "experiment_1_gorkov_v2": {
+    "elapsed_s": 11.3,
+    "final_loss": 2.36377,
+    "grains": 500000,
+    "stl_bytes": 1843084
+  },
+  "experiment_2_4k_symphony": {
+    "elapsed_s": 96.94,
+    "resolution": "3840x2160",
+    "fps": 30,
+    "frames": 450,
+    "grains": 500000,
+    "mp4_bytes": 26772511
+  },
+  "files": {
+    "colab_4k_contact_sheet.png": 433857,
+    "colab_symphony_score.wav": 2880044,
+    "resonance_colab_4k_symphony.mp4": 26772511,
+    "sand_alchemy_v2_hologram.png": 853381,
+    "sand_alchemy_v2_plate.stl": 1843084
+  }
+}

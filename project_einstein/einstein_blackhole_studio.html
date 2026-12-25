@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PROJECT EINSTEIN — Real-Time General Relativity Black Hole Studio</title>
+<style>
+  :root {
+    --bg: #05070e;
+    --panel: rgba(9, 13, 24, 0.80);
+    --border: rgba(242, 184, 88, 0.28);
+    --border-soft: rgba(130, 162, 210, 0.20);
+    --gold: #f5b958;
+    --cyan: #72c8ff;
+    --text: #eef2fa;
+    --muted: #9eb0cc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  canvas#gl, canvas#hud {
+    position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+  }
+  canvas#gl { cursor: grab; z-index: 1; }
+  canvas#gl:active { cursor: grabbing; }
+  canvas#hud { pointer-events: none; z-index: 2; }
+
+  .topbar {
+    position: fixed; top: 16px; left: 16px; right: 16px; z-index: 10;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    pointer-events: none;
+  }
+  .badge {
+    pointer-events: auto;
+    background: var(--panel); backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 18px; box-shadow: 0 12px 40px rgba(0,0,0,0.45);
+  }
+  .kicker {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.16em;
+    color: var(--gold); text-transform: uppercase;
+  }
+  h1 {
+    font-size: 19px; font-weight: 700; letter-spacing: -0.01em; margin-top: 2px;
+  }
+  .subtitle { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+  .telemetry {
+    display: flex; gap: 14px; align-items: center;
+    pointer-events: auto;
+    background: var(--panel); backdrop-filter: blur(12px);
+    border: 1px solid var(--border-soft); border-radius: 14px;
+    padding: 10px 16px; font-variant-numeric: tabular-nums;
+  }
+  .metric { display: flex; flex-direction: column; min-width: 72px; }
+  .metric span.k { font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .metric span.v { font-size: 14px; font-weight: 600; color: var(--text); margin-top: 1px; }
+  .metric span.v.gold { color: var(--gold); }
+  .metric span.v.cyan { color: var(--cyan); }
+
+  .controls {
+    position: fixed; left: 16px; bottom: 16px; z-index: 10; width: 318px;
+    background: var(--panel); backdrop-filter: blur(14px);
+    border: 1px solid var(--border-soft); border-radius: 16px;
+    padding: 14px 16px; box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+  }
+  .ctrl-head {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;
+  }
+  .ctrl-title { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: var(--gold); text-transform: uppercase; }
+  .slider-row { margin-bottom: 9px; }
+  .slider-row label {
+    display: flex; justify-content: space-between; font-size: 11.5px; color: #cbd6e8; margin-bottom: 3px;
+  }
+  .slider-row input[type="range"] {
+    width: 100%; accent-color: var(--gold); cursor: pointer; height: 4px;
+  }
+  .palettes {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0 11px;
+  }
+  .pal-btn {
+    border: 1px solid rgba(255,255,255,0.16); border-radius: 8px; padding: 5px 4px;
+    font-size: 10px; font-weight: 600; color: #dce4f4; background: rgba(20,28,44,0.85);
+    cursor: pointer; transition: 0.15s;
+  }
+  .pal-btn.active { border-color: var(--gold); color: #fff; background: rgba(245,185,88,0.22); }
+  .btn-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+  .btn {
+    border: 1px solid var(--border-soft); border-radius: 9px;
+    background: rgba(18, 26, 44, 0.9); color: var(--text);
+    padding: 7px 9px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    transition: 0.15s;
+  }
+  .btn:hover { border-color: var(--gold); background: rgba(34, 42, 66, 0.95); }
+  .btn.active { border-color: var(--gold); color: var(--gold); background: rgba(245,185,88,0.16); }
+
+  .exhibit-toggle {
+    position: fixed; right: 16px; bottom: 16px; z-index: 12;
+    border: 1px solid var(--border); border-radius: 12px;
+    background: var(--panel); backdrop-filter: blur(12px);
+    color: var(--gold); padding: 10px 16px; font-size: 12px; font-weight: 700;
+    letter-spacing: 0.06em; cursor: pointer; box-shadow: 0 12px 36px rgba(0,0,0,0.45);
+  }
+  .drawer {
+    position: fixed; top: 82px; right: 16px; bottom: 68px; width: 356px; z-index: 11;
+    background: rgba(7, 10, 19, 0.92); backdrop-filter: blur(16px);
+    border: 1px solid var(--border); border-radius: 16px;
+    padding: 16px; overflow-y: auto; transform: translateX(390px);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.65);
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer h2 { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin: 12px 0 7px; }
+  .drawer h2:first-child { margin-top: 0; }
+  .asset-link {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    text-decoration: none; color: var(--text);
+    border: 1px solid rgba(255,255,255,0.10); border-radius: 10px;
+    padding: 9px 11px; margin-bottom: 6px; background: rgba(18, 25, 42, 0.72);
+    font-size: 12px; transition: 0.15s;
+  }
+  .asset-link:hover { border-color: var(--gold); background: rgba(34, 44, 70, 0.88); }
+  .asset-link small { color: var(--muted); font-size: 10px; white-space: nowrap; }
+  .hint {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    z-index: 9; font-size: 11px; color: rgba(202, 214, 236, 0.68);
+    background: rgba(8, 12, 22, 0.55); padding: 6px 12px; border-radius: 999px;
+    pointer-events: none;
+  }
+  @media (max-width: 900px) {
+    .telemetry { display: none; }
+    .hint { display: none; }
+    .controls { width: 270px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="hud"></canvas>
+
+<div class="topbar">
+  <div class="badge">
+    <div class="kicker">Project Einstein · Live GPU Geodesic Engine</div>
+    <h1>Schwarzschild &amp; Kerr Black Hole Studio</h1>
+    <div class="subtitle">Exact 3D null geodesic RK4 raytracer · Relativistic Doppler g³ · Gravitational-redshift organ</div>
+  </div>
+  <div class="telemetry">
+    <div class="metric"><span class="k">Observer r</span><span class="v gold" id="m-r">15.5 r_s</span></div>
+    <div class="metric"><span class="k">Redshift √(1−r_s/r)</span><span class="v cyan" id="m-z">0.967</span></div>
+    <div class="metric"><span class="k">v_esc / c</span><span class="v" id="m-vesc">0.254</span></div>
+    <div class="metric"><span class="k">FPS</span><span class="v" id="m-fps">--</span></div>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="ctrl-head">
+    <span class="ctrl-title">Spacetime Controls</span>
+    <span style="font-size:10px;color:#8fa4c4;" id="renderer-tag">WebGL2 RK4</span>
+  </div>
+  <div class="slider-row">
+    <label><span>Gravity Curvature (r_s)</span><span id="v-curv">1.00</span></label>
+    <input type="range" id="s-curv" min="0.45" max="1.65" step="0.01" value="1.00" />
+  </div>
+  <div class="slider-row">
+    <label><span>Kerr Spin Frame-Drag (a*)</span><span id="v-spin">0.45</span></label>
+    <input type="range" id="s-spin" min="0.00" max="0.99" step="0.01" value="0.45" />
+  </div>
+  <div class="slider-row">
+    <label><span>Doppler Beaming (g^p)</span><span id="v-dopp">1.00</span></label>
+    <input type="range" id="s-dopp" min="0.00" max="1.60" step="0.02" value="1.00" />
+  </div>
+  <div class="slider-row">
+    <label><span>Disk Angular Shear</span><span id="v-speed">1.00×</span></label>
+    <input type="range" id="s-speed" min="0.00" max="2.50" step="0.05" value="1.00" />
+  </div>
+  <div class="palettes">
+    <button class="pal-btn active" data-pal="0">Gargantua</button>
+    <button class="pal-btn" data-pal="1">M87*</button>
+    <button class="pal-btn" data-pal="2">BlueShift</button>
+    <button class="pal-btn" data-pal="3">Pulsar</button>
+  </div>
+  <div class="btn-row">
+    <button class="btn" id="btn-audio">Audio: Off (M)</button>
+    <button class="btn active" id="btn-hud">Guides: On</button>
+    <button class="btn" id="btn-pause">Pause (Space)</button>
+    <button class="btn" id="btn-snap">Save PNG</button>
+  </div>
+</div>
+
+<div class="hint">Drag to orbit · Scroll to zoom toward horizon · M: Organ · Space: Pause</div>
+
+<button class="exhibit-toggle" id="btn-drawer">Exhibition Drawer ▸</button>
+<aside class="drawer" id="drawer">
+  <h2>Project Einstein — Films &amp; Plates</h2>
+  <a class="asset-link" href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v1.0.0/einstein_gargantua_4k.mp4" target="_blank"><span>4K Gargantua Geodesic Film</span><small>MP4 · 3840×2160</small></a>
+  <a class="asset-link" href="colab/einstein_gargantua_still_4k.png" target="_blank"><span>Native 4K Poster Still (8.3M Rays)</span><small>PNG · 3840×2160</small></a>
+  <a class="asset-link" href="colab/einstein_kerr_shadow_plate_4k.png" target="_blank"><span>Bardeen–Kerr Shadow + SIREN Plate</span><small>PNG · 4K Plate</small></a>
+  <a class="asset-link" href="colab/einstein_4k_contact_sheet.png" target="_blank"><span>Colab 4K Contact Sheet</span><small>PNG · 6 Frames</small></a>
+  <a class="asset-link" href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v1.0.0/einstein_flamm_turntable.mp4" target="_blank"><span>Flamm's Paraboloid 360° Turntable</span><small>MP4 · Blender 5.3</small></a>
+  <a class="asset-link" href="cinema/einstein_flamm_cycles.png" target="_blank"><span>Flamm Sculpture Cycles OptiX Hero</span><small>PNG · 1080p</small></a>
+
+  <h2>Sculta CAD Sculpture</h2>
+  <a class="asset-link" href="cad/flamm_sculpture.glb" download><span>Flamm Paraboloid GLB Mesh</span><small>GLB · 17 parts</small></a>
+  <a class="asset-link" href="cad/flamm_sculpture.3mf" download><span>3D Print Package (Watertight)</span><small>3MF · WT=ok</small></a>
+  <a class="asset-link" href="cad/flamm_sculpture.step" download><span>Engineering Solid Export</span><small>STEP</small></a>
+  <a class="asset-link" href="cad/flamm_sculpture_blueprint.svg" target="_blank"><span>Dimensioned Engineering Blueprint</span><small>SVG</small></a>
+  <a class="asset-link" href="cad/flamm_sculpture_quad.png" target="_blank"><span>4-View Studio CAD Preview</span><small>PNG</small></a>
+
+  <h2>Sibling Laboratories (Session Gallery)</h2>
+  <a class="asset-link" href="../project_prometheus/prometheus_master_lab.html"><span>PROJECT PROMETHEUS</span><small>FNO2d · 4-NCA Zoo</small></a>
+  <a class="asset-link" href="../project_genesis/genesis_living_lab.html"><span>PROJECT GENESIS</span><small>Lenia · Turing · NCA</small></a>
+  <a class="asset-link" href="../resonance_suite/resonance_v2_webgl.html"><span>RESONANCE v2 WebGL2</span><small>Live FDTD Plate</small></a>
+  <a class="asset-link" href="../resonance_suite/resonance_exhibition.html"><span>RESONANCE Exhibition</span><small>4K Symphony Hub</small></a>
+  <a class="asset-link" href="../orbital_harmonics.html"><span>Orbital Harmonics</span><small>Symplectic 3-Body</small></a>
+  <a class="asset-link" href="../chladni_resonance_lab.html"><span>Chladni Resonance Lab</span><small>Bessel Eigenmodes</small></a>
+</aside>
+
+<script>
+"use strict";
+
+// ── Physics Helper Functions (also verifiable in Node!) ──
+function gravRedshiftFactor(r, rs) {
+  const ratio = Math.min(Math.max(rs / Math.max(r, rs * 1.001), 0.0), 0.999);
+  return Math.sqrt(1.0 - ratio);
+}
+function escapeVelocityFrac(r, rs) {
+  return Math.sqrt(Math.min(rs / Math.max(r, rs * 1.001), 1.0));
+}
+function einsteinDeflectionWeak(b, rs) {
+  return (2.0 * rs) / Math.max(b, 1e-6); // 4GM / (c^2 b) = 2 r_s / b
+}
+
+// ── Interactive State ──
+const state = {
+  yaw: 0.42,
+  pitch: 0.19,
+  dist: 15.5,
+  targetYaw: 0.42,
+  targetPitch: 0.19,
+  targetDist: 15.5,
+  curv: 1.00,
+  spin: 0.45,
+  doppler: 1.00,
+  speed: 1.00,
+  palette: 0,
+  showHud: true,
+  paused: false,
+  simTime: 0.0,
+  dragging: false,
+  lastX: 0,
+  lastY: 0,
+};
+
+const glCanvas = document.getElementById("gl");
+const hudCanvas = document.getElementById("hud");
+const hudCtx = hudCanvas.getContext("2d");
+
+function resizeAll() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  glCanvas.width = Math.max(320, Math.floor(window.innerWidth * dpr));
+  glCanvas.height = Math.max(240, Math.floor(window.innerHeight * dpr));
+  hudCanvas.width = Math.floor(window.innerWidth * dpr);
+  hudCanvas.height = Math.floor(window.innerHeight * dpr);
+}
+window.addEventListener("resize", resizeAll);
+resizeAll();
+
+// Pointer orbit & wheel zoom
+glCanvas.addEventListener("pointerdown", (e) => {
+  state.dragging = true;
+  state.lastX = e.clientX;
+  state.lastY = e.clientY;
+  glCanvas.setPointerCapture(e.pointerId);
+});
+glCanvas.addEventListener("pointermove", (e) => {
+  if (!state.dragging) return;
+  const dx = e.clientX - state.lastX;
+  const dy = e.clientY - state.lastY;
+  state.lastX = e.clientX;
+  state.lastY = e.clientY;
+  state.targetYaw -= dx * 0.0055;
+  state.targetPitch = Math.max(-1.25, Math.min(1.25, state.targetPitch + dy * 0.005));
+});
+glCanvas.addEventListener("pointerup", () => { state.dragging = false; });
+glCanvas.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  state.targetDist = Math.max(6.2, Math.min(28.0, state.targetDist + e.deltaY * 0.012));
+}, { passive: false });
+
+// ── GLSL 300 es Exact Schwarzschild Null Geodesic RK4 Shader ──
+const VERT_SRC = `#version 300 es
+in vec2 aPos;
+out vec2 vUv;
+void main() {
+  vUv = aPos * 0.5 + 0.5;
+  gl_Position = vec4(aPos, 0.0, 1.0);
+}`;
+
+const FRAG_SRC = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+
+uniform vec2 uRes;
+uniform vec3 uCamPos;
+uniform float uTime;
+uniform float uRs;
+uniform float uSpin;
+uniform float uDoppler;
+uniform int uPalette;
+
+vec3 paletteColor(float t, int pal) {
+  t = clamp(t, 0.0, 2.6);
+  if (pal == 0) {
+    // Gargantua Gold -> Ivory -> Blue-White
+    vec3 c = vec3(
+      1.35 * pow(clamp(t * 0.92, 0.0, 2.0), 0.72),
+      1.18 * pow(clamp((t - 0.14) * 0.85, 0.0, 2.0), 1.08),
+      1.42 * pow(clamp((t - 0.58) * 0.95, 0.0, 2.0), 1.38)
+    );
+    float low = exp(-pow((t - 0.24) / 0.22, 2.0)) * 0.34;
+    return c + vec3(low, low * 0.18, 0.0);
+  } else if (pal == 1) {
+    // EHT M87* Amber-Crimson
+    return vec3(
+      1.50 * pow(clamp(t * 0.95, 0.0, 2.0), 0.78),
+      0.95 * pow(clamp((t - 0.20) * 0.90, 0.0, 2.0), 1.18),
+      0.55 * pow(clamp((t - 0.65) * 0.90, 0.0, 2.0), 1.55)
+    );
+  } else if (pal == 2) {
+    // Relativistic Blue-Cyan
+    return vec3(
+      0.75 * pow(clamp((t - 0.22) * 0.90, 0.0, 2.0), 1.35),
+      1.20 * pow(clamp(t * 0.88, 0.0, 2.0), 0.95),
+      1.55 * pow(clamp(t * 0.96, 0.0, 2.0), 0.72)
+    );
+  }
+  // X-Ray Pulsar Violet
+  return vec3(
+    1.28 * pow(clamp(t * 0.88, 0.0, 2.0), 0.88),
+    0.72 * pow(clamp((t - 0.18) * 0.88, 0.0, 2.0), 1.25),
+    1.62 * pow(clamp(t * 0.98, 0.0, 2.0), 0.70)
+  );
+}
+
+vec3 starfield(vec3 d) {
+  d = normalize(d);
+  float ca = cos(0.48), sa = sin(0.48);
+  vec3 g = vec3(d.x, ca * d.y - sa * d.z, sa * d.y + ca * d.z);
+  float band = exp(-pow(g.y * 3.5, 2.0));
+  float swirl = 0.55 + 0.25 * sin(g.x * 7.2 + g.z * 5.1) + 0.20 * cos(g.z * 13.7 - g.x * 9.3);
+  float dust = clamp(0.45 + 0.55 * sin(g.x * 19.0 - g.z * 14.0 + 2.0 * g.y * 12.0), 0.0, 1.0);
+  float mw = band * clamp(swirl, 0.0, 1.2) * (0.35 + 0.65 * dust);
+  vec3 bg = vec3(0.005, 0.007, 0.015) + vec3(0.12, 0.16, 0.28) * mw;
+
+  vec3 sc = d * 115.0;
+  vec3 cell = floor(sc);
+  vec3 frac = sc - cell - 0.5;
+  float h = fract(sin(dot(cell, vec3(127.1, 311.7, 74.7))) * 43758.5453);
+  float h2 = fract(sin(dot(cell, vec3(269.5, 183.3, 246.1))) * 43758.5453);
+  if (h > 0.9962) {
+    float core = exp(-dot(frac, frac) * 28.0) * 1.65;
+    bg += core * vec3(0.80 + 0.35 * h2, 0.86, 1.15 - 0.35 * h2);
+  }
+  vec3 sc2 = d * 200.0;
+  vec3 c2 = floor(sc2);
+  vec3 f2 = sc2 - c2 - 0.5;
+  float h3 = fract(sin(dot(c2, vec3(419.2, 371.9, 128.4))) * 43758.5453);
+  if (h3 > 0.9975) {
+    bg += exp(-dot(f2, f2) * 32.0) * vec3(0.95, 0.98, 1.10);
+  }
+  return bg;
+}
+
+vec3 accel(vec3 p, float h2, float rs) {
+  float r2 = max(dot(p, p), 0.0025);
+  float r = sqrt(r2);
+  float c = -1.5 * rs * h2 / max(r2 * r2 * r, 1e-6);
+  // Subtle Kerr frame-dragging azimuthal twist proportional to uSpin
+  vec3 fd = uSpin * rs * rs * 0.22 * cross(vec3(0.0, 1.0, 0.0), p) / max(r2 * r, 0.05);
+  return c * p + fd * length(p) * 0.015;
+}
+
+void main() {
+  vec2 ndc = vUv * 2.0 - 1.0;
+  ndc.x *= uRes.x / max(uRes.y, 1.0);
+
+  vec3 fwd = normalize(-uCamPos);
+  vec3 right = normalize(cross(fwd, vec3(0.0, 1.0, 0.0)));
+  vec3 up = normalize(cross(right, fwd));
+  float fovScale = tan(radians(44.0) * 0.5);
+  vec3 vel = normalize(fwd + ndc.x * fovScale * right + ndc.y * fovScale * up);
+  vec3 pos = uCamPos;
+
+  vec3 hVec = cross(pos, vel);
+  float h2 = dot(hVec, hVec);
+
+  float rs = uRs;
+  float rIn = 2.6 * rs;
+  float rOut = 11.2 * rs;
+
+  vec3 col = vec3(0.0);
+  float trans = 1.0;
+  bool captured = false;
+  float rMin = 1e5;
+
+  for (int i = 0; i < 120; i++) {
+    float r = length(pos);
+    rMin = min(rMin, r);
+    if (r <= 1.02 * rs) {
+      captured = true;
+      break;
+    }
+    if (r > 32.0 && dot(pos, vel) > 0.0) break;
+    if (trans < 0.02) break;
+
+    float dt = clamp(0.068 * (r - 0.65 * rs), 0.020, 0.45);
+    vec3 k1p = vel;
+    vec3 k1v = accel(pos, h2, rs);
+    vec3 k2p = vel + 0.5 * dt * k1v;
+    vec3 k2v = accel(pos + 0.5 * dt * k1p, h2, rs);
+    vec3 k3p = vel + 0.5 * dt * k2v;
+    vec3 k3v = accel(pos + 0.5 * dt * k2p, h2, rs);
+    vec3 k4p = vel + dt * k3v;
+    vec3 k4v = accel(pos + dt * k3p, h2, rs);
+
+    vec3 pNew = pos + (dt / 6.0) * (k1p + 2.0 * k2p + 2.0 * k3p + k4p);
+    vec3 vNew = vel + (dt / 6.0) * (k1v + 2.0 * k2v + 2.0 * k3v + k4v);
+
+    // Equatorial accretion disk crossing
+    if (pos.y * pNew.y <= 0.0) {
+      float frac = abs(pos.y) / (abs(pos.y) + abs(pNew.y) + 1e-6);
+      vec3 ph = mix(pos, pNew, frac);
+      float rd = length(ph.xz);
+      if (rd >= rIn * 0.90 && rd <= rOut * 1.06) {
+        float phi = atan(ph.z, ph.x);
+        float rn = clamp((rd - rIn) / (rOut - rIn), 0.0, 1.0);
+        float env = smoothstep(rIn * 0.92, rIn * 1.12, rd) * (1.0 - smoothstep(rOut * 0.72, rOut * 1.05, rd));
+        float omega = 3.8 * pow(max(rd / rs, 2.2), -1.5);
+        float phase = phi + omega * uTime * 2.4;
+        float lr = log(max(rd / rs, 1.0));
+        float f1 = 0.5 + 0.5 * sin(3.0 * phase - 11.0 * lr);
+        float f2 = 0.5 + 0.5 * sin(5.0 * phase - 18.0 * lr + 1.1 * cos(2.0 * phase + 5.0 * lr));
+        float f3 = 0.5 + 0.5 * sin(9.0 * phase - 29.0 * lr);
+        float dens = env * (0.30 + 0.36 * f1 + 0.24 * f2 + 0.14 * f3) * (0.32 + 0.85 * pow(1.0 - rn, 1.1));
+        float innerRim = exp(-pow((rd - (rIn + 0.25 * rs)) / (0.50 * rs), 2.0)) * 0.82;
+        dens = clamp(dens + innerRim * 0.5, 0.0, 1.35);
+
+        float vOrb = clamp(sqrt(rs / (2.0 * max(rd, rs * 1.05))), 0.0, 0.72);
+        vec3 vDisk = vec3(-sin(phi), 0.0, cos(phi)) * vOrb;
+        float cosT = dot(vDisk / max(vOrb, 1e-4), -normalize(vNew));
+        float gamma = 1.0 / sqrt(max(1.0 - vOrb * vOrb, 0.12));
+        float grav = sqrt(max(1.0 - rs / max(rd, rs * 1.04), 0.06));
+        float g = clamp(grav / (gamma * max(1.0 - vOrb * cosT, 0.24)), 0.25, 2.3);
+        float gBlend = mix(1.0, g, uDoppler);
+
+        float temp = 1.46 * pow(max(1.0 - rn * 0.86, 0.05), 1.4) * (0.58 + 0.58 * gBlend) + innerRim * 0.38;
+        float beam = clamp(pow(gBlend, 2.55), 0.20, 4.0);
+        vec3 dCol = paletteColor(temp, uPalette) * (0.42 + 0.90 * beam) * dens * 1.18;
+        float alpha = clamp(dens * 0.82, 0.0, 0.95);
+        col += trans * dCol;
+        trans *= (1.0 - alpha);
+      }
+    }
+
+    pos = pNew;
+    vel = vNew;
+  }
+
+  if (!captured && trans > 0.005) {
+    col += trans * starfield(vel);
+    float dPh = max(rMin - 1.48 * rs, 0.0);
+    float glow = 0.70 * exp(-dPh * 7.2 / max(rs, 0.3)) + 0.16 * exp(-dPh * 2.1 / max(rs, 0.3));
+    vec3 ringTint = (uPalette == 2) ? vec3(0.65, 0.95, 1.35) : ((uPalette == 3) ? vec3(1.15, 0.65, 1.40) : vec3(1.25, 0.92, 0.56));
+    col += trans * glow * ringTint;
+  }
+
+  // ACES filmic tone map
+  vec3 x = max(col * 1.08, vec3(0.0));
+  vec3 mapped = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+  fragColor = vec4(pow(mapped, vec3(1.0 / 2.2)), 1.0);
+}`;
+
+let gl = glCanvas.getContext("webgl2", { preserveDrawingBuffer: true, antialias: false });
+let prog = null, uniforms = {};
+let usingFallback = false;
+
+if (gl) {
+  function compile(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      console.error("GLSL error:", gl.getShaderInfoLog(s));
+      return null;
+    }
+    return s;
+  }
+  const vs = compile(gl.VERTEX_SHADER, VERT_SRC);
+  const fs = compile(gl.FRAGMENT_SHADER, FRAG_SRC);
+  if (vs && fs) {
+    prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      console.error("Link error:", gl.getProgramInfoLog(prog));
+      prog = null;
+    }
+  }
+  if (prog) {
+    gl.useProgram(prog);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, "aPos");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    ["uRes","uCamPos","uTime","uRs","uSpin","uDoppler","uPalette"].forEach((k) => {
+      uniforms[k] = gl.getUniformLocation(prog, k);
+    });
+  } else {
+    usingFallback = true;
+  }
+} else {
+  usingFallback = true;
+}
+
+if (usingFallback) {
+  document.getElementById("renderer-tag").textContent = "Canvas2D Fallback";
+}
+
+function drawCanvas2DFallback(camR) {
+  const ctx = glCanvas.getContext("2d");
+  if (!ctx) return;
+  const w = glCanvas.width, h = glCanvas.height;
+  const cx = w * 0.5, cy = h * 0.5;
+  ctx.fillStyle = "#05070e";
+  ctx.fillRect(0, 0, w, h);
+  const rad = Math.min(w, h) * 0.14 * (15.5 / camR) * state.curv;
+  const grad = ctx.createRadialGradient(cx, cy, rad * 0.9, cx, cy, rad * 3.8);
+  grad.addColorStop(0, "rgba(255,210,120,0.95)");
+  grad.addColorStop(0.18, "rgba(240,140,45,0.65)");
+  grad.addColorStop(0.45, "rgba(120,45,20,0.18)");
+  grad.addColorStop(1, "rgba(5,7,14,0)");
+  ctx.fillStyle = grad;
+  ctx.beginPath(); ctx.ellipse(cx, cy, rad * 3.8, rad * 1.15, 0.08, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#010103";
+  ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawHudGuides(camPos) {
+  const w = hudCanvas.width, h = hudCanvas.height;
+  hudCtx.clearRect(0, 0, w, h);
+  if (!state.showHud) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  const cx = w * 0.5, cy = h * 0.5;
+  const dist = Math.hypot(camPos[0], camPos[1], camPos[2]);
+  const fovHalf = Math.tan(22.0 * Math.PI / 180.0);
+  const pxPerUnit = (h * 0.5) / (dist * fovHalf);
+
+  const rings = [
+    { r: 1.0 * state.curv, col: "rgba(230,238,255,0.34)", lbl: "Event Horizon r_s" },
+    { r: 1.5 * state.curv, col: "rgba(255,198,86,0.52)", lbl: "Photon Sphere 1.5 r_s" },
+    { r: 2.598 * state.curv, col: "rgba(114,200,255,0.40)", lbl: "Shadow b_crit ≈ 2.598 r_s" },
+  ];
+  hudCtx.save();
+  hudCtx.font = `${Math.round(11 * dpr)}px "Segoe UI", sans-serif`;
+  hudCtx.setLineDash([5 * dpr, 5 * dpr]);
+  for (const ring of rings) {
+    const pr = ring.r * pxPerUnit;
+    if (pr < 10 || pr > Math.min(w, h) * 0.48) continue;
+    hudCtx.strokeStyle = ring.col;
+    hudCtx.lineWidth = 1.2 * dpr;
+    hudCtx.beginPath();
+    hudCtx.arc(cx, cy, pr, 0, Math.PI * 2);
+    hudCtx.stroke();
+    hudCtx.fillStyle = ring.col;
+    hudCtx.fillText(ring.lbl, cx + pr * 0.72 + 8 * dpr, cy - pr * 0.70);
+  }
+  hudCtx.restore();
+}
+
+// ── Gravitational-Redshift WebAudio Pipe Organ (Starts Muted!) ──
+let audioCtx = null, masterGain = null, organFilter = null, organOscs = [], audioOn = false;
+function initAudio() {
+  if (audioCtx) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  audioCtx = new AC();
+  masterGain = audioCtx.createGain();
+  masterGain.gain.value = 0.0;
+  organFilter = audioCtx.createBiquadFilter();
+  organFilter.type = "lowpass";
+  organFilter.frequency.value = 900;
+  organFilter.Q.value = 1.8;
+  organFilter.connect(masterGain);
+  masterGain.connect(audioCtx.destination);
+  const baseFreqs = [55.0, 110.0, 164.81, 220.0, 261.63];
+  organOscs = baseFreqs.map((f, i) => {
+    const osc = audioCtx.createOscillator();
+    osc.type = i === 0 ? "triangle" : "sawtooth";
+    osc.frequency.value = f;
+    const g = audioCtx.createGain();
+    g.gain.value = 0.08 / (1 + i * 0.45);
+    osc.connect(g);
+    g.connect(organFilter);
+    osc.start();
+    return { osc, base: f };
+  });
+}
+function toggleAudio() {
+  initAudio();
+  if (!audioCtx) return;
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  audioOn = !audioOn;
+  masterGain.gain.setTargetAtTime(audioOn ? 0.35 : 0.0, audioCtx.currentTime, 0.18);
+  const btn = document.getElementById("btn-audio");
+  btn.textContent = audioOn ? "Audio: On (M)" : "Audio: Off (M)";
+  btn.classList.toggle("active", audioOn);
+}
+
+// ── UI Bindings ──
+const bindSlider = (id, key, fmt) => {
+  const el = document.getElementById(id);
+  const out = document.getElementById("v-" + id.slice(2));
+  el.addEventListener("input", () => {
+    state[key] = parseFloat(el.value);
+    out.textContent = fmt(state[key]);
+  });
+};
+bindSlider("s-curv", "curv", (v) => v.toFixed(2));
+bindSlider("s-spin", "spin", (v) => v.toFixed(2));
+bindSlider("s-dopp", "doppler", (v) => v.toFixed(2));
+bindSlider("s-speed", "speed", (v) => v.toFixed(2) + "×");
+
+document.querySelectorAll(".pal-btn").forEach((b) => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll(".pal-btn").forEach((x) => x.classList.remove("active"));
+    b.classList.add("active");
+    state.palette = parseInt(b.dataset.pal, 10);
+  });
+});
+
+document.getElementById("btn-audio").addEventListener("click", toggleAudio);
+document.getElementById("btn-hud").addEventListener("click", (e) => {
+  state.showHud = !state.showHud;
+  e.target.textContent = state.showHud ? "Guides: On" : "Guides: Off";
+  e.target.classList.toggle("active", state.showHud);
+});
+document.getElementById("btn-pause").addEventListener("click", (e) => {
+  state.paused = !state.paused;
+  e.target.textContent = state.paused ? "Play (Space)" : "Pause (Space)";
+  e.target.classList.toggle("active", state.paused);
+});
+document.getElementById("btn-snap").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.download = "einstein_blackhole_live.png";
+  a.href = glCanvas.toDataURL("image/png");
+  a.click();
+});
+const drawer = document.getElementById("drawer");
+document.getElementById("btn-drawer").addEventListener("click", (e) => {
+  drawer.classList.toggle("open");
+  e.target.textContent = drawer.classList.contains("open") ? "Close Drawer ✕" : "Exhibition Drawer ▸";
+});
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "m" || e.key === "M") toggleAudio();
+  if (e.code === "Space" && e.target.tagName !== "INPUT") {
+    e.preventDefault();
+    document.getElementById("btn-pause").click();
+  }
+});
+
+// ── Main Render Loop ──
+let prevTs = performance.now();
+let fpsSmooth = 60.0;
+const mR = document.getElementById("m-r");
+const mZ = document.getElementById("m-z");
+const mVesc = document.getElementById("m-vesc");
+const mFps = document.getElementById("m-fps");
+
+function frame(ts) {
+  const dt = Math.min(0.05, (ts - prevTs) / 1000.0);
+  prevTs = ts;
+  if (dt > 0.001) fpsSmooth = fpsSmooth * 0.90 + (1.0 / dt) * 0.10;
+
+  if (!state.paused) {
+    state.simTime += dt * state.speed;
+    if (!state.dragging) state.targetYaw += dt * 0.045;
+  }
+
+  state.yaw += (state.targetYaw - state.yaw) * 0.12;
+  state.pitch += (state.targetPitch - state.pitch) * 0.12;
+  state.dist += (state.targetDist - state.dist) * 0.12;
+
+  const camX = state.dist * Math.cos(state.pitch) * Math.cos(state.yaw);
+  const camY = state.dist * Math.sin(state.pitch);
+  const camZ = state.dist * Math.cos(state.pitch) * Math.sin(state.yaw);
+
+  const zFac = gravRedshiftFactor(state.dist, state.curv);
+  const vEsc = escapeVelocityFrac(state.dist, state.curv);
+  mR.textContent = (state.dist / Math.max(state.curv, 0.1)).toFixed(1) + " r_s";
+  mZ.textContent = zFac.toFixed(3);
+  mVesc.textContent = vEsc.toFixed(3);
+  mFps.textContent = Math.round(fpsSmooth).toString();
+
+  if (audioOn && audioCtx) {
+    const pitchShift = 0.52 + 0.52 * zFac;
+    organOscs.forEach((o) => o.osc.frequency.setTargetAtTime(o.base * pitchShift, audioCtx.currentTime, 0.08));
+    organFilter.frequency.setTargetAtTime(260 + 1100 * zFac, audioCtx.currentTime, 0.12);
+  }
+
+  if (!usingFallback && gl && prog) {
+    gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+    gl.useProgram(prog);
+    gl.uniform2f(uniforms.uRes, glCanvas.width, glCanvas.height);
+    gl.uniform3f(uniforms.uCamPos, camX, camY, camZ);
+    gl.uniform1f(uniforms.uTime, state.simTime);
+    gl.uniform1f(uniforms.uRs, state.curv);
+    gl.uniform1f(uniforms.uSpin, state.spin);
+    gl.uniform1f(uniforms.uDoppler, state.doppler);
+    gl.uniform1i(uniforms.uPalette, state.palette);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  } else {
+    drawCanvas2DFallback(state.dist);
+  }
+
+  drawHudGuides([camX, camY, camZ]);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Glacier.ScienceLab — Computational Physics &amp; Neural Surrogate Gallery</title>
+<style>
+  :root {
+    --bg: #050812;
+    --card: #0c1222;
+    --border: rgba(114, 178, 255, 0.22);
+    --gold: #f6bd60;
+    --cyan: #6ad4ff;
+    --mint: #72f0be;
+    --text: #eef3fc;
+    --muted: #98aecb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at 20% 0%, #101a36 0%, var(--bg) 52%);
+    color: var(--text);
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.5;
+    padding: 40px 24px 72px;
+  }
+  .wrap { max-width: 1220px; margin: 0 auto; }
+  header { margin-bottom: 36px; border-bottom: 1px solid var(--border); padding-bottom: 24px; }
+  .kicker { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+  h1 { font-size: clamp(28px, 4vw, 44px); font-weight: 800; letter-spacing: -0.02em; margin-top: 6px; }
+  header p { color: var(--muted); max-width: 760px; margin-top: 10px; font-size: 15px; }
+  .top-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .pill {
+    display: inline-block; text-decoration: none; font-size: 12px; font-weight: 700;
+    padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+    color: var(--text); background: rgba(18, 28, 52, 0.85);
+  }
+  .pill:hover { border-color: var(--gold); color: var(--gold); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin-top: 26px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    overflow: hidden; display: flex; flex-direction: column;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.42);
+  }
+  .card img { width: 100%; height: 196px; object-fit: cover; display: block; border-bottom: 1px solid var(--border); background: #070b14; }
+  .card-body { padding: 16px 18px 18px; display: flex; flex-direction: column; flex: 1; }
+  .tag { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan); }
+  .card h2 { font-size: 19px; margin: 4px 0 6px; }
+  .card p { font-size: 13px; color: var(--muted); margin-bottom: 14px; flex: 1; }
+  .links { display: flex; flex-wrap: wrap; gap: 7px; }
+  .links a {
+    text-decoration: none; font-size: 11.5px; font-weight: 600; color: var(--text);
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 6px 10px;
+    background: rgba(20, 30, 54, 0.9);
+  }
+  .links a.primary { border-color: rgba(106, 212, 255, 0.55); color: var(--cyan); background: rgba(106, 212, 255, 0.12); }
+  .links a:hover { border-color: var(--gold); color: var(--gold); }
+  footer { margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12.5px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Ian Cowley · Zero-CDN Science &amp; AI Exhibition</div>
+    <h1>Glacier.ScienceLab</h1>
+    <p>Five end-to-end computational physics suites combining CUDA numerical solvers, scratch-trained neural PDE/geodesic surrogates, watertight Sculta CAD sculptures, Blender 5.3 Cycles/EEVEE cinema, and live WebGL2 interactive browser labs.</p>
+    <div class="top-links">
+      <a class="pill" href="https://github.com/ian-cowley/Glacier.ScienceLab">GitHub Repository</a>
+      <a class="pill" href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v1.0.0">v1.0.0 Release (4K Films &amp; Checkpoints)</a>
+      <a class="pill" href="orbital_harmonics.html">Orbital Harmonics (3-Body)</a>
+      <a class="pill" href="chladni_resonance_lab.html">Chladni Resonance Lab</a>
+    </div>
+  </header>
+
+  <section class="grid">
+    <article class="card">
+      <img src="project_einstein/colab/einstein_gargantua_still_4k.png" alt="Project Einstein Schwarzschild Black Hole" />
+      <div class="card-body">
+        <div class="tag">General Relativity · 110.7× Neural Speedup</div>
+        <h2>PROJECT EINSTEIN</h2>
+        <p>Exact 3D Schwarzschild null geodesic RK4 raytracer, EINSTEIN-SIREN neural surrogate (99.89% capture accuracy), Bardeen–Kerr shadow plate, and 17-part Flamm's paraboloid CAD sculpture.</p>
+        <div class="links">
+          <a class="primary" href="project_einstein/einstein_blackhole_studio.html">Open WebGL2 Studio</a>
+          <a href="project_einstein/colab/einstein_kerr_shadow_plate_4k.png">Kerr Plate</a>
+          <a href="project_einstein/cinema/einstein_flamm_cycles.png">Cycles Hero</a>
+          <a href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v1.0.0/einstein_gargantua_4k.mp4">4K Film</a>
+          <a href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v1.0.0/einstein_flamm_turntable.mp4">Turntable</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <img src="project_feynman/colab/feynman_orbitals_still_4k.png" alt="Project Feynman Quantum Orbitals" />
+      <div class="card-body">
+        <div class="tag">Quantum Mechanics · 99.72% Fidelity</div>
+        <h2>PROJECT FEYNMAN</h2>
+        <p>Volumetric 3D hydrogenic orbitals &amp; superpositions, 512×512 CUDA double-slit interference, FEYNMAN-FNO1d benchmark (vs cuFFT), and brass/crystal 3d_z² Bloch armillary sculpture.</p>
+        <div class="links">
+          <a class="primary" href="project_feynman/feynman_quantum_studio.html">Open WebGL2 Studio</a>
+          <a href="project_feynman/colab/feynman_quantum_plate_4k.png">Quantum Plate</a>
+          <a href="project_feynman/cinema/feynman_armillary_cycles.png">Cycles Hero</a>
+          <a href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v1.0.0/feynman_quantum_4k.mp4">4K Film</a>
+          <a href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v1.0.0/feynman_armillary_turntable.mp4">Turntable</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <img src="project_prometheus/colab/prometheus_fno_paper_plate_4k.png" alt="Project Prometheus FNO2d Plate" />
+      <div class="card-body">
+        <div class="tag">Fluid Dynamics · 1.9× Neural Speedup</div>
+        <h2>PROJECT PROMETHEUS</h2>
+        <p>2D incompressible Navier–Stokes spectral DNS, scratch-trained PROMETHEUS-FNO2d (1.19M params), 4-species self-healing Growing NCA Zoo, and liquid-gold 3D vortex cinema.</p>
+        <div class="links">
+          <a class="primary" href="project_prometheus/prometheus_master_lab.html">Open Master Lab</a>
+          <a href="project_prometheus/colab/nca_zoo_regeneration_4k.png">NCA Zoo Plate</a>
+          <a href="project_prometheus/cinema/prometheus_liquid_gold_cycles.png">Cycles Hero</a>
+          <a href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v1.0.0/prometheus_turbulence_4k.mp4">4K Film</a>
+          <a href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v1.0.0/prometheus_liquid_gold_3d.mp4">3D Film</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <img src="project_genesis/evox1/turing_phase_atlas_4k.png" alt="Project Genesis Turing Atlas" />
+      <div class="card-body">
+        <div class="tag">Artificial Life · 3.2M PDE Steps</div>
+        <h2>PROJECT GENESIS</h2>
+        <p>Single-pixel self-healing Growing NCA, evolved continuous Lenia species &amp; 4D spacetime fossil mesh, and a 24-core Gray–Scott reaction-diffusion phase atlas (752 living regimes).</p>
+        <div class="links">
+          <a class="primary" href="project_genesis/genesis_living_lab.html">Open Living Lab</a>
+          <a href="project_genesis/colab/lenia_species_atlas_4k.png">Lenia Atlas</a>
+          <a href="project_genesis/cinema/genesis_fossil_hero_cycles.png">Cycles Hero</a>
+          <a href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v1.0.0/genesis_reef_4k.mp4">4K Film</a>
+          <a href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v1.0.0/genesis_fossil_turntable.mp4">Turntable</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <img src="resonance_suite/colab_outputs/kirchhoff_million_grain_4k.png" alt="Resonance 1M Grain Chladni" />
+      <div class="card-body">
+        <div class="tag">Acoustics · 1M-Grain Cymatics</div>
+        <h2>RESONANCE</h2>
+        <p>1-million-grain Kirchhoff/Helmholtz vibrating-plate cymatics on CUDA, exotic eigenmode atlas, watertight 9-part Chladni rig CAD, and live WebGL2 FDTD wave simulator.</p>
+        <div class="links">
+          <a class="primary" href="resonance_suite/resonance_v2_webgl.html">Open WebGL2 FDTD</a>
+          <a href="resonance_suite/resonance_exhibition.html">Exhibition Hub</a>
+          <a href="resonance_suite/colab_outputs/exotic_eigenmode_atlas_4k.png">Eigenmodes</a>
+          <a href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v1.0.0/resonance_colab_4k_symphony.mp4">4K Film</a>
+          <a href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v1.0.0/resonance_cymatics_cinema.mp4">Cinema</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <img src="project_einstein/cinema/einstein_flamm_cycles.png" alt="Standalone Physics Labs" />
+      <div class="card-body">
+        <div class="tag">Standalone Single-File Labs</div>
+        <h2>Symplectic Orbits &amp; Bessel Modes</h2>
+        <p>Interactive zero-dependency explorations: 4th-order Yoshida symplectic 3-body orbits (max |ΔE/E₀| = 7.6×10⁻¹¹ on Moore's figure-eight) and analytical Chladni Bessel eigenmodes.</p>
+        <div class="links">
+          <a class="primary" href="orbital_harmonics.html">Orbital Harmonics</a>
+          <a class="primary" href="chladni_resonance_lab.html">Chladni Lab</a>
+          <a href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v1.0.0">All Release Assets</a>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <footer>MIT License © 2026 Ian Cowley · Built with PyTorch CUDA, Sculta, Blender 5.3, and WebGL2</footer>
+</div>
+</body>
+</html>

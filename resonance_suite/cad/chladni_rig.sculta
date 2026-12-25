@@ -1,0 +1,58 @@
+# RESONANCE — 3D-Printable Chladni Acoustic Exciter Rig
+# Units: mm, Z-up, strict watertight manifold (WT=ok NM=0, zero lint warnings)
+units("mm")
+
+def foot(idx) = cyl(10, 4.0, segs=32, z0=0, at=(56 * cos(2 * pi * idx / 4 + pi / 4), 56 * sin(2 * pi * idx / 4 + pi / 4), 0))
+  | mat("rubber_matte", color=(0.10, 0.11, 0.13), metallic=0.0, roughness=0.88)
+
+# 1. Soft-matte rubber isolation feet (4 separate named parts, exact flush contact at z=4.0)
+foot_fl = foot(0)
+foot_bl = foot(1)
+foot_br = foot(2)
+foot_fr = foot(3)
+
+# 2. Dark-anodized circular acoustic housing plinth (z0=4..50)
+_upper_pocket = cyl(27, 22, segs=64, z0=29)
+_inner_chamber = cyl(23, 30, segs=64, z0=2)
+_spindle_bore = cyl(8.2, 56, segs=64, z0=0)
+_vent_slots = [box(18, 4.2, 16, at=(69 * cos(2 * pi * i / 8), 69 * sin(2 * pi * i / 8), 22)) | rot(0, 0, i * 45) for i in range(8)]
+_cable_notch = cyl(5.0, 26, segs=24, axis=x, at=(-68, 0, 12))
+_mount_holes = [cyl(1.7, 14, segs=24, at=(63 * cos(2 * pi * i / 4 + pi / 4), 63 * sin(2 * pi * i / 4 + pi / 4), 45)) for i in range(4)]
+
+plinth_base = cyl(74, 46, segs=64, z0=4)
+  | bevel(top_rim, 3.0, segs=3)
+  | bevel(bottom_rim, 2.0, segs=2)
+  | cut(_inner_chamber)
+  | cut(_upper_pocket)
+  | cut(_spindle_bore)
+  | cut(_vent_slots)
+  | cut(_cable_notch)
+  | cut(_mount_holes)
+  | mat("anodized_obsidian", color=(0.14, 0.16, 0.20), metallic=0.72, roughness=0.34)
+
+# 3. Low-profile slate sand-catch bezel ring around upper plinth rim
+catch_ring = pipe(88, 75.5, 8.5, segs=64)
+  | align_z0(42)
+  | bevel(top_rim, 1.2, segs=2)
+  | mat("slate_bezel", color=(0.20, 0.22, 0.27), metallic=0.45, roughness=0.48)
+
+# 4. Flanged brass exciter spindle rising flush to plate underside (z=64.0)
+_sp_collar = cyl(14.5, 5.5, segs=64, z0=48.5)
+_sp_shaft = cyl(6.5, 15.5, segs=64, z0=48.5)
+_sp_bore = cyl(2.1, 22, segs=32, z0=46)
+brass_spindle = _sp_collar
+  | add(_sp_shaft)
+  | cut(_sp_bore)
+  | mat("machined_brass", color=(0.82, 0.64, 0.28), metallic=0.92, roughness=0.24)
+
+# 5. 200 x 200 x 2.0 mm brushed-brass square Chladni plate (z0=64..66)
+_plate_hole = cyl(2.2, 8, segs=32, z0=61)
+brass_plate = box(200, 200, 2.0, z0=64)
+  | bevel(vertical, 6.0, segs=3)
+  | cut(_plate_hole)
+  | mat("brushed_brass", color=(0.76, 0.58, 0.24), metallic=0.90, roughness=0.28)
+
+# 6. Machined brass hex clamping cap nut centered on plate top (z0=66..70.5)
+cap_nut = cyl(7.2, 4.5, segs=6, z0=66)
+  | bevel(top_rim, 0.6, segs=2)
+  | mat("polished_brass", color=(0.90, 0.74, 0.36), metallic=0.95, roughness=0.16)

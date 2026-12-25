@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RESONANCE — Chladni Cymatics &amp; Harmonics Studio</title>
+<style>
+:root {
+  --bg: #07090d;
+  --surface: #0e121a;
+  --surface-2: #141a25;
+  --border: #262e3d;
+  --brass: #d4a962;
+  --brass-soft: rgba(212, 169, 98, 0.22);
+  --brass-glow: rgba(212, 169, 98, 0.45);
+  --text: #ece7dc;
+  --muted: #8f96a3;
+  --teal: #5eead4;
+  --rose: #fb7185;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: radial-gradient(circle at 35% 30%, #111622 0%, #07090d 70%);
+  color: var(--text);
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow-x: hidden;
+}
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+.app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  min-height: 100vh;
+}
+@media (max-width: 980px) {
+  .app { grid-template-columns: 1fr; }
+}
+.stage-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px 20px;
+  gap: 14px;
+}
+.brand-bar {
+  width: 100%;
+  max-width: 920px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.brand h1 {
+  margin: 0;
+  font-size: 1.32rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--brass);
+}
+.brand p {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.readout-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.readout {
+  background: rgba(14, 18, 26, 0.85);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 12px;
+  min-width: 94px;
+}
+.readout .k {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+.readout .v {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.plate-frame {
+  position: relative;
+  width: min(74vmin, 720px);
+  height: min(74vmin, 720px);
+  max-width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 18px;
+  padding: 12px;
+  background: linear-gradient(145deg, #251f16 0%, #0d1017 45%, #1d1812 100%);
+  border: 1px solid rgba(212, 169, 98, 0.35);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 240, 200, 0.14);
+  transition: border-radius 0.45s ease;
+}
+.plate-frame.circular {
+  border-radius: 50%;
+}
+#plate-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 11px;
+  background: #06070b;
+  cursor: crosshair;
+  touch-action: none;
+  transition: border-radius 0.45s ease;
+}
+.plate-frame.circular #plate-canvas {
+  border-radius: 50%;
+}
+.scope-wrap {
+  width: 100%;
+  max-width: 720px;
+  background: rgba(14, 18, 26, 0.85);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 12px 6px;
+}
+.scope-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.69rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+#scope-canvas {
+  width: 100%;
+  height: 54px;
+  display: block;
+}
+.dock {
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  padding: 18px 18px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  max-height: 100vh;
+}
+@media (max-width: 980px) {
+  .dock {
+    border-left: none;
+    border-top: 1px solid var(--border);
+    max-height: none;
+  }
+}
+.group {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 12px 13px;
+}
+.group h2 {
+  margin: 0 0 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brass);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.btn-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.btn-row.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+button, select {
+  font: inherit;
+  color: var(--text);
+  background: #1a2130;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 7px 10px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+button:hover, select:hover {
+  border-color: var(--brass);
+  background: #222b3e;
+}
+button.active {
+  background: var(--brass-soft);
+  border-color: var(--brass);
+  color: #f6e4be;
+  font-weight: 600;
+}
+button.audio-on {
+  background: rgba(94, 234, 212, 0.16);
+  border-color: var(--teal);
+  color: var(--teal);
+  font-weight: 600;
+}
+.presets-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.preset-btn {
+  text-align: left;
+  padding: 7px 9px;
+  line-height: 1.25;
+}
+.preset-btn small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+.slider-row {
+  margin-bottom: 9px;
+}
+.slider-row:last-child { margin-bottom: 0; }
+.slider-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.77rem;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+.slider-head strong {
+  color: var(--text);
+  font-weight: 600;
+}
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--brass);
+  cursor: pointer;
+}
+.hint-keys {
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+kbd {
+  background: #1a2130;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  padding: 1px 5px;
+  font-size: 0.69rem;
+  color: var(--text);
+}
+.eq-box {
+  font-size: 0.74rem;
+  color: var(--muted);
+  background: #0c0f16;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 9px;
+  margin-top: 8px;
+  word-break: break-word;
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="stage-col">
+    <div class="brand-bar">
+      <div class="brand">
+        <h1>RESONANCE</h1>
+        <p>Chladni Cymatics &amp; Harmonics Studio</p>
+      </div>
+      <div class="readout-row">
+        <div class="readout"><div class="k">Eigenfreq</div><div class="v mono" id="ro-freq">318 Hz</div></div>
+        <div class="readout"><div class="k">Pitch</div><div class="v mono" id="ro-note">D#4</div></div>
+        <div class="readout"><div class="k">Mode</div><div class="v mono" id="ro-mode">(2, 5)</div></div>
+        <div class="readout"><div class="k">Grains</div><div class="v mono" id="ro-grains">16,384</div></div>
+      </div>
+    </div>
+
+    <div class="plate-frame" id="plate-frame">
+      <canvas id="plate-canvas" width="760" height="760"></canvas>
+    </div>
+
+    <div class="scope-wrap">
+      <div class="scope-label">
+        <span>1D Standing-Wave Cross-Section</span>
+        <span class="mono" id="scope-axis">y = 0.00 | Node Phase</span>
+      </div>
+      <canvas id="scope-canvas" width="720" height="54"></canvas>
+    </div>
+  </section>
+
+  <aside class="dock">
+    <div class="group">
+      <h2>Audio &amp; Performance</h2>
+      <div class="btn-row">
+        <button id="btn-audio" type="button">Audio: Off</button>
+        <button id="btn-voyage" type="button">Harmonic Voyage</button>
+        <button id="btn-scatter" type="button">Scatter Sand</button>
+        <button id="btn-pause" type="button">Pause</button>
+      </div>
+      <div class="btn-row" style="margin-top:7px">
+        <button id="btn-heatmap" type="button">Wave Field: Off</button>
+        <button id="btn-export" type="button">Export PNG</button>
+      </div>
+      <div class="slider-row" style="margin-top:10px">
+        <div class="slider-head"><span>Tuning System</span></div>
+        <select id="sel-tuning" style="width:100%">
+          <option value="just">Just Intonation</option>
+          <option value="harmonic">Harmonic Series</option>
+          <option value="equal">Equal Temperament</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="group">
+      <h2>Plate Geometry &amp; Material</h2>
+      <div class="btn-row" style="margin-bottom:8px">
+        <button id="btn-square" class="active" type="button">Square Plate</button>
+        <button id="btn-circular" type="button">Circular Bessel</button>
+      </div>
+      <div class="btn-row three">
+        <button class="mat-btn active" data-mat="brass" type="button">Brass</button>
+        <button class="mat-btn" data-mat="glass" type="button">Glass</button>
+        <button class="mat-btn" data-mat="aluminum" type="button">Aluminum</button>
+      </div>
+      <div class="eq-box mono" id="eq-box">psi(x,y) = cos(m*pi*x)cos(n*pi*y) - cos(n*pi*x)cos(m*pi*y)</div>
+    </div>
+
+    <div class="group">
+      <h2>Eigenmode Controls</h2>
+      <div class="slider-row">
+        <div class="slider-head"><span id="lbl-m">Mode m</span><strong class="mono" id="val-m">2</strong></div>
+        <input id="rng-m" type="range" min="1" max="9" step="1" value="2">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span id="lbl-n">Mode n</span><strong class="mono" id="val-n">5</strong></div>
+        <input id="rng-n" type="range" min="1" max="9" step="1" value="5">
+      </div>
+      <div class="slider-row" id="row-mix">
+        <div class="slider-head"><span>Symmetry Mix (gamma)</span><strong class="mono" id="val-gamma">-1.00</strong></div>
+        <input id="rng-gamma" type="range" min="-1" max="1" step="0.02" value="-1">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Morph to Twin Mode (m2, n2)</span><strong class="mono" id="val-morph">0.00</strong></div>
+        <input id="rng-morph" type="range" min="0" max="1" step="0.01" value="0">
+      </div>
+      <div class="slider-row">
+        <div class="slider-head"><span>Drive Amplitude</span><strong class="mono" id="val-amp">0.85</strong></div>
+        <input id="rng-amp" type="range" min="0.2" max="1.6" step="0.05" value="0.85">
+      </div>
+      <div class="btn-row" style="margin-top:8px">
+        <button id="btn-tool-damp" class="active" type="button">Touch: Damp</button>
+        <button id="btn-tool-wind" type="button">Touch: Wind</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <h2>Museum Presets</h2>
+      <div class="presets-grid" id="presets-grid"></div>
+    </div>
+
+    <div class="group">
+      <h2>Shortcuts</h2>
+      <div class="hint-keys">
+        Drag on the plate to damp a nodal line (violinist's finger) or blow sand in Wind mode.<br>
+        <kbd>Space</kbd> Scatter &middot; <kbd>P</kbd> Pause &middot; <kbd>M</kbd> Audio &middot; <kbd>V</kbd> Voyage &middot; <kbd>R</kbd> Random
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // --- Cylindrical Bessel J_m(x) + Newton-refined zeros j_{m,n} ---
+  function besselJ(m, x) {
+    const ax = Math.abs(x);
+    if (ax === 0) return m === 0 ? 1 : 0;
+
+    // Power series accurate & fast for ax <= 12 + 1.5*m
+    if (ax <= 12 + 1.5 * m) {
+      const half = 0.5 * x;
+      let term = 1.0;
+      for (let i = 1; i <= m; i++) term *= half / i;
+      let sum = term;
+      const negX2 = -0.25 * x * x;
+      for (let k = 1; k < 60; k++) {
+        term *= negX2 / (k * (k + m));
+        sum += term;
+        if (Math.abs(term) < 1e-13 * Math.max(1.0, Math.abs(sum))) break;
+      }
+      return sum;
+    }
+
+    // Hankel asymptotic expansion for larger ax
+    const mu = 4 * m * m;
+    const chi = ax - (0.5 * m + 0.25) * Math.PI;
+    const z8 = 8 * ax;
+    const z8sq = z8 * z8;
+    const p1 = (mu - 1) * (mu - 9) / (2 * z8sq);
+    const p2 = (mu - 1) * (mu - 9) * (mu - 25) * (mu - 49) / (24 * z8sq * z8sq);
+    const P = 1 - p1 + p2;
+    const q1 = (mu - 1) / z8;
+    const q2 = (mu - 1) * (mu - 9) * (mu - 25) / (6 * z8sq * z8);
+    const Q = q1 - q2;
+    const val = Math.sqrt(2 / (Math.PI * ax)) * (P * Math.cos(chi) - Q * Math.sin(chi));
+    return (x < 0 && (m & 1)) ? -val : val;
+  }
+
+  function besselJPrime(m, x) {
+    if (m === 0) return -besselJ(1, x);
+    return 0.5 * (besselJ(m - 1, x) - besselJ(m + 1, x));
+  }
+
+  // Initial estimates for positive zeros j_{m,n} (m = 0..8, n = 1..5), refined via Newton-Raphson
+  const BESSEL_SEED = [
+    [2.4048256, 5.5200781, 8.6537279, 11.7915344, 14.9309177],
+    [3.8317060, 7.0155867, 10.1734681, 13.3236919, 16.4706301],
+    [5.1356223, 8.4172441, 11.6198412, 14.7959518, 17.9598195],
+    [6.3801619, 9.7610231, 13.0152007, 16.2234662, 19.4094152],
+    [7.5883424, 11.0647095, 14.3725367, 17.6159660, 20.8269330],
+    [8.7714838, 12.3386042, 15.7001741, 18.9801339, 22.2177999],
+    [9.9361095, 13.5892902, 17.0038197, 20.3207892, 23.5860844],
+    [11.0863700, 14.8212687, 18.2875828, 21.6415410, 24.9349279],
+    [12.2250923, 16.0377742, 19.5545364, 22.9451731, 26.2668146]
+  ];
+
+  const BESSEL_ZEROS = BESSEL_SEED.map(function (row, m) {
+    return row.map(function (z0) {
+      let z = z0;
+      for (let i = 0; i < 4; i++) {
+        const dp = besselJPrime(m, z);
+        if (Math.abs(dp) > 1e-12) z -= besselJ(m, z) / dp;
+      }
+      return z;
+    });
+  });
+
+  // Expose light diagnostic handle for offline math verification if needed
+  window.__RESONANCE_MATH__ = { besselJ: besselJ, BESSEL_ZEROS: BESSEL_ZEROS };
+
+  // --- Materials & Acoustic Physics (30 cm plate, 1.6 mm thick) ---
+  const MATERIALS = {
+    brass: { label: "Brass", scale: 1.0, grainTint: [244, 226, 178], nodeGlow: [255, 246, 214] },
+    glass: { label: "Glass", scale: 1.38, grainTint: [212, 238, 248], nodeGlow: [244, 252, 255] },
+    aluminum: { label: "Aluminum", scale: 1.29, grainTint: [228, 232, 240], nodeGlow: [255, 255, 255] }
+  };
+
+  const PRESETS = [
+    { name: "Maltese Cross", sub: "Square (1, 3)", shape: "square", m: 1, n: 3, gamma: -1, morph: 0, m2: 2, n2: 4 },
+    { name: "Labyrinth", sub: "Square (2, 5)", shape: "square", m: 2, n: 5, gamma: -1, morph: 0, m2: 3, n2: 6 },
+    { name: "Starburst Mandala", sub: "Square (3, 7)", shape: "square", m: 3, n: 7, gamma: -1, morph: 0, m2: 4, n2: 7 },
+    { name: "Acoustic Butterfly", sub: "Square (4, 9)", shape: "square", m: 4, n: 9, gamma: -0.78, morph: 0, m2: 2, n2: 8 },
+    { name: "Cathedral Rose", sub: "Circular J4,2", shape: "circular", m: 4, n: 2, gamma: 0, morph: 0, m2: 6, n2: 3 },
+    { name: "Lotus Rings", sub: "Circular J0,4", shape: "circular", m: 0, n: 4, gamma: 0, morph: 0, m2: 2, n2: 4 },
+    { name: "Twin Interference", sub: "Morph (2,5)+(4,7)", shape: "square", m: 2, n: 5, gamma: -0.85, morph: 0.45, m2: 4, n2: 7 },
+    { name: "Crown Halo", sub: "Circular J6,3", shape: "circular", m: 6, n: 3, gamma: 0, morph: 0, m2: 3, n2: 5 }
+  ];
+
+  // --- Simulation State ---
+  const GRAIN_COUNT = 16384;
+  const state = {
+    shape: "square",
+    material: "brass",
+    tuning: "just",
+    m: 2,
+    n: 5,
+    m2: 4,
+    n2: 7,
+    gamma: -1.0,
+    morph: 0.0,
+    amp: 0.85,
+    theta0: 0,
+    tool: "damp",
+    showHeatmap: false,
+    paused: false,
+    voyage: false,
+    voyageIdx: 0,
+    voyageT: 0,
+    time: 0,
+    pointerActive: false,
+    pointerX: 0,
+    pointerY: 0,
+    dampStrength: 0,
+    heatmapDirty: true,
+    freqHz: 318
+  };
+
+  // Flat typed arrays for zero-GC 60fps grain physics
+  const px = new Float32Array(GRAIN_COUNT);
+  const py = new Float32Array(GRAIN_COUNT);
+  const vx = new Float32Array(GRAIN_COUNT);
+  const vy = new Float32Array(GRAIN_COUNT);
+
+  function scatterAll(impulse) {
+    const isCircle = state.shape === "circular";
+    for (let i = 0; i < GRAIN_COUNT; i++) {
+      if (impulse) {
+        const ang = Math.random() * Math.PI * 2;
+        const mag = 0.015 + Math.random() * 0.045;
+        vx[i] += Math.cos(ang) * mag;
+        vy[i] += Math.sin(ang) * mag;
+      } else {
+        if (isCircle) {
+          const r = Math.sqrt(Math.random()) * 0.96;
+          const th = Math.random() * Math.PI * 2;
+          px[i] = Math.cos(th) * r;
+          py[i] = Math.sin(th) * r;
+        } else {
+          px[i] = (Math.random() * 2 - 1) * 0.97;
+          py[i] = (Math.random() * 2 - 1) * 0.97;
+        }
+        vx[i] = 0;
+        vy[i] = 0;
+      }
+    }
+  }
+
+  function evalSingleMode(x, y, m, n, gamma) {
+    if (state.shape === "square") {
+      // Normalized [0, 1] plate coordinates for classic free-plate Chladni symmetry
+      const u = 0.5 * (x + 1);
+      const v = 0.5 * (y + 1);
+      const c1 = Math.cos(m * Math.PI * u) * Math.cos(n * Math.PI * v);
+      const c2 = Math.cos(n * Math.PI * u) * Math.cos(m * Math.PI * v);
+      return 0.55 * (c1 + gamma * c2);
+    }
+    const r = Math.hypot(x, y);
+    if (r > 1.02) return 1.0;
+    const mi = Math.max(0, Math.min(8, Math.round(m)));
+    const ni = Math.max(1, Math.min(5, Math.round(n)));
+    const k = BESSEL_ZEROS[mi][ni - 1];
+    const th = Math.atan2(y, x) - state.theta0;
+    return besselJ(mi, k * r) * (mi === 0 ? 1 : Math.cos(mi * th));
+  }
+
+  function evalPsi(x, y) {
+    let val = evalSingleMode(x, y, state.m, state.n, state.gamma);
+    if (state.morph > 0.001) {
+      const val2 = evalSingleMode(x, y, state.m2, state.n2, state.gamma);
+      val = val * (1 - state.morph) + val2 * state.morph;
+    }
+    if (state.pointerActive && state.tool === "damp" && state.dampStrength > 0.01) {
+      const d2 = (x - state.pointerX) * (x - state.pointerX) + (y - state.pointerY) * (y - state.pointerY);
+      const sink = 1 - state.dampStrength * Math.exp(-d2 / 0.045);
+      val *= sink;
+    }
+    return val;
+  }
+
+  function computeEigenfrequency() {
+    const matScale = MATERIALS[state.material].scale;
+    if (state.shape === "square") {
+      const f1 = 10.9 * matScale * (state.m * state.m + state.n * state.n);
+      const f2 = 10.9 * matScale * (state.m2 * state.m2 + state.n2 * state.n2);
+      return Math.max(60, f1 * (1 - state.morph) + f2 * state.morph);
+    }
+    const mi = Math.max(0, Math.min(8, Math.round(state.m)));
+    const ni = Math.max(1, Math.min(5, Math.round(state.n)));
+    const k = BESSEL_ZEROS[mi][ni - 1];
+    return Math.max(60, 4.15 * matScale * k * k);
+  }
+
+  const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+  const JUST_RATIOS = [1, 16 / 15, 9 / 8, 6 / 5, 5 / 4, 4 / 3, 45 / 32, 3 / 2, 8 / 5, 5 / 3, 9 / 5, 15 / 8];
+
+  function freqToNoteInfo(hz) {
+    const midiFloat = 69 + 12 * Math.log2(Math.max(hz, 20) / 440);
+    const midi = Math.round(midiFloat);
+    const name = NOTE_NAMES[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1);
+    return { name: name, midi: midi, cents: Math.round((midiFloat - midi) * 100) };
+  }
+
+  function mapToMusicalHz(rawHz) {
+    // Fold into a warm, listenable singing-bowl register [130.8, 523.2] Hz
+    let f = rawHz;
+    while (f > 523.25) f *= 0.5;
+    while (f < 130.81) f *= 2.0;
+
+    if (state.tuning === "harmonic") {
+      const base = 65.406; // C2
+      const n = Math.max(2, Math.min(8, Math.round(f / base)));
+      return base * n;
+    }
+    if (state.tuning === "just") {
+      const base = 130.8128; // C3
+      let best = base;
+      let bestErr = 1e9;
+      for (let oct = 0; oct <= 2; oct++) {
+        for (let i = 0; i < JUST_RATIOS.length; i++) {
+          const cand = base * Math.pow(2, oct) * JUST_RATIOS[i];
+          const err = Math.abs(Math.log2(f / cand));
+          if (err < bestErr) { bestErr = err; best = cand; }
+        }
+      }
+      return best;
+    }
+    const midi = Math.round(69 + 12 * Math.log2(f / 440));
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+
+  // --- WebAudio Bowed-Plate Harmonic Synthesizer ---
+  const audio = {
+    ctx: null,
+    enabled: false,
+    master: null,
+    filter: null,
+    oscs: [],
+    gains: []
+  };
+
+  function initAudio() {
+    if (audio.ctx) return;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const master = ctx.createGain();
+    master.gain.value = 0.0001;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 1400;
+    filter.Q.value = 1.6;
+
+    // Gentle stereo-like feedback shimmer delay
+    const delay = ctx.createDelay(0.6);
+    delay.delayTime.value = 0.24;
+    const fb = ctx.createGain();
+    fb.gain.value = 0.28;
+    const wet = ctx.createGain();
+    wet.gain.value = 0.22;
+
+    filter.connect(master);
+    filter.connect(delay);
+    delay.connect(fb);
+    fb.connect(delay);
+    delay.connect(wet);
+    wet.connect(master);
+    master.connect(ctx.destination);
+
+    const partials = [
+      { ratio: 1.0, detune: -3, vol: 0.42, type: "sine" },
+      { ratio: 1.0, detune: 3, vol: 0.34, type: "triangle" },
+      { ratio: 2.0, detune: 0, vol: 0.14, type: "sine" },
+      { ratio: 2.996, detune: 2, vol: 0.06, type: "sine" }
+    ];
+
+    audio.oscs = [];
+    audio.gains = [];
+    for (const p of partials) {
+      const osc = ctx.createOscillator();
+      osc.type = p.type;
+      osc.detune.value = p.detune;
+      const g = ctx.createGain();
+      g.gain.value = p.vol;
+      osc.connect(g);
+      g.connect(filter);
+      osc.start();
+      audio.oscs.push({ osc: osc, ratio: p.ratio });
+      audio.gains.push(g);
+    }
+
+    audio.ctx = ctx;
+    audio.master = master;
+    audio.filter = filter;
+    updateAudioFreq(true);
+  }
+
+  function updateAudioFreq(immediate) {
+    if (!audio.ctx) return;
+    const now = audio.ctx.currentTime;
+    const baseHz = mapToMusicalHz(state.freqHz);
+    const cutoff = Math.max(480, Math.min(2600, baseHz * (2.6 + state.amp * 1.4)));
+    for (const item of audio.oscs) {
+      const target = baseHz * item.ratio;
+      if (immediate) item.osc.frequency.setValueAtTime(target, now);
+      else item.osc.frequency.setTargetAtTime(target, now, 0.09);
+    }
+    audio.filter.frequency.setTargetAtTime(cutoff, now, 0.12);
+    if (audio.enabled) {
+      audio.master.gain.setTargetAtTime(0.06 + 0.08 * Math.min(1.2, state.amp), now, 0.12);
+    }
+  }
+
+  function toggleAudio() {
+    initAudio();
+    if (!audio.ctx) return;
+    if (audio.ctx.state === "suspended") audio.ctx.resume();
+    audio.enabled = !audio.enabled;
+    const now = audio.ctx.currentTime;
+    audio.master.gain.setTargetAtTime(audio.enabled ? 0.06 + 0.08 * Math.min(1.2, state.amp) : 0.0001, now, 0.1);
+    const btn = document.getElementById("btn-audio");
+    btn.textContent = audio.enabled ? "Audio: On" : "Audio: Off";
+    btn.classList.toggle("audio-on", audio.enabled);
+  }
+
+  // --- Canvases & Rendering ---
+  const plateCanvas = document.getElementById("plate-canvas");
+  const pCtx = plateCanvas.getContext("2d", { alpha: false });
+  const scopeCanvas = document.getElementById("scope-canvas");
+  const sCtx = scopeCanvas.getContext("2d");
+
+  const heatCanvas = document.createElement("canvas");
+  heatCanvas.width = 160;
+  heatCanvas.height = 160;
+  const hCtx = heatCanvas.getContext("2d");
+  const heatImg = hCtx.createImageData(160, 160);
+
+  function rebuildHeatmap() {
+    const data = heatImg.data;
+    const isCircle = state.shape === "circular";
+    for (let y = 0; y < 160; y++) {
+      const ny = (y / 159) * 2 - 1;
+      for (let x = 0; x < 160; x++) {
+        const nx = (x / 159) * 2 - 1;
+        const idx = (y * 160 + x) * 4;
+        if (isCircle && nx * nx + ny * ny > 1) {
+          data[idx] = 6; data[idx + 1] = 7; data[idx + 2] = 11; data[idx + 3] = 255;
+          continue;
+        }
+        const psi = evalPsi(nx, ny);
+        const mag = Math.min(1, Math.abs(psi));
+        const r = psi >= 0 ? 18 + mag * 98 : 10 + mag * 22;
+        const g = psi >= 0 ? 22 + mag * 62 : 24 + mag * 72;
+        const b = psi >= 0 ? 32 + mag * 28 : 48 + mag * 110;
+        data[idx] = r;
+        data[idx + 1] = g;
+        data[idx + 2] = b;
+        data[idx + 3] = 255;
+      }
+    }
+    hCtx.putImageData(heatImg, 0, 0);
+    state.heatmapDirty = false;
+  }
+
+  function stepPhysics() {
+    const isCircle = state.shape === "circular";
+    const amp = state.amp;
+    const eps = 0.008;
+    const pointerWind = state.pointerActive && state.tool === "wind";
+    const wx = state.pointerX;
+    const wy = state.pointerY;
+
+    for (let i = 0; i < GRAIN_COUNT; i++) {
+      let x = px[i];
+      let y = py[i];
+
+      const psi = evalPsi(x, y);
+      const aPsi = Math.abs(psi);
+
+      // Physical Chladni stochastic vibration + subtle downhill drift toward |psi| == 0
+      const kick = (0.0012 + amp * 0.022) * Math.pow(aPsi, 1.15);
+      const gx = (Math.abs(evalPsi(x + eps, y)) - Math.abs(evalPsi(x - eps, y))) / (2 * eps);
+      const gy = (Math.abs(evalPsi(x, y + eps)) - Math.abs(evalPsi(x, y - eps))) / (2 * eps);
+
+      const drift = amp * 0.0019 * aPsi;
+      let dvx = (Math.random() - 0.5) * kick - gx * drift;
+      let dvy = (Math.random() - 0.5) * kick - gy * drift;
+
+      if (pointerWind) {
+        const dx = x - wx;
+        const dy = y - wy;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 0.09 && d2 > 1e-6) {
+          const inv = 0.007 / (d2 + 0.015);
+          dvx += dx * inv;
+          dvy += dy * inv;
+        }
+      }
+
+      let nvx = (vx[i] + dvx) * 0.62;
+      let nvy = (vy[i] + dvy) * 0.62;
+      x += nvx;
+      y += nvy;
+
+      if (isCircle) {
+        const r2 = x * x + y * y;
+        if (r2 > 0.9604) {
+          const r = Math.sqrt(r2);
+          x = (x / r) * 0.978;
+          y = (y / r) * 0.978;
+          nvx *= -0.35;
+          nvy *= -0.35;
+        }
+      } else {
+        if (x < -0.975) { x = -0.975; nvx = Math.abs(nvx) * 0.35; }
+        else if (x > 0.975) { x = 0.975; nvx = -Math.abs(nvx) * 0.35; }
+        if (y < -0.975) { y = -0.975; nvy = Math.abs(nvy) * 0.35; }
+        else if (y > 0.975) { y = 0.975; nvy = -Math.abs(nvy) * 0.35; }
+      }
+
+      px[i] = x;
+      py[i] = y;
+      vx[i] = nvx;
+      vy[i] = nvy;
+    }
+  }
+
+  function renderPlate() {
+    const w = plateCanvas.width;
+    const h = plateCanvas.height;
+    const halfW = w * 0.5;
+    const halfH = h * 0.5;
+
+    if (state.showHeatmap) {
+      if (state.heatmapDirty) rebuildHeatmap();
+      pCtx.drawImage(heatCanvas, 0, 0, w, h);
+      pCtx.fillStyle = "rgba(6, 7, 11, 0.34)";
+      pCtx.fillRect(0, 0, w, h);
+    } else {
+      // Subtle persistence trail for living shimmering sand
+      pCtx.fillStyle = "rgba(6, 7, 11, 0.52)";
+      pCtx.fillRect(0, 0, w, h);
+    }
+
+    const img = pCtx.getImageData(0, 0, w, h);
+    const data = img.data;
+    const mat = MATERIALS[state.material];
+    const gr = mat.grainTint[0], gg = mat.grainTint[1], gb = mat.grainTint[2];
+    const nr = mat.nodeGlow[0], ng = mat.nodeGlow[1], nb = mat.nodeGlow[2];
+
+    for (let i = 0; i < GRAIN_COUNT; i++) {
+      const sx = Math.round((px[i] * 0.98 + 1) * halfW);
+      const sy = Math.round((py[i] * 0.98 + 1) * halfH);
+      if (sx < 1 || sx >= w - 1 || sy < 1 || sy >= h - 1) continue;
+
+      const speed = Math.abs(vx[i]) + Math.abs(vy[i]);
+      const calm = Math.max(0, Math.min(1, 1 - speed * 38));
+      const r = gr + (nr - gr) * calm;
+      const g = gg + (ng - gg) * calm;
+      const b = gb + (nb - gb) * calm;
+      const boost = 140 + calm * 115;
+
+      const idx = (sy * w + sx) * 4;
+      data[idx] = Math.min(255, data[idx] + r * (boost / 255) * 0.72);
+      data[idx + 1] = Math.min(255, data[idx + 1] + g * (boost / 255) * 0.72);
+      data[idx + 2] = Math.min(255, data[idx + 2] + b * (boost / 255) * 0.72);
+      data[idx + 3] = 255;
+    }
+    pCtx.putImageData(img, 0, 0);
+
+    // Subtle pointer ring indicator
+    if (state.pointerActive) {
+      const cx = (state.pointerX * 0.98 + 1) * halfW;
+      const cy = (state.pointerY * 0.98 + 1) * halfH;
+      pCtx.save();
+      pCtx.strokeStyle = state.tool === "damp" ? "rgba(212, 169, 98, 0.7)" : "rgba(94, 234, 212, 0.7)";
+      pCtx.lineWidth = 1.6;
+      pCtx.beginPath();
+      pCtx.arc(cx, cy, state.tool === "damp" ? 18 : 34, 0, Math.PI * 2);
+      pCtx.stroke();
+      pCtx.restore();
+    }
+  }
+
+  function renderScope() {
+    const w = scopeCanvas.width;
+    const h = scopeCanvas.height;
+    const mid = h * 0.5;
+    const ySlice = state.pointerActive ? state.pointerY : 0;
+    const phase = Math.sin(state.time * 7.2);
+
+    sCtx.clearRect(0, 0, w, h);
+    sCtx.strokeStyle = "rgba(143, 150, 163, 0.25)";
+    sCtx.lineWidth = 1;
+    sCtx.beginPath();
+    sCtx.moveTo(0, mid);
+    sCtx.lineTo(w, mid);
+    sCtx.stroke();
+
+    // Envelope (quiet nodes stay pinned at centerline)
+    sCtx.strokeStyle = "rgba(212, 169, 98, 0.28)";
+    sCtx.beginPath();
+    for (let i = 0; i <= 180; i++) {
+      const t = i / 180;
+      const x = t * 2 - 1;
+      const v = evalPsi(x, ySlice) * mid * 0.78;
+      if (i === 0) sCtx.moveTo(t * w, mid - Math.abs(v));
+      else sCtx.lineTo(t * w, mid - Math.abs(v));
+    }
+    sCtx.stroke();
+
+    // Live oscillating standing wave
+    sCtx.strokeStyle = "#d4a962";
+    sCtx.lineWidth = 2;
+    sCtx.beginPath();
+    for (let i = 0; i <= 180; i++) {
+      const t = i / 180;
+      const x = t * 2 - 1;
+      const v = evalPsi(x, ySlice) * phase * mid * 0.78;
+      if (i === 0) sCtx.moveTo(t * w, mid - v);
+      else sCtx.lineTo(t * w, mid - v);
+    }
+    sCtx.stroke();
+
+    document.getElementById("scope-axis").textContent = "y = " + ySlice.toFixed(2) + " | Node Phase";
+  }
+
+  // --- UI Sync ---
+  function syncUi() {
+    state.freqHz = computeEigenfrequency();
+    state.heatmapDirty = true;
+    const note = freqToNoteInfo(state.freqHz);
+    document.getElementById("ro-freq").textContent = Math.round(state.freqHz) + " Hz";
+    document.getElementById("ro-note").textContent = note.name + (note.cents >= 0 ? " +" : " ") + note.cents + "c";
+    document.getElementById("ro-mode").textContent = state.shape === "square"
+      ? "(" + state.m + ", " + state.n + ")"
+      : "J" + state.m + "," + state.n;
+
+    const frame = document.getElementById("plate-frame");
+    frame.classList.toggle("circular", state.shape === "circular");
+    document.getElementById("btn-square").classList.toggle("active", state.shape === "square");
+    document.getElementById("btn-circular").classList.toggle("active", state.shape === "circular");
+    document.getElementById("row-mix").style.display = state.shape === "square" ? "block" : "none";
+
+    const rngM = document.getElementById("rng-m");
+    const rngN = document.getElementById("rng-n");
+    if (state.shape === "circular") {
+      rngM.min = "0"; rngM.max = "8";
+      rngN.min = "1"; rngN.max = "5";
+      if (state.n > 5) state.n = 5;
+      if (state.m > 8) state.m = 8;
+      document.getElementById("lbl-m").textContent = "Angular Order m";
+      document.getElementById("lbl-n").textContent = "Radial Zero n";
+      document.getElementById("eq-box").textContent = "psi(r,theta) = J_m(j_{m,n} * r) * cos(m * theta)";
+    } else {
+      rngM.min = "1"; rngM.max = "9";
+      rngN.min = "1"; rngN.max = "9";
+      document.getElementById("lbl-m").textContent = "Mode m";
+      document.getElementById("lbl-n").textContent = "Mode n";
+      document.getElementById("eq-box").textContent = "psi(x,y) = cos(m*pi*x)cos(n*pi*y) + gamma*cos(n*pi*x)cos(m*pi*y)";
+    }
+
+    rngM.value = String(state.m);
+    rngN.value = String(state.n);
+    document.getElementById("val-m").textContent = String(state.m);
+    document.getElementById("val-n").textContent = String(state.n);
+    document.getElementById("val-gamma").textContent = state.gamma.toFixed(2);
+    document.getElementById("rng-gamma").value = String(state.gamma);
+    document.getElementById("val-morph").textContent = state.morph.toFixed(2);
+    document.getElementById("rng-morph").value = String(state.morph);
+    document.getElementById("val-amp").textContent = state.amp.toFixed(2);
+    document.getElementById("rng-amp").value = String(state.amp);
+
+    updateAudioFreq(false);
+  }
+
+  function applyPreset(p) {
+    state.shape = p.shape;
+    state.m = p.m;
+    state.n = p.n;
+    state.gamma = p.gamma;
+    state.morph = p.morph;
+    state.m2 = p.m2;
+    state.n2 = p.n2;
+    syncUi();
+    scatterAll(true);
+  }
+
+  function randomMode() {
+    if (Math.random() < 0.38) {
+      state.shape = "circular";
+      state.m = Math.floor(Math.random() * 8);
+      state.n = 1 + Math.floor(Math.random() * 5);
+      state.morph = 0;
+    } else {
+      state.shape = "square";
+      state.m = 1 + Math.floor(Math.random() * 7);
+      state.n = 1 + Math.floor(Math.random() * 8);
+      if (state.n === state.m) state.n = (state.n % 8) + 1;
+      state.gamma = Math.random() < 0.5 ? -1 : 1;
+      state.morph = Math.random() < 0.3 ? Math.round((0.2 + Math.random() * 0.4) * 100) / 100 : 0;
+      state.m2 = 1 + Math.floor(Math.random() * 7);
+      state.n2 = 1 + Math.floor(Math.random() * 8);
+    }
+    syncUi();
+    scatterAll(true);
+  }
+
+  // Build preset buttons
+  const presetsGrid = document.getElementById("presets-grid");
+  for (const p of PRESETS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "preset-btn";
+    b.textContent = p.name;
+    const sm = document.createElement("small");
+    sm.textContent = p.sub;
+    b.appendChild(sm);
+    b.addEventListener("click", function () {
+      state.voyage = false;
+      document.getElementById("btn-voyage").classList.remove("active");
+      applyPreset(p);
+    });
+    presetsGrid.appendChild(b);
+  }
+
+  // Wire controls
+  document.getElementById("btn-audio").addEventListener("click", toggleAudio);
+  document.getElementById("btn-scatter").addEventListener("click", function () { scatterAll(true); });
+  document.getElementById("btn-pause").addEventListener("click", function () {
+    state.paused = !state.paused;
+    this.textContent = state.paused ? "Resume" : "Pause";
+    this.classList.toggle("active", state.paused);
+  });
+  document.getElementById("btn-voyage").addEventListener("click", function () {
+    state.voyage = !state.voyage;
+    state.voyageT = 0;
+    this.classList.toggle("active", state.voyage);
+  });
+  document.getElementById("btn-heatmap").addEventListener("click", function () {
+    state.showHeatmap = !state.showHeatmap;
+    state.heatmapDirty = true;
+    this.textContent = state.showHeatmap ? "Wave Field: On" : "Wave Field: Off";
+    this.classList.toggle("active", state.showHeatmap);
+  });
+  document.getElementById("btn-export").addEventListener("click", function () {
+    const link = document.createElement("a");
+    link.download = "resonance_chladni_" + state.shape + "_" + state.m + "_" + state.n + ".png";
+    link.href = plateCanvas.toDataURL("image/png");
+    link.click();
+  });
+  document.getElementById("sel-tuning").addEventListener("change", function () {
+    state.tuning = this.value;
+    updateAudioFreq(false);
+  });
+  document.getElementById("btn-square").addEventListener("click", function () {
+    state.shape = "square";
+    if (state.m < 1) state.m = 1;
+    syncUi();
+    scatterAll(true);
+  });
+  document.getElementById("btn-circular").addEventListener("click", function () {
+    state.shape = "circular";
+    if (state.n > 5) state.n = 4;
+    if (state.m > 8) state.m = 4;
+    syncUi();
+    scatterAll(true);
+  });
+  document.querySelectorAll(".mat-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.material = btn.getAttribute("data-mat");
+      document.querySelectorAll(".mat-btn").forEach(function (b) { b.classList.toggle("active", b === btn); });
+      syncUi();
+    });
+  });
+
+  document.getElementById("rng-m").addEventListener("input", function () { state.m = parseInt(this.value, 10); syncUi(); });
+  document.getElementById("rng-n").addEventListener("input", function () { state.n = parseInt(this.value, 10); syncUi(); });
+  document.getElementById("rng-gamma").addEventListener("input", function () { state.gamma = parseFloat(this.value); syncUi(); });
+  document.getElementById("rng-morph").addEventListener("input", function () { state.morph = parseFloat(this.value); syncUi(); });
+  document.getElementById("rng-amp").addEventListener("input", function () { state.amp = parseFloat(this.value); syncUi(); });
+  document.getElementById("btn-tool-damp").addEventListener("click", function () {
+    state.tool = "damp";
+    this.classList.add("active");
+    document.getElementById("btn-tool-wind").classList.remove("active");
+  });
+  document.getElementById("btn-tool-wind").addEventListener("click", function () {
+    state.tool = "wind";
+    this.classList.add("active");
+    document.getElementById("btn-tool-damp").classList.remove("active");
+  });
+
+  // Pointer interaction on plate
+  function updatePointer(ev) {
+    const rect = plateCanvas.getBoundingClientRect();
+    state.pointerX = Math.max(-1, Math.min(1, ((ev.clientX - rect.left) / rect.width) * 2 - 1));
+    state.pointerY = Math.max(-1, Math.min(1, ((ev.clientY - rect.top) / rect.height) * 2 - 1));
+    if (state.shape === "circular" && state.tool === "damp") {
+      state.theta0 = Math.atan2(state.pointerY, state.pointerX);
+    }
+    state.heatmapDirty = true;
+  }
+
+  plateCanvas.addEventListener("pointerdown", function (ev) {
+    state.pointerActive = true;
+    state.dampStrength = 0.85;
+    plateCanvas.setPointerCapture(ev.pointerId);
+    updatePointer(ev);
+  });
+  plateCanvas.addEventListener("pointermove", function (ev) {
+    if (!state.pointerActive) return;
+    updatePointer(ev);
+  });
+  function releasePointer() {
+    state.pointerActive = false;
+    state.dampStrength = 0;
+    state.heatmapDirty = true;
+  }
+  plateCanvas.addEventListener("pointerup", releasePointer);
+  plateCanvas.addEventListener("pointercancel", releasePointer);
+
+  // Keyboard shortcuts
+  window.addEventListener("keydown", function (ev) {
+    if (ev.target && (ev.target.tagName === "INPUT" || ev.target.tagName === "SELECT")) return;
+    const k = ev.key.toLowerCase();
+    if (k === " ") { ev.preventDefault(); scatterAll(true); }
+    else if (k === "p") document.getElementById("btn-pause").click();
+    else if (k === "m") toggleAudio();
+    else if (k === "v") document.getElementById("btn-voyage").click();
+    else if (k === "r") randomMode();
+  });
+
+  // Main animation loop
+  let lastTs = performance.now();
+  function frame(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    if (!state.paused) {
+      state.time += dt;
+      if (state.voyage) {
+        state.voyageT += dt;
+        if (state.voyageT > 6.5) {
+          state.voyageT = 0;
+          state.voyageIdx = (state.voyageIdx + 1) % PRESETS.length;
+          applyPreset(PRESETS[state.voyageIdx]);
+        }
+      }
+      stepPhysics();
+      renderPlate();
+      renderScope();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // Initialize
+  scatterAll(false);
+  syncUi();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

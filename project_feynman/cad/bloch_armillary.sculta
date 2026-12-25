@@ -1,0 +1,88 @@
+units("mm")
+
+# PROJECT FEYNMAN — Brass & Crystal 3d_z^2 Quantum Armillary Sculpture
+# Exact analytical polar plot of |3d_z^2>:  r(theta) = R * |3 cos^2(theta) - 1| / 2
+
+zc = 96.0
+
+# Stepped dark-anodized museum plinth (z = 6..22 mm)
+_plinth_prof = [
+  (0.0, 6.0),
+  (76.0, 6.0),
+  (78.0, 8.0),
+  (78.0, 15.0),
+  (74.0, 18.0),
+  (22.0, 18.0),
+  (18.0, 22.0),
+  (0.0, 22.0),
+]
+plinth = revolve(_plinth_prof, segs=64)
+  | smooth(angle=35)
+  | mat("anodized_slate", color=(0.13, 0.15, 0.20), metallic=0.84, roughness=0.32)
+
+# Four separate rubber isolation feet (z = 0..6 mm)
+foot_fl = cyl(8.0, 6.0, segs=32, at=(-46.0, -46.0, 0.0), z0=0.0)
+  | mat("rubber_foot", color=(0.05, 0.05, 0.06), metallic=0.0, roughness=0.88)
+foot_fr = cyl(8.0, 6.0, segs=32, at=(46.0, -46.0, 0.0), z0=0.0)
+  | mat("rubber_foot", color=(0.05, 0.05, 0.06), metallic=0.0, roughness=0.88)
+foot_bl = cyl(8.0, 6.0, segs=32, at=(-46.0, 46.0, 0.0), z0=0.0)
+  | mat("rubber_foot", color=(0.05, 0.05, 0.06), metallic=0.0, roughness=0.88)
+foot_br = cyl(8.0, 6.0, segs=32, at=(46.0, 46.0, 0.0), z0=0.0)
+  | mat("rubber_foot", color=(0.05, 0.05, 0.06), metallic=0.0, roughness=0.88)
+
+# Equatorial brass deck trim ring flush on z=18.0
+plinth_trim = torus(71.0, 1.5, segs=64, rings=16, at=(0.0, 0.0, 19.5))
+  | smooth(angle=60)
+  | mat("brushed_brass", color=(0.86, 0.68, 0.30), metallic=0.94, roughness=0.20)
+
+# Front brass nameplate flush tangent outside plinth (r=78.0)
+plaque = box(46.0, 3.2, 7.6, at=(0.0, -79.6, 11.5))
+  | bevel(sharp, 0.5, segs=2)
+  | mat("brushed_brass", color=(0.86, 0.68, 0.30), metallic=0.94, roughness=0.20)
+
+# Unified cast-brass armillary frame (meridian + equatorial gimbal + trunnions + stem + quantization axis)
+_cradle_stem = cyl(7.2, 8.6, segs=36, z0=22.0)
+_meridian_ring = torus(64.0, 2.6, segs=72, rings=24) | rot(90.0, 0.0, 0.0) | move(0.0, 0.0, zc)
+_equator_ring = torus(55.0, 2.2, segs=72, rings=24, at=(0.0, 0.0, zc))
+_trunnion_l = cyl(1.8, 5.4, segs=24, axis=x, at=(-59.3, 0.0, zc))
+_trunnion_r = cyl(1.8, 5.4, segs=24, axis=x, at=(59.3, 0.0, zc))
+_axis_bot = cyl(1.6, 23.6, segs=24, z0=33.6)
+_axis_top = cyl(1.6, 23.8, segs=24, z0=134.8)
+
+armillary_frame = _meridian_ring
+  | add(_equator_ring)
+  | add(_trunnion_l)
+  | add(_trunnion_r)
+  | add(_cradle_stem)
+  | add(_axis_bot)
+  | add(_axis_top)
+  | smooth(angle=55)
+  | mat("brushed_brass", color=(0.86, 0.68, 0.30), metallic=0.94, roughness=0.20)
+
+# Exact analytical 3d_z^2 polar lobes: r(theta) = 33 * (3 cos^2(theta) - 1)/2
+_n_lobe = 20
+def theta_l(i) = (i / (_n_lobe - 1)) * 0.90
+def rad_l(i) = 33.0 * (3.0 * pow(cos(theta_l(i)), 2.0) - 1.0) * 0.5
+def l_r(i) = rad_l(i) * sin(theta_l(i))
+def l_z_top(i) = zc + 5.8 + rad_l(i) * cos(theta_l(i))
+def l_z_bot(i) = zc - 5.8 - rad_l(i) * cos(theta_l(i))
+
+_prof_top = [(0.0, l_z_top(0))] + [(max(l_r(i), 0.15), l_z_top(i)) for i in range(1, _n_lobe)] + [(0.0, l_z_top(_n_lobe - 1))]
+lobe_top = revolve(_prof_top, segs=64)
+  | smooth(angle=55)
+  | mat("sapphire_psi", color=(0.18, 0.58, 0.98), metallic=0.05, roughness=0.08, transmission=0.72, ior=1.52, emissive=(0.14, 0.52, 0.96), emissive_strength=1.4)
+
+_prof_bot = [(0.0, l_z_bot(_n_lobe - 1))] + [(max(l_r(_n_lobe - 1 - i), 0.15), l_z_bot(_n_lobe - 1 - i)) for i in range(1, _n_lobe - 1)] + [(0.0, l_z_bot(0))]
+lobe_bot = revolve(_prof_bot, segs=64)
+  | smooth(angle=55)
+  | mat("sapphire_psi", color=(0.18, 0.58, 0.98), metallic=0.05, roughness=0.08, transmission=0.72, ior=1.52, emissive=(0.14, 0.52, 0.96), emissive_strength=1.4)
+
+# Phase-inverted amber-gold equatorial 3d_z^2 nodal torus (cleanly clear of lobes & nucleus)
+orbital_torus = torus(27.0, 7.6, segs=72, rings=32, at=(0.0, 0.0, zc))
+  | smooth(angle=60)
+  | mat("amber_psi_neg", color=(1.0, 0.60, 0.18), metallic=0.08, roughness=0.10, transmission=0.68, ior=1.52, emissive=(1.0, 0.48, 0.12), emissive_strength=1.6)
+
+# Glowing brushed-gold atomic nucleus sphere at center (0, 0, 96.0)
+nucleus = sphere(5.2, segs=48, rings=32, at=(0.0, 0.0, zc))
+  | smooth(angle=60)
+  | mat("gold_nucleus", color=(1.0, 0.84, 0.42), metallic=0.96, roughness=0.14, emissive=(1.0, 0.72, 0.22), emissive_strength=2.2)

@@ -1,0 +1,23 @@
+{
+  "gpu_name": "Tesla T4",
+  "vram_gb": 14.56,
+  "total_elapsed_s": 518.2,
+  "dns_gen_s": 5.95,
+  "fno_train_s": 267.23,
+  "fno_params": 1187265,
+  "final_train_rel_l2": 0.03238,
+  "final_test_1step_rel_l2": 0.05278,
+  "rollout_6step_rel_l2": [
+    0.05278,
+    0.08134,
+    0.10437,
+    0.12541,
+    0.14478,
+    0.16367
+  ],
+  "dns_ms": 499.22,
+  "fno_ms": 261.5,
+  "speedup_x": 1.9,
+  "film_mp4_bytes": 136312378,
+  "relief_frames": 240
+}

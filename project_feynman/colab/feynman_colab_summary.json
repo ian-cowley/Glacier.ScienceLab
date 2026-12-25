@@ -1,0 +1,28 @@
+{
+  "project": "PROJECT FEYNMAN",
+  "gpu_name": "NVIDIA L4",
+  "native_anim_resolution": "1280x720",
+  "film_resolution": "3840x2160 @ 30fps (16.0s, 480 frames)",
+  "still_resolution": "3840x2160 (2x2 gallery, 8,294,400 rays)",
+  "still_render_s": 6.78,
+  "anim_render_s": 357.94,
+  "total_wall_s": 384.44,
+  "mp4_bytes": 38270184,
+  "still_bytes": 1148844,
+  "fno1d": {
+    "params": 2403362,
+    "train_samples": 5000,
+    "test_samples": 1000,
+    "steps": 900,
+    "dataset_gen_s": 0.09,
+    "train_s": 10.39,
+    "final_loss": 0.00104,
+    "fidelity_pct": 99.72,
+    "unitarity_err": 0.01628,
+    "rel_l2": 0.06669,
+    "transmission_mae": 0.01018,
+    "ssfm_ms": 5.37,
+    "fno_ms": 37.712,
+    "speedup_x": 0.1
+  }
+}

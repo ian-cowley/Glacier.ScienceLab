@@ -1,0 +1,28 @@
+{
+  "gpu_name": "Tesla T4",
+  "vram_gb": 14.56,
+  "total_elapsed_s": 15.6,
+  "experiment_a_sand_alchemy": {
+    "elapsed_s": 9.54,
+    "final_loss": 0.12241,
+    "grains": 600000,
+    "stl_bytes": 1279884
+  },
+  "experiment_b_exotic_atlas": {
+    "elapsed_s": 3.28,
+    "grains_per_mode": 220000,
+    "modes": 12
+  },
+  "experiment_c_kirchhoff_4k": {
+    "elapsed_s": 2.64,
+    "grains": 600000,
+    "pde_grid": 384,
+    "steps": 1800
+  },
+  "files": {
+    "exotic_eigenmode_atlas_4k.png": 636344,
+    "kirchhoff_million_grain_4k.png": 9517879,
+    "sand_alchemy_plate.stl": 1279884,
+    "sand_alchemy_showcase.png": 1642270
+  }
+}

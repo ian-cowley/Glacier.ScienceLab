@@ -1,0 +1,39 @@
+{
+  "total_elapsed_s": 637.14,
+  "species": [
+    {
+      "id": "butterfly",
+      "label": "Monarch Butterfly",
+      "mature_mse": 0.01965,
+      "cut_mse": 0.12185,
+      "healed_mse": 0.04889,
+      "elapsed_s": 161.14
+    },
+    {
+      "id": "nautilus",
+      "label": "Golden Nautilus",
+      "mature_mse": 0.01037,
+      "cut_mse": 0.1332,
+      "healed_mse": 0.03056,
+      "elapsed_s": 158.17
+    },
+    {
+      "id": "jellyfish",
+      "label": "Bioluminescent Jellyfish",
+      "mature_mse": 0.00717,
+      "cut_mse": 0.07227,
+      "healed_mse": 0.03106,
+      "elapsed_s": 158.44
+    },
+    {
+      "id": "crystal",
+      "label": "Glacier Crystal",
+      "mature_mse": 0.01867,
+      "cut_mse": 0.08564,
+      "healed_mse": 0.03877,
+      "elapsed_s": 159.12
+    }
+  ],
+  "weights_bytes": 335157,
+  "poster_bytes": 201083
+}

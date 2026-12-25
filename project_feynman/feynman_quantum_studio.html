@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PROJECT FEYNMAN — Quantum Orbitals &amp; Wavepacket Studio</title>
+<style>
+  :root {
+    --bg: #050812;
+    --panel: rgba(8, 13, 26, 0.84);
+    --border: rgba(104, 212, 255, 0.30);
+    --border-soft: rgba(130, 165, 220, 0.20);
+    --cyan: #6ad4ff;
+    --gold: #f6bd60;
+    --mint: #72f0be;
+    --text: #eef3fc;
+    --muted: #98aecb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  }
+  canvas#gl, canvas#sim2d {
+    position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+  }
+  canvas#gl { z-index: 1; cursor: grab; }
+  canvas#gl:active { cursor: grabbing; }
+  canvas#sim2d { z-index: 2; display: none; cursor: crosshair; }
+
+  .topbar {
+    position: fixed; top: 14px; left: 14px; right: 14px; z-index: 10;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    pointer-events: none;
+  }
+  .badge, .telemetry, .tabs {
+    pointer-events: auto;
+    background: var(--panel); backdrop-filter: blur(14px);
+    border: 1px solid var(--border); border-radius: 14px;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.48);
+  }
+  .badge { padding: 11px 16px; }
+  .kicker { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; color: var(--cyan); text-transform: uppercase; }
+  h1 { font-size: 18px; font-weight: 700; margin-top: 2px; }
+  .subtitle { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .tabs { display: flex; padding: 5px; gap: 5px; border-color: var(--border-soft); }
+  .tab-btn {
+    border: none; background: transparent; color: var(--muted);
+    padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: 0.15s;
+  }
+  .tab-btn.active { background: rgba(106, 212, 255, 0.20); color: var(--cyan); box-shadow: inset 0 0 0 1px rgba(106,212,255,0.45); }
+
+  .telemetry {
+    display: flex; gap: 14px; padding: 10px 15px; border-color: var(--border-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .metric { display: flex; flex-direction: column; min-width: 68px; }
+  .metric .k { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .metric .v { font-size: 13.5px; font-weight: 700; margin-top: 1px; }
+  .metric .v.cyan { color: var(--cyan); }
+  .metric .v.gold { color: var(--gold); }
+  .metric .v.mint { color: var(--mint); }
+
+  .controls {
+    position: fixed; left: 14px; bottom: 14px; z-index: 10; width: 326px;
+    background: var(--panel); backdrop-filter: blur(14px);
+    border: 1px solid var(--border-soft); border-radius: 16px;
+    padding: 14px 16px; box-shadow: 0 16px 48px rgba(0,0,0,0.52);
+  }
+  .ctrl-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .ctrl-title { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: var(--cyan); text-transform: uppercase; }
+  .row { margin-bottom: 8px; }
+  .row label { display: flex; justify-content: space-between; font-size: 11px; color: #cad8ed; margin-bottom: 3px; }
+  .row input[type="range"] { width: 100%; accent-color: var(--cyan); height: 4px; cursor: pointer; }
+  .select-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 9px; }
+  select {
+    width: 100%; background: rgba(16, 24, 42, 0.95); color: var(--text);
+    border: 1px solid var(--border-soft); border-radius: 8px; padding: 6px 8px;
+    font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 8px; }
+  .btn {
+    border: 1px solid var(--border-soft); border-radius: 9px;
+    background: rgba(18, 28, 48, 0.9); color: var(--text);
+    padding: 7px 9px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .btn:hover { border-color: var(--cyan); }
+  .btn.active { border-color: var(--cyan); color: var(--cyan); background: rgba(106,212,255,0.16); }
+
+  .exhibit-toggle {
+    position: fixed; right: 14px; bottom: 14px; z-index: 12;
+    border: 1px solid var(--border); border-radius: 12px;
+    background: var(--panel); backdrop-filter: blur(12px);
+    color: var(--cyan); padding: 10px 16px; font-size: 12px; font-weight: 700;
+    cursor: pointer; box-shadow: 0 12px 36px rgba(0,0,0,0.45);
+  }
+  .drawer {
+    position: fixed; top: 82px; right: 14px; bottom: 66px; width: 356px; z-index: 11;
+    background: rgba(6, 10, 20, 0.94); backdrop-filter: blur(16px);
+    border: 1px solid var(--border); border-radius: 16px;
+    padding: 16px; overflow-y: auto; transform: translateX(390px);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer h2 { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cyan); margin: 12px 0 7px; }
+  .drawer h2:first-child { margin-top: 0; }
+  .asset-link {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    text-decoration: none; color: var(--text);
+    border: 1px solid rgba(255,255,255,0.10); border-radius: 10px;
+    padding: 9px 11px; margin-bottom: 6px; background: rgba(16, 25, 44, 0.75); font-size: 12px;
+  }
+  .asset-link:hover { border-color: var(--cyan); }
+  .asset-link small { color: var(--muted); font-size: 10px; white-space: nowrap; }
+  @media (max-width: 960px) { .telemetry { display: none; } }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="sim2d"></canvas>
+
+<div class="topbar">
+  <div class="badge">
+    <div class="kicker">Project Feynman · Quantum Wave Mechanics Studio</div>
+    <h1>Hydrogenic Orbitals &amp; 2D Double-Slit Sandbox</h1>
+    <div class="subtitle">WebGL2 volumetric raymarcher · Complex phase arg(Ψ) · Rydberg spectral synth</div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-3d">3D Orbitals</button>
+    <button class="tab-btn" id="tab-2d">2D Wavepacket</button>
+  </div>
+  <div class="telemetry">
+    <div class="metric"><span class="k" id="ml-1">E_A (eV)</span><span class="v cyan" id="mv-1">-1.51</span></div>
+    <div class="metric"><span class="k" id="ml-2">E_B (eV)</span><span class="v gold" id="mv-2">-0.85</span></div>
+    <div class="metric"><span class="k" id="ml-3">ΔE / λ</span><span class="v mint" id="mv-3">1875 nm</span></div>
+    <div class="metric"><span class="k">FPS</span><span class="v" id="mv-fps">--</span></div>
+  </div>
+</div>
+
+<div class="controls" id="ctrl-3d">
+  <div class="ctrl-head">
+    <span class="ctrl-title">3D Eigenstate Superposition</span>
+    <span style="font-size:10px;color:#8fa4c4;" id="renderer-tag">WebGL2</span>
+  </div>
+  <div class="select-grid">
+    <select id="sel-a">
+      <option value="0">A: |1s⟩ (n=1)</option>
+      <option value="1">A: |2p_z⟩ (n=2)</option>
+      <option value="2">A: |2p, +1⟩ (n=2)</option>
+      <option value="3" selected>A: |3d_z²⟩ (n=3)</option>
+      <option value="4">A: |3d, +1⟩ (n=3)</option>
+      <option value="5">A: |4f_z³⟩ (n=4)</option>
+      <option value="6">A: |4f, +2⟩ (n=4)</option>
+      <option value="7">A: |5g, +2⟩ (n=5)</option>
+    </select>
+    <select id="sel-b">
+      <option value="0">B: |1s⟩ (n=1)</option>
+      <option value="1">B: |2p_z⟩ (n=2)</option>
+      <option value="2">B: |2p, +1⟩ (n=2)</option>
+      <option value="3">B: |3d_z²⟩ (n=3)</option>
+      <option value="4">B: |3d, +1⟩ (n=3)</option>
+      <option value="5" selected>B: |4f_z³⟩ (n=4)</option>
+      <option value="6">B: |4f, +2⟩ (n=4)</option>
+      <option value="7">B: |5g, +2⟩ (n=5)</option>
+    </select>
+  </div>
+  <div class="row">
+    <label><span>Mixing Weight (cos²/sin²)</span><span id="v-mix">0.45</span></label>
+    <input type="range" id="s-mix" min="0" max="1" step="0.01" value="0.45" />
+  </div>
+  <div class="row">
+    <label><span>Quantum Beat Speed</span><span id="v-beat">1.00×</span></label>
+    <input type="range" id="s-beat" min="0" max="2.5" step="0.05" value="1.00" />
+  </div>
+  <div class="row">
+    <label><span>Nodal Cutaway Slice (Y)</span><span id="v-slice">Off</span></label>
+    <input type="range" id="s-slice" min="-0.9" max="1.2" step="0.02" value="1.2" />
+  </div>
+  <div class="btn-row">
+    <button class="btn active" id="btn-phase">Color: Phase</button>
+    <button class="btn" id="btn-audio">Audio: Off (M)</button>
+    <button class="btn" id="btn-pause">Pause (Space)</button>
+    <button class="btn" id="btn-snap">Save PNG</button>
+  </div>
+</div>
+
+<div class="controls" id="ctrl-2d" style="display:none;">
+  <div class="ctrl-head">
+    <span class="ctrl-title">2D Schrödinger Sandbox</span>
+    <span style="font-size:10px;color:#8fa4c4;">64×64 Staggered</span>
+  </div>
+  <div class="select-grid">
+    <select id="sel-pot" style="grid-column: span 2;">
+      <option value="slit" selected>Potential: Double Slit Barrier</option>
+      <option value="barrier">Potential: Tunneling Barrier</option>
+      <option value="harmonic">Potential: 2D Harmonic Oscillator</option>
+      <option value="free">Potential: Free Space Dispersion</option>
+    </select>
+  </div>
+  <div class="row">
+    <label><span>Barrier Height V₀</span><span id="v-v0">18.0</span></label>
+    <input type="range" id="s-v0" min="0" max="40" step="0.5" value="18" />
+  </div>
+  <div class="row">
+    <label><span>Launch Momentum k₀</span><span id="v-k0">3.4</span></label>
+    <input type="range" id="s-k0" min="1.0" max="5.2" step="0.1" value="3.4" />
+  </div>
+  <div style="font-size:10.5px;color:#98aecb;margin-bottom:8px;">Click anywhere on the canvas to launch a fresh wavepacket.</div>
+  <div class="btn-row">
+    <button class="btn" id="btn-reset2d">Reset Packet</button>
+    <button class="btn" id="btn-audio2">Audio: Off (M)</button>
+  </div>
+</div>
+
+<button class="exhibit-toggle" id="btn-drawer">Exhibition Drawer ▸</button>
+<aside class="drawer" id="drawer">
+  <h2>Project Feynman — Films &amp; Plates</h2>
+  <a class="asset-link" href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v1.0.0/feynman_quantum_4k.mp4" target="_blank"><span>4K Quantum Symphony (3 Acts)</span><small>MP4 · 3840×2160</small></a>
+  <a class="asset-link" href="colab/feynman_orbitals_still_4k.png" target="_blank"><span>Native 4K 2×2 Orbital Gallery</span><small>PNG · 8.3M Rays</small></a>
+  <a class="asset-link" href="colab/feynman_quantum_plate_4k.png" target="_blank"><span>Double-Slit + FNO1d 4K Plate</span><small>PNG · EVO-X1</small></a>
+  <a class="asset-link" href="colab/feynman_4k_contact_sheet.png" target="_blank"><span>Colab 4K Contact Sheet</span><small>PNG · 6 Frames</small></a>
+  <a class="asset-link" href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v1.0.0/feynman_armillary_turntable.mp4" target="_blank"><span>3d_z² Bloch Armillary Turntable</span><small>MP4 · Blender 5.3</small></a>
+  <a class="asset-link" href="cinema/feynman_armillary_cycles.png" target="_blank"><span>Armillary Cycles OptiX Hero</span><small>PNG · 1080p</small></a>
+
+  <h2>Sculta CAD Sculpture</h2>
+  <a class="asset-link" href="cad/bloch_armillary.glb" download><span>Bloch Armillary GLB</span><small>GLB · Watertight</small></a>
+  <a class="asset-link" href="cad/bloch_armillary.3mf" download><span>3D Print Package</span><small>3MF · WT=ok</small></a>
+  <a class="asset-link" href="cad/bloch_armillary.step" download><span>Engineering Solid</span><small>STEP</small></a>
+  <a class="asset-link" href="cad/bloch_armillary_blueprint.svg" target="_blank"><span>Engineering Blueprint</span><small>SVG</small></a>
+  <a class="asset-link" href="cad/bloch_armillary_quad.png" target="_blank"><span>4-View CAD Preview</span><small>PNG</small></a>
+
+  <h2>Master Session Gallery</h2>
+  <a class="asset-link" href="../project_einstein/einstein_blackhole_studio.html"><span>PROJECT EINSTEIN</span><small>GR Black Hole 4K</small></a>
+  <a class="asset-link" href="../project_prometheus/prometheus_master_lab.html"><span>PROJECT PROMETHEUS</span><small>FNO2d · 4-NCA Zoo</small></a>
+  <a class="asset-link" href="../project_genesis/genesis_living_lab.html"><span>PROJECT GENESIS</span><small>Lenia · Turing · NCA</small></a>
+  <a class="asset-link" href="../resonance_suite/resonance_v2_webgl.html"><span>RESONANCE v2 WebGL2</span><small>Live FDTD Plate</small></a>
+  <a class="asset-link" href="../resonance_suite/resonance_exhibition.html"><span>RESONANCE Exhibition</span><small>4K Symphony Hub</small></a>
+  <a class="asset-link" href="../orbital_harmonics.html"><span>Orbital Harmonics</span><small>Symplectic 3-Body</small></a>
+  <a class="asset-link" href="../chladni_resonance_lab.html"><span>Chladni Resonance Lab</span><small>Bessel Eigenmodes</small></a>
+</aside>
+
+<script>
+"use strict";
+
+// ── Physics constants (verifiable in Node!) ──
+const RYDBERG_EV = 13.605693122994;
+const HC_EV_NM = 1239.8419843320026;
+const STATE_N = [1, 2, 2, 3, 3, 4, 4, 5];
+
+function bohrEnergyEv(n) {
+  return -RYDBERG_EV / (n * n);
+}
+function transitionWavelengthNm(n1, n2) {
+  if (n1 === n2) return Infinity;
+  const dE = Math.abs(bohrEnergyEv(n1) - bohrEnergyEv(n2));
+  return HC_EV_NM / dE;
+}
+
+// ── Shared App State ──
+const state = {
+  mode: "3d",
+  yaw: 0.65,
+  pitch: 0.34,
+  dist: 2.85,
+  sA: 3,
+  sB: 5,
+  mix: 0.45,
+  beat: 1.0,
+  sliceY: 1.2,
+  phaseColor: 1,
+  paused: false,
+  simTime: 0.0,
+  dragging: false,
+  lx: 0,
+  ly: 0,
+  potType: "slit",
+  v0: 18.0,
+  k0: 3.4,
+};
+
+const glCanvas = document.getElementById("gl");
+const c2d = document.getElementById("sim2d");
+const ctx2d = c2d.getContext("2d");
+
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  glCanvas.width = Math.max(320, Math.floor(window.innerWidth * dpr));
+  glCanvas.height = Math.max(240, Math.floor(window.innerHeight * dpr));
+  c2d.width = Math.max(320, Math.floor(window.innerWidth * dpr));
+  c2d.height = Math.max(240, Math.floor(window.innerHeight * dpr));
+}
+window.addEventListener("resize", resize);
+resize();
+
+// Orbit & zoom on WebGL2 canvas
+glCanvas.addEventListener("pointerdown", (e) => { state.dragging = true; state.lx = e.clientX; state.ly = e.clientY; glCanvas.setPointerCapture(e.pointerId); });
+glCanvas.addEventListener("pointermove", (e) => {
+  if (!state.dragging) return;
+  state.yaw -= (e.clientX - state.lx) * 0.007;
+  state.pitch = Math.max(-1.35, Math.min(1.35, state.pitch + (e.clientY - state.ly) * 0.007));
+  state.lx = e.clientX; state.ly = e.clientY;
+});
+glCanvas.addEventListener("pointerup", () => { state.dragging = false; });
+glCanvas.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  state.dist = Math.max(1.5, Math.min(4.8, state.dist + e.deltaY * 0.002));
+}, { passive: false });
+
+// ── WebGL2 GLSL 300 es Exact Hydrogenic Volumetric Raymarcher ──
+const VS = `#version 300 es
+in vec2 aPos;
+out vec2 vUv;
+void main() { vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }`;
+
+const FS = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+
+uniform vec2 uRes;
+uniform vec3 uCamPos;
+uniform float uTime;
+uniform int uStateA;
+uniform int uStateB;
+uniform float uMix;
+uniform float uSliceY;
+uniform int uPhaseColor;
+
+vec2 cMul(vec2 a, vec2 b) { return vec2(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x); }
+
+vec2 evalOrb(int sid, vec3 p) {
+  float x = p.x, y = p.y, z = p.z;
+  float r = length(p);
+  if (sid == 0) { // 1s
+    return vec2(1.4 * exp(-r * 3.8), 0.0);
+  } else if (sid == 1) { // 2p_z
+    float u = 7.5; return vec2(0.68 * (z * u) * exp(-0.5 * r * u), 0.0);
+  } else if (sid == 2) { // 2p_+1
+    float u = 7.5; float e = 0.68 * exp(-0.5 * r * u); return vec2(e * x * u, e * y * u);
+  } else if (sid == 3) { // 3d_z^2
+    float u = 16.0; float zz = z * u, rr = r * u;
+    return vec2(0.068 * (3.0 * zz * zz - rr * rr) * exp(-rr / 3.0), 0.0);
+  } else if (sid == 4) { // 3d_+1
+    float u = 16.0; float zz = z * u, rr = r * u;
+    float e = 0.125 * zz * exp(-rr / 3.0); return vec2(e * x * u, e * y * u);
+  } else if (sid == 5) { // 4f_z^3
+    float u = 25.0; float zz = z * u, rr = r * u;
+    return vec2(0.0085 * zz * (5.0 * zz * zz - 3.0 * rr * rr) * exp(-0.25 * rr), 0.0);
+  } else if (sid == 6) { // 4f_+2
+    float u = 25.0; float xx = x * u, yy = y * u, zz = z * u, rr = r * u;
+    float e = 0.022 * zz * exp(-0.25 * rr);
+    return vec2(e * (xx * xx - yy * yy), e * (2.0 * xx * yy));
+  }
+  // 5g_+2
+  float u = 33.0; float xx = x * u, yy = y * u, zz = z * u, rr = r * u;
+  float e = 0.00145 * (7.0 * zz * zz - rr * rr) * exp(-0.20 * rr);
+  return vec2(e * (xx * xx - yy * yy), e * (2.0 * xx * yy));
+}
+
+float nOf(int s) {
+  if (s == 0) return 1.0;
+  if (s <= 2) return 2.0;
+  if (s <= 4) return 3.0;
+  if (s <= 6) return 4.0;
+  return 5.0;
+}
+
+vec3 phaseCol(float ph) {
+  float h = fract(ph / 6.2831853 + 0.54);
+  vec3 c = clamp(vec3(abs(h * 6.0 - 3.0) - 1.0, 2.0 - abs(h * 6.0 - 2.0), 2.0 - abs(h * 6.0 - 4.0)), 0.0, 1.0);
+  return 0.18 + 0.82 * c;
+}
+
+void main() {
+  vec2 ndc = vUv * 2.0 - 1.0;
+  ndc.x *= uRes.x / max(uRes.y, 1.0);
+  vec3 fwd = normalize(-uCamPos);
+  vec3 right = normalize(cross(fwd, vec3(0.0, 0.0, 1.0)));
+  vec3 up = normalize(cross(right, fwd));
+  vec3 rd = normalize(fwd + ndc.x * 0.36 * right + ndc.y * 0.36 * up);
+  vec3 ro = uCamPos;
+
+  float rb = 1.18;
+  float b = dot(ro, rd);
+  float c = dot(ro, ro) - rb * rb;
+  float disc = b * b - c;
+
+  float rbg = length(rd - fwd);
+  vec3 col = vec3(0.012, 0.018, 0.036) + vec3(0.018, 0.028, 0.055) * exp(-rbg * 2.2);
+
+  if (disc > 0.0) {
+    float sd = sqrt(disc);
+    float tn = max(-b - sd, 0.0);
+    float tf = max(-b + sd, 0.0);
+    float dt = (tf - tn) / 68.0;
+    vec3 acc = vec3(0.0);
+    float trans = 1.0;
+
+    float e1 = -0.5 / (nOf(uStateA) * nOf(uStateA));
+    float e2 = -0.5 / (nOf(uStateB) * nOf(uStateB));
+    vec2 p1 = vec2(cos(-e1 * uTime * 16.0), sin(-e1 * uTime * 16.0)) * sqrt(1.0 - uMix);
+    vec2 p2 = vec2(cos(-e2 * uTime * 16.0), sin(-e2 * uTime * 16.0)) * sqrt(uMix);
+
+    for (int i = 0; i < 68; i++) {
+      vec3 p = ro + (tn + (float(i) + 0.5) * dt) * rd;
+      if (p.y > uSliceY) continue;
+      vec2 psi = cMul(p1, evalOrb(uStateA, p)) + cMul(p2, evalOrb(uStateB, p));
+      float prob = dot(psi, psi);
+      float dens = pow(max(prob, 0.0), 0.68) * 4.4;
+      vec3 em = (uPhaseColor == 1) ? phaseCol(atan(psi.y, psi.x)) : mix(vec3(0.18, 0.42, 0.98), vec3(1.0, 0.78, 0.28), clamp(dens * 0.35, 0.0, 1.0));
+      float nuc = 4.0 * exp(-dot(p, p) / 0.0020);
+      float ringD = abs(length(p.xy) - 0.94);
+      float bohr = 0.20 * exp(-ringD * ringD / 0.00025 - p.z * p.z / 0.00020);
+      vec3 stepEm = em * dens * 1.15 + nuc * vec3(1.0, 0.88, 0.62) + bohr * vec3(0.55, 0.72, 0.98);
+      float a = 1.0 - exp(-min(dens * 0.55 + nuc * 0.4 + bohr * 0.2, 4.0) * dt);
+      acc += trans * dt * 1.9 * stepEm;
+      trans *= (1.0 - a);
+      if (trans < 0.02) break;
+    }
+    col = col * trans + acc;
+  }
+
+  vec3 x = max(col * 1.10, vec3(0.0));
+  vec3 mapped = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+  fragColor = vec4(pow(mapped, vec3(1.0 / 2.2)), 1.0);
+}`;
+
+const gl = glCanvas.getContext("webgl2", { preserveDrawingBuffer: true });
+let prog = null, uni = {}, useFallback = false;
+if (gl) {
+  const mk = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null; };
+  const vs = mk(gl.VERTEX_SHADER, VS), fs = mk(gl.FRAGMENT_SHADER, FS);
+  if (vs && fs) {
+    prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) prog = null;
+  }
+  if (prog) {
+    gl.useProgram(prog);
+    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, "aPos"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    ["uRes","uCamPos","uTime","uStateA","uStateB","uMix","uSliceY","uPhaseColor"].forEach((k) => { uni[k] = gl.getUniformLocation(prog, k); });
+  } else useFallback = true;
+} else useFallback = true;
+if (useFallback) document.getElementById("renderer-tag").textContent = "Fallback";
+
+// ── Live 2D Schrödinger Staggered Leapfrog Sandbox (64x64, strictly CFL-stable) ──
+const N2 = 64, L2 = 16.0, DX2 = L2 / N2;
+const psiRe = new Float32Array(N2 * N2);
+const psiIm = new Float32Array(N2 * N2);
+const psiTmp = new Float32Array(N2 * N2);
+const pot2d = new Float32Array(N2 * N2);
+const offCanvas = document.createElement("canvas");
+offCanvas.width = N2; offCanvas.height = N2;
+const offCtx = offCanvas.getContext("2d");
+const offImg = offCtx.createImageData(N2, N2);
+
+function rebuildPotential() {
+  for (let j = 0; j < N2; j++) {
+    const y = (j / N2 - 0.5) * L2;
+    for (let i = 0; i < N2; i++) {
+      const x = (i / N2 - 0.5) * L2;
+      let v = 0;
+      if (state.potType === "slit") {
+        if (Math.abs(x + 0.8) < 0.36 && !(Math.abs(y - 1.55) < 0.58 || Math.abs(y + 1.55) < 0.58)) v = state.v0;
+      } else if (state.potType === "barrier") {
+        if (Math.abs(x) < 0.45) v = state.v0;
+      } else if (state.potType === "harmonic") {
+        v = 0.25 * (x * x + y * y) * (state.v0 / 18.0);
+      }
+      pot2d[j * N2 + i] = v;
+    }
+  }
+}
+
+function launchPacket(cx = -4.2, cy = 0.0) {
+  let sum2 = 0;
+  const sig = 1.05;
+  for (let j = 0; j < N2; j++) {
+    const y = (j / N2 - 0.5) * L2;
+    for (let i = 0; i < N2; i++) {
+      const x = (i / N2 - 0.5) * L2;
+      const e = Math.exp(-((x - cx) * (x - cx) + (y - cy) * (y - cy)) / (2 * sig * sig));
+      const idx = j * N2 + i;
+      psiRe[idx] = e * Math.cos(state.k0 * x);
+      psiIm[idx] = e * Math.sin(state.k0 * x);
+      sum2 += psiRe[idx] * psiRe[idx] + psiIm[idx] * psiIm[idx];
+    }
+  }
+  const inv = 1.0 / Math.sqrt(sum2 * DX2 * DX2 + 1e-12);
+  for (let k = 0; k < N2 * N2; k++) { psiRe[k] *= inv; psiIm[k] *= inv; }
+}
+
+function stepSchrodinger2D(substeps = 3) {
+  // Staggered leapfrog (Visscher 1991): strictly norm-conserving for dt < dx^2 / (4 + Vmax * dx^2)
+  const dt = 0.008;
+  const cLap = 0.5 * dt / (DX2 * DX2);
+  for (let s = 0; s < substeps; s++) {
+    // Update Im from Re
+    for (let j = 1; j < N2 - 1; j++) {
+      const row = j * N2;
+      for (let i = 1; i < N2 - 1; i++) {
+        const k = row + i;
+        const lap = psiRe[k - 1] + psiRe[k + 1] + psiRe[k - N2] + psiRe[k + N2] - 4 * psiRe[k];
+        psiIm[k] += cLap * lap - dt * pot2d[k] * psiRe[k];
+      }
+    }
+    // Update Re from Im
+    for (let j = 1; j < N2 - 1; j++) {
+      const row = j * N2;
+      for (let i = 1; i < N2 - 1; i++) {
+        const k = row + i;
+        const lap = psiIm[k - 1] + psiIm[k + 1] + psiIm[k - N2] + psiIm[k + N2] - 4 * psiIm[k];
+        psiRe[k] -= cLap * lap - dt * pot2d[k] * psiIm[k];
+      }
+    }
+  }
+  // Compute norm & right-half transmission
+  let norm2 = 0, transR = 0, maxP = 1e-6;
+  const d = offImg.data;
+  for (let j = 0; j < N2; j++) {
+    for (let i = 0; i < N2; i++) {
+      const k = j * N2 + i;
+      const p = psiRe[k] * psiRe[k] + psiIm[k] * psiIm[k];
+      norm2 += p;
+      if (i > N2 / 2) transR += p;
+      if (p > maxP) maxP = p;
+    }
+  }
+  for (let k = 0; k < N2 * N2; k++) {
+    const p = psiRe[k] * psiRe[k] + psiIm[k] * psiIm[k];
+    const lum = Math.min(1.0, Math.pow(p / (maxP * 0.65), 0.52));
+    const ph = (Math.atan2(psiIm[k], psiRe[k]) / (2 * Math.PI) + 1.54) % 1.0;
+    const r = Math.min(1, Math.max(0, Math.abs(ph * 6 - 3) - 1));
+    const g = Math.min(1, Math.max(0, 2 - Math.abs(ph * 6 - 2)));
+    const b = Math.min(1, Math.max(0, 2 - Math.abs(ph * 6 - 4)));
+    let cr = (0.04 + lum * (0.2 + 0.8 * r)) * 255;
+    let cg = (0.06 + lum * (0.2 + 0.8 * g)) * 255;
+    let cb = (0.12 + lum * (0.2 + 0.8 * b)) * 255;
+    if (pot2d[k] > 2.0 && state.potType !== "harmonic") {
+      cr = 232; cg = 182; cb = 92;
+    }
+    const o = k * 4;
+    d[o] = cr; d[o + 1] = cg; d[o + 2] = cb; d[o + 3] = 255;
+  }
+  offCtx.putImageData(offImg, 0, 0);
+  ctx2d.imageSmoothingEnabled = true;
+  ctx2d.drawImage(offCanvas, 0, 0, c2d.width, c2d.height);
+  return { norm: norm2 * DX2 * DX2, trans: (transR / Math.max(norm2, 1e-12)) * 100 };
+}
+
+rebuildPotential();
+launchPacket(-4.2, 0.0);
+
+c2d.addEventListener("pointerdown", (e) => {
+  const cx = (e.clientX / window.innerWidth - 0.5) * L2;
+  const cy = (e.clientY / window.innerHeight - 0.5) * L2;
+  launchPacket(cx, cy);
+});
+
+// ── Rydberg Spectral WebAudio Synth (Starts Muted!) ──
+let aCtx = null, aGain = null, aOscs = [], audioOn = false;
+function initAudio() {
+  if (aCtx) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  aCtx = new AC();
+  aGain = aCtx.createGain(); aGain.gain.value = 0; aGain.connect(aCtx.destination);
+  [110, 220, 330, 440].forEach((f, i) => {
+    const o = aCtx.createOscillator();
+    o.type = i === 0 ? "triangle" : "sine";
+    o.frequency.value = f;
+    const g = aCtx.createGain(); g.gain.value = 0.09 / (1 + i * 0.5);
+    o.connect(g); g.connect(aGain); o.start();
+    aOscs.push(o);
+  });
+}
+function toggleAudio() {
+  initAudio();
+  if (!aCtx) return;
+  if (aCtx.state === "suspended") aCtx.resume();
+  audioOn = !audioOn;
+  aGain.gain.setTargetAtTime(audioOn ? 0.32 : 0.0, aCtx.currentTime, 0.14);
+  ["btn-audio", "btn-audio2"].forEach((id) => {
+    const b = document.getElementById(id);
+    b.textContent = audioOn ? "Audio: On (M)" : "Audio: Off (M)";
+    b.classList.toggle("active", audioOn);
+  });
+}
+
+// ── UI Wiring ──
+function updateReadout() {
+  if (state.mode === "3d") {
+    const n1 = STATE_N[state.sA], n2 = STATE_N[state.sB];
+    const lam = transitionWavelengthNm(n1, n2);
+    document.getElementById("ml-1").textContent = "E_A (eV)";
+    document.getElementById("ml-2").textContent = "E_B (eV)";
+    document.getElementById("ml-3").textContent = "ΔE → λ";
+    document.getElementById("mv-1").textContent = bohrEnergyEv(n1).toFixed(2);
+    document.getElementById("mv-2").textContent = bohrEnergyEv(n2).toFixed(2);
+    document.getElementById("mv-3").textContent = Number.isFinite(lam) ? Math.round(lam) + " nm" : "Degenerate";
+    if (audioOn && aCtx) {
+      const fA = 220 * (1 + 1 / n1), fB = 220 * (1 + 1 / n2);
+      aOscs[1].frequency.setTargetAtTime(fA, aCtx.currentTime, 0.1);
+      aOscs[2].frequency.setTargetAtTime(fB, aCtx.currentTime, 0.1);
+      aOscs[3].frequency.setTargetAtTime(Math.abs(fA - fB) * 3 + 220, aCtx.currentTime, 0.1);
+    }
+  }
+}
+updateReadout();
+
+function setMode(m) {
+  state.mode = m;
+  const is3d = m === "3d";
+  document.getElementById("tab-3d").classList.toggle("active", is3d);
+  document.getElementById("tab-2d").classList.toggle("active", !is3d);
+  glCanvas.style.display = is3d ? "block" : "none";
+  c2d.style.display = is3d ? "none" : "block";
+  document.getElementById("ctrl-3d").style.display = is3d ? "block" : "none";
+  document.getElementById("ctrl-2d").style.display = is3d ? "none" : "block";
+  if (is3d) updateReadout();
+}
+document.getElementById("tab-3d").onclick = () => setMode("3d");
+document.getElementById("tab-2d").onclick = () => setMode("2d");
+
+document.getElementById("sel-a").onchange = (e) => { state.sA = parseInt(e.target.value, 10); updateReadout(); };
+document.getElementById("sel-b").onchange = (e) => { state.sB = parseInt(e.target.value, 10); updateReadout(); };
+document.getElementById("s-mix").oninput = (e) => { state.mix = parseFloat(e.target.value); document.getElementById("v-mix").textContent = state.mix.toFixed(2); };
+document.getElementById("s-beat").oninput = (e) => { state.beat = parseFloat(e.target.value); document.getElementById("v-beat").textContent = state.beat.toFixed(2) + "×"; };
+document.getElementById("s-slice").oninput = (e) => { state.sliceY = parseFloat(e.target.value); document.getElementById("v-slice").textContent = state.sliceY > 1.1 ? "Off" : state.sliceY.toFixed(2); };
+document.getElementById("btn-phase").onclick = (e) => { state.phaseColor = 1 - state.phaseColor; e.target.textContent = state.phaseColor ? "Color: Phase" : "Color: Thermal"; e.target.classList.toggle("active", !!state.phaseColor); };
+document.getElementById("btn-audio").onclick = toggleAudio;
+document.getElementById("btn-audio2").onclick = toggleAudio;
+document.getElementById("btn-pause").onclick = (e) => { state.paused = !state.paused; e.target.textContent = state.paused ? "Play (Space)" : "Pause (Space)"; e.target.classList.toggle("active", state.paused); };
+document.getElementById("btn-snap").onclick = () => {
+  const a = document.createElement("a"); a.download = "feynman_quantum_live.png";
+  a.href = (state.mode === "3d" ? glCanvas : c2d).toDataURL("image/png"); a.click();
+};
+document.getElementById("sel-pot").onchange = (e) => { state.potType = e.target.value; rebuildPotential(); launchPacket(-4.2, 0.0); };
+document.getElementById("s-v0").oninput = (e) => { state.v0 = parseFloat(e.target.value); document.getElementById("v-v0").textContent = state.v0.toFixed(1); rebuildPotential(); };
+document.getElementById("s-k0").oninput = (e) => { state.k0 = parseFloat(e.target.value); document.getElementById("v-k0").textContent = state.k0.toFixed(1); };
+document.getElementById("btn-reset2d").onclick = () => launchPacket(-4.2, 0.0);
+const drawer = document.getElementById("drawer");
+document.getElementById("btn-drawer").onclick = (e) => { drawer.classList.toggle("open"); e.target.textContent = drawer.classList.contains("open") ? "Close Drawer ✕" : "Exhibition Drawer ▸"; };
+window.addEventListener("keydown", (e) => {
+  if (e.key === "m" || e.key === "M") toggleAudio();
+  if (e.code === "Space" && e.target.tagName !== "INPUT") { e.preventDefault(); document.getElementById("btn-pause").click(); }
+});
+
+let lastTs = performance.now(), fps = 60;
+function loop(ts) {
+  const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+  if (dt > 0.001) fps = fps * 0.9 + (1 / dt) * 0.1;
+  document.getElementById("mv-fps").textContent = Math.round(fps);
+
+  if (state.mode === "3d") {
+    if (!state.paused) { state.simTime += dt * state.beat; if (!state.dragging) state.yaw += dt * 0.14; }
+    if (!useFallback && gl && prog) {
+      const cx = state.dist * Math.cos(state.pitch) * Math.cos(state.yaw);
+      const cy = state.dist * Math.cos(state.pitch) * Math.sin(state.yaw);
+      const cz = state.dist * Math.sin(state.pitch);
+      gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+      gl.useProgram(prog);
+      gl.uniform2f(uni.uRes, glCanvas.width, glCanvas.height);
+      gl.uniform3f(uni.uCamPos, cx, cy, cz);
+      gl.uniform1f(uni.uTime, state.simTime);
+      gl.uniform1i(uni.uStateA, state.sA);
+      gl.uniform1i(uni.uStateB, state.sB);
+      gl.uniform1f(uni.uMix, state.mix);
+      gl.uniform1f(uni.uSliceY, state.sliceY);
+      gl.uniform1i(uni.uPhaseColor, state.phaseColor);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+  } else {
+    const res = stepSchrodinger2D(state.paused ? 0 : 4);
+    document.getElementById("ml-1").textContent = "Norm ‖Ψ‖²";
+    document.getElementById("ml-2").textContent = "Transmitted";
+    document.getElementById("ml-3").textContent = "V₀ / k₀";
+    document.getElementById("mv-1").textContent = res.norm.toFixed(3);
+    document.getElementById("mv-2").textContent = res.trans.toFixed(1) + "%";
+    document.getElementById("mv-3").textContent = state.v0.toFixed(0) + " / " + state.k0.toFixed(1);
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+import bpy from 'bpy';
+const BLEND = './project_prometheus/cinema/prometheus_liquid_gold.blend';
+await ba.session.open({ path: BLEND });
+const s = C.scene;
+s.render.engine = 'BLENDER_EEVEE';
+s.render.resolution_x = 1920;
+s.render.resolution_y = 1080;
+s.render.resolution_percentage = 100;
+s.eevee.taa_render_samples = 32;
+const pool = D.objects.get('LiquidGoldVortex');
+if (pool) pool.location = [0, 0, 0.032];
+const tgt = D.objects.get('PoolTarget');
+if (tgt) tgt.location = [0, 0, 0.032];
+await ba.session.save({ path: BLEND });
+return { engine: s.render.engine, frames: s.frame_end };

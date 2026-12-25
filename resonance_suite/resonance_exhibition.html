@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RESONANCE — Unified Exhibition Portal</title>
+<style>
+:root {
+  --bg: #07090e;
+  --card: #0f141f;
+  --card-2: #151c2b;
+  --border: #253046;
+  --brass: #d4a962;
+  --brass-soft: rgba(212, 169, 98, 0.16);
+  --text: #eee8dc;
+  --muted: #8f9ab0;
+  --teal: #5eead4;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: radial-gradient(circle at 25% 10%, #141c2d 0%, #07090e 58%);
+  color: var(--text);
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+}
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+.wrap {
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: 28px 24px 64px;
+}
+.hero {
+  background: linear-gradient(145deg, rgba(24, 30, 44, 0.92), rgba(10, 13, 20, 0.95));
+  border: 1px solid rgba(212, 169, 98, 0.34);
+  border-radius: 20px;
+  padding: 28px 30px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+.hero h1 {
+  margin: 0 0 8px;
+  font-size: 2rem;
+  letter-spacing: 0.2em;
+  color: var(--brass);
+}
+.hero p {
+  margin: 0;
+  color: var(--muted);
+  max-width: 820px;
+  font-size: 0.96rem;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.chip {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--brass-soft);
+  border: 1px solid rgba(212, 169, 98, 0.38);
+  color: #f3dfb5;
+  font-size: 0.76rem;
+}
+.section {
+  margin-top: 34px;
+}
+.section h2 {
+  margin: 0 0 14px;
+  font-size: 1.05rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brass);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+}
+.cinema-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+  gap: 18px;
+}
+.media-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.media-card video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #04060a;
+  display: block;
+}
+.media-body {
+  padding: 14px 16px 16px;
+}
+.media-body h3 {
+  margin: 0 0 5px;
+  font-size: 1.02rem;
+}
+.media-body p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.inst-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+.inst-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.inst-card:hover {
+  border-color: var(--brass);
+  transform: translateY(-2px);
+}
+.inst-card h3 { margin: 0 0 6px; font-size: 1rem; color: var(--text); }
+.inst-card p { margin: 0; color: var(--muted); font-size: 0.84rem; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  padding: 8px 13px;
+  border-radius: 9px;
+  background: var(--brass-soft);
+  border: 1px solid var(--brass);
+  color: #f6e3ba;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:hover { background: rgba(212, 169, 98, 0.28); }
+.btn-alt {
+  background: var(--card-2);
+  border-color: var(--border);
+  color: var(--text);
+}
+.btn-alt:hover { border-color: var(--teal); color: var(--teal); }
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+}
+.shot {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.shot img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  display: block;
+  background: #05070b;
+}
+.shot figcaption {
+  padding: 10px 12px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.shot figcaption strong { color: var(--text); display: block; margin-bottom: 2px; }
+.fab-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 18px;
+}
+@media (max-width: 900px) {
+  .fab-grid { grid-template-columns: 1fr; }
+  .cinema-grid { grid-template-columns: 1fr; }
+}
+.dl-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+.lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 5, 10, 0.92);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  padding: 24px;
+  cursor: zoom-out;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 94vw;
+  max-height: 88vh;
+  border-radius: 12px;
+  border: 1px solid rgba(212, 169, 98, 0.45);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.8);
+}
+.footer {
+  margin-top: 40px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>RESONANCE</h1>
+    <p>An offline exhibition of acoustic physics, symplectic celestial mechanics, watertight 3D CAD fabrication, GPU-accelerated PDE cinema, and interactive HTML5 instruments — rendered across your local RTX 4060 (Blender 5.3 / Baku), Sculta pure-Rust CAD, and live Google Colab CUDA GPUs.</p>
+    <div class="chips">
+      <span class="chip">Offline / Zero-CDN</span>
+      <span class="chip">2 Cinema Films (1080p + 4K)</span>
+      <span class="chip">4 Interactive Studios</span>
+      <span class="chip">Watertight CAD (.3mf / .step / .stl)</span>
+      <span class="chip">Colab CUDA 4000-CU Ready</span>
+    </div>
+  </header>
+
+  <section class="section">
+    <h2>Cinema Screening Room</h2>
+    <div class="cinema-grid">
+      <article class="media-card">
+        <video controls preload="metadata" poster="cinema/preflight_f210.png">
+          <source src="https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v1.0.0/resonance_cymatics_cinema.mp4" type="video/mp4">
+        </video>
+        <div class="media-body">
+          <h3>RESONANCE — Studio Brass &amp; Sand Cinema (1080p24)</h3>
+          <p>Blender 5.3 (Baku EEVEE GPU, RTX 4060) &bull; 360 frames &bull; 28,000 physical quartz grains across 5 acts with a physics-coupled 48 kHz Just-Intonation stereo score.</p>
+        </div>
+      </article>
+      <article class="media-card">
+        <video controls preload="metadata" poster="colab_run2/colab_4k_contact_sheet.png">
+          <source src="https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v1.0.0/resonance_colab_4k_symphony.mp4" type="video/mp4">
+        </video>
+        <div class="media-body">
+          <h3>RESONANCE — 4K Biharmonic &amp; Quantum-Chaos Symphony (UHD 30fps)</h3>
+          <p>Streamed directly on Google Colab CUDA GPU &bull; 3840&times;2160 &bull; 450 frames &bull; Act I Kirchhoff&ndash;Love PDE, Act II Bunimovich stadium scars, Act III 4-channel Gor'kov hologram.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Interactive Instruments Wing</h2>
+    <div class="inst-grid">
+      <article class="inst-card">
+        <div>
+          <h3>ORBITAL HARMONICS</h3>
+          <p>4th-order Yoshida symplectic N-body gravity simulator (Moore's Figure-8, TRAPPIST-1, Lagrange, Kepler Choir, Binary Suns) with slingshot launcher and D-Lydian celestial harp.</p>
+        </div>
+        <a class="btn" href="../orbital_harmonics.html">Launch Orbital Harmonics</a>
+      </article>
+      <article class="inst-card">
+        <div>
+          <h3>RESONANCE v2 (WebGL2 FDTD)</h3>
+          <p>3D tiltable brushed-brass plate with a live 160&times;160 2D Wave-Equation PDE solver, 32,768 WebGL2 grains, 6 exciters, drawable walls, and playable A&ndash;L piano ribbon.</p>
+        </div>
+        <a class="btn" href="resonance_v2_webgl.html">Launch WebGL2 Studio</a>
+      </article>
+      <article class="inst-card">
+        <div>
+          <h3>RESONANCE v1 (Chladni Lab)</h3>
+          <p>16,384-grain Chladni square &amp; exact Bessel circular plate synthesizer with Damp/Wind touch tools, 1D standing-wave oscilloscope, and Harmonic Voyage auto-suite.</p>
+        </div>
+        <a class="btn" href="../chladni_resonance_lab.html">Launch Chladni Lab</a>
+      </article>
+      <article class="inst-card">
+        <div>
+          <h3>Glacier Live Trace Workbench</h3>
+          <p>Zero-CDN interactive OTLP span waterfall, SVG CodeGraph depth-3 blast-radius explorer, BenchSlip A/B charts, ChecklistFirst cards, and Clavier routing table (Backlog 6.7).</p>
+        </div>
+        <a class="btn btn-alt" href="../glacier_trace_codegraph_workbench.html">Open Trace Workbench</a>
+      </article>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>4K Supercompute Print Gallery (Click to Zoom)</h2>
+    <div class="gallery-grid">
+      <figure class="shot" data-src="colab_run2/sand_alchemy_v2_hologram.png">
+        <img src="colab_run2/sand_alchemy_v2_hologram.png" alt="4-Channel Gor'kov Acoustic Holography v2">
+        <figcaption><strong>Acoustic Holography v2 (Gor'kov)</strong>4-channel time-multiplexed CUDA optimization carving the Glacier Star-Crest nodal valley.</figcaption>
+      </figure>
+      <figure class="shot" data-src="colab_outputs/exotic_eigenmode_atlas_4k.png">
+        <img src="colab_outputs/exotic_eigenmode_atlas_4k.png" alt="Exotic Cavity Eigenmode Atlas 4K">
+        <figcaption><strong>Exotic Cavity Eigenmode Atlas (4K)</strong>Exact sparse-PDE modes: Bunimovich stadium, Koch-Star fractal, and orthotropic violin spruce.</figcaption>
+      </figure>
+      <figure class="shot" data-src="colab_outputs/kirchhoff_million_grain_4k.png">
+        <img src="colab_outputs/kirchhoff_million_grain_4k.png" alt="Biharmonic Kirchhoff-Love 4K">
+        <figcaption><strong>Biharmonic Kirchhoff&ndash;Love Master (4K)</strong>600,000 GPU quartz grains settled onto a 384&times;384 13-point nabla^4 thin-plate PDE.</figcaption>
+      </figure>
+      <figure class="shot" data-src="colab_outputs/sand_alchemy_showcase.png">
+        <img src="colab_outputs/sand_alchemy_showcase.png" alt="Sand Alchemy v1">
+        <figcaption><strong>Sand Alchemy v1 (Run #1)</strong>Initial single-channel differentiable inverse cymatics baseline on Tesla T4.</figcaption>
+      </figure>
+      <figure class="shot" data-src="cinema/preflight_f210.png">
+        <img src="cinema/preflight_f210.png" alt="Blender Cycles OptiX Hero Still">
+        <figcaption><strong>Cycles OptiX Hero Still (F210)</strong>Path-traced Starburst Mandala (3,7) macro render on laptop RTX 4060.</figcaption>
+      </figure>
+      <figure class="shot" data-src="colab_run2/colab_4k_contact_sheet.png">
+        <img src="colab_run2/colab_4k_contact_sheet.png" alt="4K Symphony Contact Sheet">
+        <figcaption><strong>4K Symphony QA Contact Sheet</strong>Frames 40, 140, 210, 290, 360, 440 spanning all 3 CUDA acts.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Physical Fabrication, CAD &amp; 4,000-CU Notebook</h2>
+    <div class="fab-grid">
+      <article class="media-card">
+        <img src="cad/chladni_rig_quad.png" alt="Sculta Chladni Exciter Rig 4-view" style="width:100%;background:#e8ecf2;display:block">
+        <div class="media-body">
+          <h3>Chladni Acoustic Exciter Rig (Sculta 0.4.7)</h3>
+          <p>9/9 watertight parts (<span class="mono">WT=ok NM=0 B=0</span>, zero lint warnings) with 200&times;200&times;2 mm brass plate, catch ring, acoustic vents, internal exciter chamber, and isolation feet.</p>
+        </div>
+      </article>
+      <article class="inst-card">
+        <div>
+          <h3>CAD Downloads &amp; Colab Assets</h3>
+          <p>Direct local links for 3D printing, CNC/CAD editing, and reproducible 4,000-CU cloud compute.</p>
+          <div class="dl-list">
+            <a class="btn" href="cad/chladni_rig.3mf" download>chladni_rig.3mf (3D Print)</a>
+            <a class="btn btn-alt" href="cad/chladni_rig.step" download>chladni_rig.step (Analytic B-Rep CAD)</a>
+            <a class="btn btn-alt" href="cad/chladni_rig.glb" download>chladni_rig.glb (glTF PBR Mesh)</a>
+            <a class="btn btn-alt" href="cad/chladni_rig_blueprint.svg">chladni_rig_blueprint.svg (Dimensioned Drawing)</a>
+            <a class="btn btn-alt" href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v1.0.0/sand_alchemy_v2_plate.stl" download>sand_alchemy_v2_plate.stl (Acoustic Hologram Plate)</a>
+            <a class="btn btn-alt" href="resonance_colab_4000cu.ipynb" download>resonance_colab_4000cu.ipynb (4,000-CU Notebook)</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <footer class="footer">
+    Built offline &middot; Zero external CDNs &middot; Zero secrets &middot; Zero Glacier repos modified.
+  </footer>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-label="Full-resolution preview">
+  <img id="lb-img" alt="Zoomed print">
+</div>
+
+<script>
+(function () {
+  "use strict";
+  const lb = document.getElementById("lightbox");
+  const lbImg = document.getElementById("lb-img");
+  document.querySelectorAll(".shot").forEach(function (fig) {
+    fig.addEventListener("click", function () {
+      lbImg.src = fig.getAttribute("data-src") || "";
+      lb.classList.add("open");
+    });
+  });
+  lb.addEventListener("click", function () { lb.classList.remove("open"); });
+  window.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape") lb.classList.remove("open");
+  });
+})();
+</script>
+</body>
+</html>

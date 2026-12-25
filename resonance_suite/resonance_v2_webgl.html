@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RESONANCE v2 — Interactive WebGL2 FDTD Wave &amp; Cymatics Studio</title>
+<style>
+:root {
+  --bg: #06080d;
+  --panel: #0e121b;
+  --panel-2: #141a26;
+  --border: #262f40;
+  --brass: #d4a962;
+  --brass-soft: rgba(212, 169, 98, 0.20);
+  --teal: #5eead4;
+  --text: #eee8dc;
+  --muted: #8c95a6;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: radial-gradient(circle at 40% 25%, #121826 0%, #06080d 72%);
+  color: var(--text);
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  min-height: 100vh;
+}
+@media (max-width: 980px) {
+  .layout { grid-template-columns: 1fr; }
+}
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px 18px;
+  gap: 12px;
+}
+.header {
+  width: 100%;
+  max-width: 980px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.header h1 {
+  margin: 0;
+  font-size: 1.24rem;
+  letter-spacing: 0.2em;
+  color: var(--brass);
+}
+.header p {
+  margin: 2px 0 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.badge {
+  background: rgba(14, 18, 27, 0.9);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 5px 10px;
+  font-size: 0.76rem;
+}
+.badge span { color: var(--muted); margin-right: 4px; }
+.viewport {
+  position: relative;
+  width: min(74vmin, 760px);
+  height: min(74vmin, 760px);
+  max-width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 18px;
+  border: 1px solid rgba(212, 169, 98, 0.32);
+  background: #05070b;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.72);
+  overflow: hidden;
+}
+#gl-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+.hud-overlay {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  font-size: 0.71rem;
+  color: rgba(238, 232, 220, 0.75);
+  background: rgba(6, 8, 13, 0.65);
+  padding: 4px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+.piano {
+  width: 100%;
+  max-width: 760px;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 6px;
+}
+.pkey {
+  background: linear-gradient(180deg, #1b2231 0%, #10151f 100%);
+  border: 1px solid #30394d;
+  border-bottom: 3px solid #222938;
+  border-radius: 9px;
+  padding: 9px 4px 7px;
+  text-align: center;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 0.77rem;
+  transition: transform 0.06s ease, border-color 0.1s ease, background 0.1s ease;
+  user-select: none;
+}
+.pkey small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.65rem;
+  margin-top: 2px;
+}
+.pkey:hover, .pkey.active {
+  border-color: var(--brass);
+  background: linear-gradient(180deg, #3c301c 0%, #1d1810 100%);
+  color: #fff2d1;
+  transform: translateY(1px);
+}
+.dock {
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+  padding: 16px 16px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  max-height: 100vh;
+}
+@media (max-width: 980px) {
+  .dock { border-left: none; border-top: 1px solid var(--border); max-height: none; }
+}
+.card {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px 12px;
+}
+.card h2 {
+  margin: 0 0 8px;
+  font-size: 0.70rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+.row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.row3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+button {
+  font: inherit;
+  font-size: 0.78rem;
+  color: var(--text);
+  background: #1a2232;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+button:hover { border-color: var(--brass); }
+button.active {
+  background: var(--brass-soft);
+  border-color: var(--brass);
+  color: #f7e4bc;
+  font-weight: 600;
+}
+button.on {
+  background: rgba(94, 234, 212, 0.16);
+  border-color: var(--teal);
+  color: var(--teal);
+  font-weight: 600;
+}
+.srow { margin-top: 8px; }
+.shead {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.shead strong { color: var(--text); }
+input[type="range"] { width: 100%; accent-color: var(--brass); }
+.hint { font-size: 0.72rem; color: var(--muted); line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="layout">
+  <section class="stage">
+    <div class="header">
+      <div>
+        <h1>RESONANCE v2</h1>
+        <p>WebGL2 3D Brass Plate &bull; Live 2D Wave-Equation FDTD PDE</p>
+      </div>
+      <div class="badges">
+        <div class="badge"><span>Renderer</span><strong class="mono" id="b-render">WebGL2</strong></div>
+        <div class="badge"><span>Grains</span><strong class="mono" id="b-grains">32,768</strong></div>
+        <div class="badge"><span>Note</span><strong class="mono" id="b-note">D4 (294 Hz)</strong></div>
+        <div class="badge"><span>Sources</span><strong class="mono" id="b-src">2</strong></div>
+      </div>
+    </div>
+
+    <div class="viewport">
+      <canvas id="gl-canvas" width="760" height="760"></canvas>
+      <div class="hud-overlay mono" id="hud-tip">Mode: Orbit 3D | Drag to tilt &amp; rotate</div>
+    </div>
+
+    <div class="piano" id="piano"></div>
+  </section>
+
+  <aside class="dock">
+    <div class="card">
+      <h2>Engine &amp; Audio</h2>
+      <div class="row">
+        <button id="btn-engine-fdtd" class="active" type="button">Live FDTD PDE</button>
+        <button id="btn-engine-bessel" type="button">Bessel Eigenmode</button>
+        <button id="btn-audio" type="button">Audio: Off</button>
+        <button id="btn-view" class="active" type="button">3D Tilt View</button>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <button id="btn-scatter" type="button">Scatter Sand</button>
+        <button id="btn-wavefield" class="active" type="button">Wave Sheen: On</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Plate Interaction Tool</h2>
+      <div class="row">
+        <button class="tool-btn active" data-tool="orbit" type="button">Orbit 3D</button>
+        <button class="tool-btn" data-tool="exciter" type="button">Add Exciter</button>
+        <button class="tool-btn" data-tool="wall" type="button">Paint Wall</button>
+        <button class="tool-btn" data-tool="erase" type="button">Erase Wall</button>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <button id="btn-clear-exc" type="button">Reset Exciters</button>
+        <button id="btn-export" type="button">Export PNG</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Acoustic Cavity Mask</h2>
+      <div class="row3">
+        <button class="mask-btn active" data-mask="square" type="button">Square</button>
+        <button class="mask-btn" data-mask="circle" type="button">Circle</button>
+        <button class="mask-btn" data-mask="hex" type="button">Hex Drum</button>
+        <button class="mask-btn" data-mask="slit" type="button">2-Slit</button>
+        <button class="mask-btn" data-mask="violin" type="button">Violin</button>
+        <button class="mask-btn" data-mask="ring" type="button">Annulus</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Wave &amp; Particle Controls</h2>
+      <div class="srow">
+        <div class="shead"><span>Drive Frequency (omega)</span><strong class="mono" id="v-freq">0.34</strong></div>
+        <input id="r-freq" type="range" min="0.12" max="0.82" step="0.01" value="0.34">
+      </div>
+      <div class="srow">
+        <div class="shead"><span>Drive Amplitude</span><strong class="mono" id="v-amp">1.00</strong></div>
+        <input id="r-amp" type="range" min="0.2" max="2.0" step="0.05" value="1.0">
+      </div>
+      <div class="srow">
+        <div class="shead"><span>Plate Damping</span><strong class="mono" id="v-damp">0.012</strong></div>
+        <input id="r-damp" type="range" min="0.004" max="0.045" step="0.001" value="0.012">
+      </div>
+      <div class="srow" id="bessel-box" style="display:none">
+        <div class="shead"><span>Bessel Order m / Zero n</span><strong class="mono" id="v-mn">4 / 2</strong></div>
+        <div class="row">
+          <input id="r-m" type="range" min="0" max="8" step="1" value="4">
+          <input id="r-n" type="range" min="1" max="5" step="1" value="2">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>How to Play</h2>
+      <div class="hint">
+        &bull; Play <strong>A S D F G H J K L</strong> (or click keys below) to bow the brass plate in <strong>Just Intonation</strong>.<br>
+        &bull; Switch to <strong>Add Exciter</strong> to drop up to 6 phase-coupled transducers onto the live 160&times;160 FDTD PDE wave grid.<br>
+        &bull; Draw custom barriers with <strong>Paint Wall</strong> or try <strong>2-Slit</strong> and <strong>Violin</strong> cavities.<br>
+        &bull; Press <strong>Space</strong> to scatter all 32,768 sand grains.
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // --- Exact Bessel J_m(x) + Newton-refined zeros ---
+  function besselJ(m, x) {
+    const ax = Math.abs(x);
+    if (ax === 0) return m === 0 ? 1 : 0;
+    if (ax <= 12 + 1.5 * m) {
+      const half = 0.5 * x;
+      let term = 1.0;
+      for (let i = 1; i <= m; i++) term *= half / i;
+      let sum = term;
+      const negX2 = -0.25 * x * x;
+      for (let k = 1; k < 60; k++) {
+        term *= negX2 / (k * (k + m));
+        sum += term;
+        if (Math.abs(term) < 1e-13 * Math.max(1.0, Math.abs(sum))) break;
+      }
+      return sum;
+    }
+    const mu = 4 * m * m;
+    const chi = ax - (0.5 * m + 0.25) * Math.PI;
+    const z8 = 8 * ax, z8sq = z8 * z8;
+    const P = 1 - (mu - 1) * (mu - 9) / (2 * z8sq) + (mu - 1) * (mu - 9) * (mu - 25) * (mu - 49) / (24 * z8sq * z8sq);
+    const Q = (mu - 1) / z8 - (mu - 1) * (mu - 9) * (mu - 25) / (6 * z8sq * z8);
+    const v = Math.sqrt(2 / (Math.PI * ax)) * (P * Math.cos(chi) - Q * Math.sin(chi));
+    return (x < 0 && (m & 1)) ? -v : v;
+  }
+  function besselJP(m, x) { return m === 0 ? -besselJ(1, x) : 0.5 * (besselJ(m - 1, x) - besselJ(m + 1, x)); }
+  const Z_SEED = [
+    [2.4048256, 5.5200781, 8.6537279, 11.7915344, 14.9309177],
+    [3.8317060, 7.0155867, 10.1734681, 13.3236919, 16.4706301],
+    [5.1356223, 8.4172441, 11.6198412, 14.7959518, 17.9598195],
+    [6.3801619, 9.7610231, 13.0152007, 16.2234662, 19.4094152],
+    [7.5883424, 11.0647095, 14.3725367, 17.6159660, 20.8269330],
+    [8.7714838, 12.3386042, 15.7001741, 18.9801339, 22.2177999],
+    [9.9361095, 13.5892902, 17.0038197, 20.3207892, 23.5860844],
+    [11.0863700, 14.8212687, 18.2875828, 21.6415410, 24.9349279],
+    [12.2250923, 16.0377742, 19.5545364, 22.9451731, 26.2668146]
+  ];
+  const BESSEL_Z = Z_SEED.map(function (row, m) {
+    return row.map(function (z0) {
+      let z = z0;
+      for (let i = 0; i < 4; i++) { const d = besselJP(m, z); if (Math.abs(d) > 1e-12) z -= besselJ(m, z) / d; }
+      return z;
+    });
+  });
+
+  // --- Simulation State & 160x160 2D Wave Equation FDTD Solver ---
+  const GRID = 160;
+  const G2 = GRID * GRID;
+  const N_GRAINS = 32768;
+
+  const uCurr = new Float32Array(G2);
+  const uPrev = new Float32Array(G2);
+  const uNext = new Float32Array(G2);
+  const rmsEnv = new Float32Array(G2);
+  const wallMask = new Uint8Array(G2); // 1 = open, 0 = wall/outside
+
+  const px = new Float32Array(N_GRAINS);
+  const py = new Float32Array(N_GRAINS);
+  const vx = new Float32Array(N_GRAINS);
+  const vy = new Float32Array(N_GRAINS);
+  const pBright = new Float32Array(N_GRAINS);
+  const pVerts = new Float32Array(N_GRAINS * 3); // x, y, brightness
+
+  const SCALE_NOTES = [
+    { key: "a", name: "D4",  hz: 293.66, omega: 0.24 },
+    { key: "s", name: "E4",  hz: 330.37, omega: 0.29 },
+    { key: "d", name: "F#4", hz: 367.08, omega: 0.34 },
+    { key: "f", name: "G4",  hz: 391.55, omega: 0.39 },
+    { key: "g", name: "A4",  hz: 440.49, omega: 0.45 },
+    { key: "h", name: "B4",  hz: 489.43, omega: 0.51 },
+    { key: "j", name: "C#5", hz: 550.62, omega: 0.58 },
+    { key: "k", name: "D5",  hz: 587.33, omega: 0.65 },
+    { key: "l", name: "E5",  hz: 660.74, omega: 0.72 }
+  ];
+
+  const state = {
+    engine: "fdtd",
+    tool: "orbit",
+    maskName: "square",
+    tilt3d: true,
+    showWave: true,
+    yaw: 0.38,
+    pitch: 0.78,
+    omega: 0.34,
+    amp: 1.0,
+    damp: 0.012,
+    m: 4,
+    n: 2,
+    tStep: 0,
+    noteHz: 293.66,
+    noteName: "D4",
+    exciters: [
+      { gx: 0.35, gy: 0.50, phase: 0.0, mul: 1.0 },
+      { gx: 0.65, gy: 0.50, phase: Math.PI, mul: 1.0 }
+    ]
+  };
+
+  window.__RESONANCE_V2__ = { besselJ: besselJ, BESSEL_Z: BESSEL_Z, stepFdtd: stepFdtd, applyMask: applyMask, state: state, uCurr: uCurr };
+
+  function applyMask(name) {
+    state.maskName = name;
+    for (let j = 0; j < GRID; j++) {
+      const y = (j / (GRID - 1)) * 2 - 1;
+      for (let i = 0; i < GRID; i++) {
+        const x = (i / (GRID - 1)) * 2 - 1;
+        let inside = (Math.abs(x) < 0.96 && Math.abs(y) < 0.96);
+        if (name === "circle") {
+          inside = (x * x + y * y) <= 0.92 * 0.92;
+        } else if (name === "hex") {
+          const ax = Math.abs(x), ay = Math.abs(y);
+          inside = (ay <= 0.80) && (0.866025 * ax + 0.5 * ay <= 0.80);
+        } else if (name === "slit") {
+          const wall = Math.abs(x) < 0.03 && Math.abs(y) > 0.24;
+          const slitGap = (Math.abs(y - 0.32) < 0.09) || (Math.abs(y + 0.32) < 0.09);
+          inside = inside && (!wall || slitGap);
+        } else if (name === "violin") {
+          const hw = 0.46 + 0.14 * Math.cos(Math.PI * (y + 0.25)) - 0.22 * Math.exp(-(y / 0.22) * (y / 0.22));
+          const fhole = (Math.abs(Math.abs(x) - 0.20) < 0.025) && (Math.abs(y + 0.02) < 0.22);
+          inside = (Math.abs(y) <= 0.88) && (Math.abs(x) <= hw) && !fhole;
+        } else if (name === "ring") {
+          const r2 = x * x + y * y;
+          inside = r2 <= 0.92 * 0.92 && r2 >= 0.30 * 0.30;
+        }
+        wallMask[j * GRID + i] = inside ? 1 : 0;
+      }
+    }
+    uCurr.fill(0); uPrev.fill(0); uNext.fill(0); rmsEnv.fill(0);
+    scatterGrains(false);
+  }
+
+  function scatterGrains(impulse) {
+    for (let i = 0; i < N_GRAINS; i++) {
+      if (impulse) {
+        const a = Math.random() * Math.PI * 2;
+        const m = 0.012 + Math.random() * 0.036;
+        vx[i] += Math.cos(a) * m;
+        vy[i] += Math.sin(a) * m;
+      } else {
+        let tries = 0;
+        let gx = 0.5, gy = 0.5;
+        while (tries++ < 12) {
+          gx = 0.04 + Math.random() * 0.92;
+          gy = 0.04 + Math.random() * 0.92;
+          const ix = Math.floor(gx * (GRID - 1));
+          const iy = Math.floor(gy * (GRID - 1));
+          if (wallMask[iy * GRID + ix] === 1) break;
+        }
+        px[i] = gx * 2 - 1;
+        py[i] = gy * 2 - 1;
+        vx[i] = 0; vy[i] = 0;
+      }
+    }
+  }
+
+  function stepFdtd(substeps) {
+    const c2 = 0.22; // CFL-stable for 2D explicit leapfrog (c2 <= 0.5)
+    const damp = state.damp;
+    const invD = 1.0 / (1.0 + damp);
+    for (let s = 0; s < substeps; s++) {
+      state.tStep++;
+      const t = state.tStep;
+      for (let j = 1; j < GRID - 1; j++) {
+        const row = j * GRID;
+        for (let i = 1; i < GRID - 1; i++) {
+          const idx = row + i;
+          if (wallMask[idx] === 0) { uNext[idx] = 0; continue; }
+          const uc = uCurr[idx];
+          const lap = uCurr[idx - 1] + uCurr[idx + 1] + uCurr[idx - GRID] + uCurr[idx + GRID] - 4.0 * uc;
+          uNext[idx] = (2.0 * uc - (1.0 - damp) * uPrev[idx] + c2 * lap) * invD;
+        }
+      }
+      // Inject phase-locked harmonic exciters
+      for (let e = 0; e < state.exciters.length; e++) {
+        const ex = state.exciters[e];
+        const ix = Math.max(2, Math.min(GRID - 3, Math.floor(ex.gx * (GRID - 1))));
+        const iy = Math.max(2, Math.min(GRID - 3, Math.floor(ex.gy * (GRID - 1))));
+        const idx = iy * GRID + ix;
+        if (wallMask[idx] === 1) {
+          uNext[idx] += Math.sin(state.omega * ex.mul * t + ex.phase) * 0.55 * state.amp;
+        }
+      }
+      // Rotate buffers & smooth RMS envelope
+      for (let k = 0; k < G2; k++) {
+        uPrev[k] = uCurr[k];
+        const nv = uNext[k];
+        uCurr[k] = nv;
+        rmsEnv[k] = rmsEnv[k] * 0.96 + Math.abs(nv) * 0.14;
+      }
+    }
+  }
+
+  function evalBessel(x, y) {
+    const r = Math.hypot(x, y);
+    if (r > 0.98) return 1.0;
+    const mi = Math.max(0, Math.min(8, state.m));
+    const ni = Math.max(1, Math.min(5, state.n));
+    const k = BESSEL_Z[mi][ni - 1];
+    return besselJ(mi, k * r) * (mi === 0 ? 1 : Math.cos(mi * Math.atan2(y, x)));
+  }
+
+  function stepParticles() {
+    const isFdtd = state.engine === "fdtd";
+    const amp = state.amp;
+    const eps = 0.01;
+    for (let i = 0; i < N_GRAINS; i++) {
+      let x = px[i], y = py[i];
+      let ap, gx, gy;
+      if (isFdtd) {
+        const fx = (x * 0.5 + 0.5) * (GRID - 3) + 1;
+        const fy = (y * 0.5 + 0.5) * (GRID - 3) + 1;
+        const ix = Math.max(1, Math.min(GRID - 2, fx | 0));
+        const iy = Math.max(1, Math.min(GRID - 2, fy | 0));
+        const idx = iy * GRID + ix;
+        ap = Math.min(1.2, rmsEnv[idx] * 2.2);
+        gx = (rmsEnv[idx + 1] - rmsEnv[idx - 1]) * 12.0;
+        gy = (rmsEnv[idx + GRID] - rmsEnv[idx - GRID]) * 12.0;
+      } else {
+        ap = Math.abs(evalBessel(x, y));
+        gx = (Math.abs(evalBessel(x + eps, y)) - Math.abs(evalBessel(x - eps, y))) / (2 * eps);
+        gy = (Math.abs(evalBessel(x, y + eps)) - Math.abs(evalBessel(x, y - eps))) / (2 * eps);
+      }
+
+      const kick = (0.001 + 0.020 * amp) * Math.pow(ap + 0.01, 1.15);
+      const drift = 0.0022 * amp * (ap + 0.06);
+      let nvx = (vx[i] + (Math.random() - 0.5) * kick - gx * drift) * 0.60;
+      let nvy = (vy[i] + (Math.random() - 0.5) * kick - gy * drift) * 0.60;
+      let nx = x + nvx;
+      let ny = y + nvy;
+
+      const mix = Math.max(0, Math.min(GRID - 1, Math.floor((nx * 0.5 + 0.5) * (GRID - 1))));
+      const miy = Math.max(0, Math.min(GRID - 1, Math.floor((ny * 0.5 + 0.5) * (GRID - 1))));
+      if (wallMask[miy * GRID + mix] === 0 || Math.abs(nx) > 0.97 || Math.abs(ny) > 0.97) {
+        nvx *= -0.3; nvy *= -0.3;
+        nx = x; ny = y;
+      }
+      px[i] = nx; py[i] = ny; vx[i] = nvx; vy[i] = nvy;
+      const calm = Math.max(0, Math.min(1, 1 - (Math.abs(nvx) + Math.abs(nvy)) * 36));
+      pBright[i] = 0.45 + 0.55 * calm;
+      pVerts[i * 3] = nx;
+      pVerts[i * 3 + 1] = ny;
+      pVerts[i * 3 + 2] = pBright[i];
+    }
+  }
+
+  // --- WebAudio Bowed-Plate Synth ---
+  const audio = { ctx: null, on: false, master: null, osc1: null, osc2: null, filter: null };
+  function ensureAudio() {
+    if (audio.ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ctx = new AC();
+    const master = ctx.createGain(); master.gain.value = 0.0001;
+    const filter = ctx.createBiquadFilter(); filter.type = "lowpass"; filter.frequency.value = 1400;
+    const osc1 = ctx.createOscillator(); osc1.type = "sine";
+    const osc2 = ctx.createOscillator(); osc2.type = "triangle"; osc2.detune.value = 4;
+    const g2 = ctx.createGain(); g2.gain.value = 0.3;
+    osc1.connect(filter); osc2.connect(g2); g2.connect(filter);
+    filter.connect(master); master.connect(ctx.destination);
+    osc1.start(); osc2.start();
+    audio.ctx = ctx; audio.master = master; audio.osc1 = osc1; audio.osc2 = osc2; audio.filter = filter;
+  }
+  function triggerNote(noteObj) {
+    state.omega = noteObj.omega;
+    state.noteHz = noteObj.hz;
+    state.noteName = noteObj.name;
+    document.getElementById("r-freq").value = String(noteObj.omega);
+    document.getElementById("v-freq").textContent = noteObj.omega.toFixed(2);
+    document.getElementById("b-note").textContent = noteObj.name + " (" + Math.round(noteObj.hz) + " Hz)";
+    if (audio.ctx && audio.on) {
+      if (audio.ctx.state === "suspended") audio.ctx.resume();
+      const now = audio.ctx.currentTime;
+      audio.osc1.frequency.setTargetAtTime(noteObj.hz, now, 0.04);
+      audio.osc2.frequency.setTargetAtTime(noteObj.hz * 2.0, now, 0.04);
+      audio.filter.frequency.setTargetAtTime(noteObj.hz * 3.8, now, 0.06);
+    }
+  }
+
+  // --- WebGL2 Renderer (with graceful Canvas2D fallback) ---
+  const canvas = document.getElementById("gl-canvas");
+  let gl = canvas.getContext("webgl2", { antialias: true, preserveDrawingBuffer: true });
+  let ctx2d = null;
+  let glRes = null;
+  const fieldRgba = new Uint8Array(G2 * 4);
+
+  function compileShader(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+    return sh;
+  }
+  function createProgram(vs, fs) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vs));
+    gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    return p;
+  }
+
+  function makeViewProj() {
+    const yaw = state.tilt3d ? state.yaw : 0.0;
+    const pitch = state.tilt3d ? state.pitch : 0.0;
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const scale = state.tilt3d ? 0.86 : 0.94;
+    // Compact row-major 4x4 projection mapping plate [-1,1]^2 (z=0) into clip space with subtle perspective
+    return new Float32Array([
+      cy * scale, sy * cp * scale, 0, sy * sp * 0.28,
+      -sy * scale, cy * cp * scale, 0, cy * sp * 0.28,
+      0, -sp * scale, 1, cp * 0.0,
+      0, 0, 0, 1.15
+    ]);
+  }
+
+  if (gl) {
+    try {
+      const plateVS = `#version 300 es
+        in vec2 aPos;
+        uniform mat4 uMVP;
+        out vec2 vUV;
+        void main() {
+          vUV = aPos * 0.5 + 0.5;
+          gl_Position = uMVP * vec4(aPos, 0.0, 1.0);
+        }`;
+      const plateFS = `#version 300 es
+        precision mediump float;
+        in vec2 vUV;
+        uniform sampler2D uField;
+        uniform float uShowWave;
+        out vec4 fragColor;
+        void main() {
+          vec4 f = texture(uField, vUV);
+          float open = f.b;
+          if (open < 0.2) { fragColor = vec4(0.03, 0.04, 0.06, 1.0); return; }
+          float brush = sin(vUV.x * 320.0) * 0.012 + sin(vUV.y * 42.0) * 0.008;
+          vec3 brass = vec3(0.11, 0.09, 0.06) + brush;
+          float wave = f.r * 2.0 - 1.0;
+          float rms = f.g;
+          vec3 sheen = mix(vec3(0.0), wave > 0.0 ? vec3(0.32, 0.21, 0.08) : vec3(0.06, 0.20, 0.26), abs(wave) * uShowWave * 0.85);
+          vec3 col = brass + sheen + vec3(0.14, 0.10, 0.04) * rms * uShowWave;
+          fragColor = vec4(col, 1.0);
+        }`;
+      const sandVS = `#version 300 es
+        in vec3 aGrain;
+        uniform mat4 uMVP;
+        out float vBright;
+        void main() {
+          vBright = aGrain.z;
+          gl_Position = uMVP * vec4(aGrain.xy, 0.006, 1.0);
+          gl_PointSize = 1.9 + aGrain.z * 0.9;
+        }`;
+      const sandFS = `#version 300 es
+        precision mediump float;
+        in float vBright;
+        out vec4 fragColor;
+        void main() {
+          vec2 d = gl_PointCoord - 0.5;
+          if (dot(d, d) > 0.25) discard;
+          vec3 col = mix(vec3(0.76, 0.58, 0.30), vec3(1.0, 0.96, 0.84), vBright);
+          fragColor = vec4(col, 0.78);
+        }`;
+
+      const plateProg = createProgram(plateVS, plateFS);
+      const sandProg = createProgram(sandVS, sandFS);
+
+      const quadBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+
+      const sandBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, sandBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, pVerts.byteLength, gl.DYNAMIC_DRAW);
+
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+      glRes = { plateProg, sandProg, quadBuf, sandBuf, tex };
+      document.getElementById("b-render").textContent = "WebGL2";
+    } catch (_) {
+      gl = null;
+    }
+  }
+  if (!gl) {
+    ctx2d = canvas.getContext("2d");
+    document.getElementById("b-render").textContent = "Canvas2D";
+  }
+
+  function renderFrame() {
+    for (let k = 0; k < G2; k++) {
+      const o = k * 4;
+      const wv = state.engine === "fdtd" ? Math.max(-1, Math.min(1, uCurr[k] * 3.0)) : 0;
+      fieldRgba[o] = Math.round((wv * 0.5 + 0.5) * 255);
+      fieldRgba[o + 1] = Math.min(255, Math.round(rmsEnv[k] * 420));
+      fieldRgba[o + 2] = wallMask[k] ? 255 : 0;
+      fieldRgba[o + 3] = 255;
+    }
+
+    if (gl && glRes) {
+      const mvp = makeViewProj();
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(0.02, 0.028, 0.044, 1.0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+
+      gl.useProgram(glRes.plateProg);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, glRes.tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, GRID, GRID, 0, gl.RGBA, gl.UNSIGNED_BYTE, fieldRgba);
+      gl.uniform1i(gl.getUniformLocation(glRes.plateProg, "uField"), 0);
+      gl.uniform1f(gl.getUniformLocation(glRes.plateProg, "uShowWave"), state.showWave ? 1.0 : 0.0);
+      gl.uniformMatrix4fv(gl.getUniformLocation(glRes.plateProg, "uMVP"), false, mvp);
+      const aPos = gl.getAttribLocation(glRes.plateProg, "aPos");
+      gl.bindBuffer(gl.ARRAY_BUFFER, glRes.quadBuf);
+      gl.enableVertexAttribArray(aPos);
+      gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+      gl.useProgram(glRes.sandProg);
+      gl.uniformMatrix4fv(gl.getUniformLocation(glRes.sandProg, "uMVP"), false, mvp);
+      const aGrain = gl.getAttribLocation(glRes.sandProg, "aGrain");
+      gl.bindBuffer(gl.ARRAY_BUFFER, glRes.sandBuf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, pVerts);
+      gl.enableVertexAttribArray(aGrain);
+      gl.vertexAttribPointer(aGrain, 3, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.POINTS, 0, N_GRAINS);
+    } else if (ctx2d) {
+      const w = canvas.width, h = canvas.height;
+      ctx2d.fillStyle = "#080b11";
+      ctx2d.fillRect(0, 0, w, h);
+      ctx2d.fillStyle = "#f2d8a0";
+      for (let i = 0; i < N_GRAINS; i += 2) {
+        const sx = (px[i] * 0.48 + 0.5) * w;
+        const sy = (1 - (py[i] * 0.48 + 0.5)) * h;
+        ctx2d.fillRect(sx, sy, 1.6, 1.6);
+      }
+    }
+  }
+
+  // --- Pointer Tools (Orbit 3D / Add Exciter / Paint Wall / Erase Wall) ---
+  let dragging = false, lastX = 0, lastY = 0;
+  function paintWallAt(ev, val) {
+    const rect = canvas.getBoundingClientRect();
+    const nx = (ev.clientX - rect.left) / rect.width;
+    const ny = 1 - (ev.clientY - rect.top) / rect.height;
+    const cx = Math.floor(nx * (GRID - 1)), cy = Math.floor(ny * (GRID - 1));
+    for (let dy = -3; dy <= 3; dy++) {
+      for (let dx = -3; dx <= 3; dx++) {
+        const ix = cx + dx, iy = cy + dy;
+        if (ix > 1 && ix < GRID - 2 && iy > 1 && iy < GRID - 2 && dx * dx + dy * dy <= 10) {
+          wallMask[iy * GRID + ix] = val;
+        }
+      }
+    }
+  }
+
+  canvas.addEventListener("pointerdown", function (ev) {
+    dragging = true; lastX = ev.clientX; lastY = ev.clientY;
+    canvas.setPointerCapture(ev.pointerId);
+    if (state.tool === "exciter") {
+      const rect = canvas.getBoundingClientRect();
+      const gx = Math.max(0.05, Math.min(0.95, (ev.clientX - rect.left) / rect.width));
+      const gy = Math.max(0.05, Math.min(0.95, 1 - (ev.clientY - rect.top) / rect.height));
+      if (state.exciters.length >= 6) state.exciters.shift();
+      state.exciters.push({ gx: gx, gy: gy, phase: state.exciters.length * Math.PI * 0.5, mul: 1.0 });
+      document.getElementById("b-src").textContent = String(state.exciters.length);
+    } else if (state.tool === "wall") paintWallAt(ev, 0);
+    else if (state.tool === "erase") paintWallAt(ev, 1);
+  });
+  canvas.addEventListener("pointermove", function (ev) {
+    if (!dragging) return;
+    if (state.tool === "orbit" && state.tilt3d) {
+      state.yaw += (ev.clientX - lastX) * 0.008;
+      state.pitch = Math.max(0.05, Math.min(1.18, state.pitch + (ev.clientY - lastY) * 0.006));
+      lastX = ev.clientX; lastY = ev.clientY;
+    } else if (state.tool === "wall") paintWallAt(ev, 0);
+    else if (state.tool === "erase") paintWallAt(ev, 1);
+  });
+  canvas.addEventListener("pointerup", function () { dragging = false; });
+
+  // --- Wire Controls & Piano ---
+  const piano = document.getElementById("piano");
+  const pkeys = {};
+  for (const n of SCALE_NOTES) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "pkey"; b.textContent = n.name;
+    const sm = document.createElement("small"); sm.textContent = n.key.toUpperCase();
+    b.appendChild(sm);
+    b.addEventListener("click", function () { triggerNote(n); });
+    piano.appendChild(b);
+    pkeys[n.key] = { btn: b, note: n };
+  }
+  window.addEventListener("keydown", function (ev) {
+    const k = ev.key.toLowerCase();
+    if (k === " ") { ev.preventDefault(); scatterGrains(true); }
+    else if (pkeys[k]) { pkeys[k].btn.classList.add("active"); triggerNote(pkeys[k].note); }
+  });
+  window.addEventListener("keyup", function (ev) {
+    const k = ev.key.toLowerCase();
+    if (pkeys[k]) pkeys[k].btn.classList.remove("active");
+  });
+
+  document.getElementById("btn-engine-fdtd").addEventListener("click", function () {
+    state.engine = "fdtd"; this.classList.add("active");
+    document.getElementById("btn-engine-bessel").classList.remove("active");
+    document.getElementById("bessel-box").style.display = "none";
+  });
+  document.getElementById("btn-engine-bessel").addEventListener("click", function () {
+    state.engine = "bessel"; this.classList.add("active");
+    document.getElementById("btn-engine-fdtd").classList.remove("active");
+    document.getElementById("bessel-box").style.display = "block";
+    applyMask("circle");
+  });
+  document.getElementById("btn-audio").addEventListener("click", function () {
+    ensureAudio();
+    if (!audio.ctx) return;
+    if (audio.ctx.state === "suspended") audio.ctx.resume();
+    audio.on = !audio.on;
+    audio.master.gain.setTargetAtTime(audio.on ? 0.14 : 0.0001, audio.ctx.currentTime, 0.08);
+    this.textContent = audio.on ? "Audio: On" : "Audio: Off";
+    this.classList.toggle("on", audio.on);
+    if (audio.on) triggerNote({ name: state.noteName, hz: state.noteHz, omega: state.omega });
+  });
+  document.getElementById("btn-view").addEventListener("click", function () {
+    state.tilt3d = !state.tilt3d;
+    this.textContent = state.tilt3d ? "3D Tilt View" : "2D Overhead";
+    this.classList.toggle("active", state.tilt3d);
+  });
+  document.getElementById("btn-wavefield").addEventListener("click", function () {
+    state.showWave = !state.showWave;
+    this.textContent = state.showWave ? "Wave Sheen: On" : "Wave Sheen: Off";
+    this.classList.toggle("active", state.showWave);
+  });
+  document.getElementById("btn-scatter").addEventListener("click", function () { scatterGrains(true); });
+  document.getElementById("btn-clear-exc").addEventListener("click", function () {
+    state.exciters = [{ gx: 0.35, gy: 0.50, phase: 0, mul: 1.0 }, { gx: 0.65, gy: 0.50, phase: Math.PI, mul: 1.0 }];
+    document.getElementById("b-src").textContent = "2";
+  });
+  document.getElementById("btn-export").addEventListener("click", function () {
+    const a = document.createElement("a");
+    a.download = "resonance_v2_" + state.engine + "_" + state.maskName + ".png";
+    a.href = canvas.toDataURL("image/png");
+    a.click();
+  });
+
+  document.querySelectorAll(".tool-btn").forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.tool = b.getAttribute("data-tool");
+      document.querySelectorAll(".tool-btn").forEach(function (x) { x.classList.toggle("active", x === b); });
+      document.getElementById("hud-tip").textContent = "Mode: " + b.textContent;
+    });
+  });
+  document.querySelectorAll(".mask-btn").forEach(function (b) {
+    b.addEventListener("click", function () {
+      applyMask(b.getAttribute("data-mask"));
+      document.querySelectorAll(".mask-btn").forEach(function (x) { x.classList.toggle("active", x === b); });
+    });
+  });
+
+  document.getElementById("r-freq").addEventListener("input", function () { state.omega = parseFloat(this.value); document.getElementById("v-freq").textContent = state.omega.toFixed(2); });
+  document.getElementById("r-amp").addEventListener("input", function () { state.amp = parseFloat(this.value); document.getElementById("v-amp").textContent = state.amp.toFixed(2); });
+  document.getElementById("r-damp").addEventListener("input", function () { state.damp = parseFloat(this.value); document.getElementById("v-damp").textContent = state.damp.toFixed(3); });
+  document.getElementById("r-m").addEventListener("input", function () { state.m = parseInt(this.value, 10); document.getElementById("v-mn").textContent = state.m + " / " + state.n; });
+  document.getElementById("r-n").addEventListener("input", function () { state.n = parseInt(this.value, 10); document.getElementById("v-mn").textContent = state.m + " / " + state.n; });
+
+  function loop() {
+    if (state.engine === "fdtd") stepFdtd(4);
+    stepParticles();
+    renderFrame();
+    requestAnimationFrame(loop);
+  }
+
+  applyMask("square");
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

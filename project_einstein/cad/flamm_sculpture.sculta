@@ -1,0 +1,105 @@
+units("mm")
+
+# Exact Analytical Flamm's Paraboloid Sculpture
+# Embedding of Schwarzschild spatial slice (t=const, theta=pi/2):
+#   z(r) = 2 * sqrt(rs * (r - rs))
+# Outward/downward unit normal:
+#   nr = sqrt(rs / r),  nz = -sqrt((r - rs) / r)
+
+rs = 14.0
+r_max = 76.0
+wall = 3.6
+z_base = 24.0
+n_seg = 22
+
+def u_of(i) = i / (n_seg - 1)
+def r_in(i) = rs + (r_max - rs) * pow(u_of(i), 1.8)
+def z_in(i) = z_base + 2.0 * sqrt(rs * max(r_in(i) - rs, 0.0))
+def r_out(i) = r_in(i) + wall * sqrt(rs / r_in(i))
+def z_out(i) = z_in(i) - wall * sqrt(max(r_in(i) - rs, 0.0) / r_in(i))
+
+_inner = [(r_in(i), z_in(i)) for i in range(n_seg)]
+_outer = [(r_out(n_seg - 1 - i), z_out(n_seg - 1 - i)) for i in range(n_seg)]
+_profile = _inner + _outer + [(r_in(0), z_in(0))]
+
+flamm_funnel = revolve(_profile, segs=64)
+  | smooth(angle=45)
+  | mat("smoked_obsidian", color=(0.11, 0.14, 0.20), metallic=0.15, roughness=0.12, transmission=0.68, ior=1.52)
+
+# Museum plinth base (stepped dark-anodized cylinder with chamfered rim)
+_plinth_prof = [
+  (0.0, 6.0),
+  (80.0, 6.0),
+  (82.0, 8.0),
+  (82.0, 15.0),
+  (78.0, 18.0),
+  (26.0, 18.0),
+  (22.0, 21.0),
+  (18.5, 21.0),
+  (18.5, 24.0),
+  (0.0, 24.0),
+]
+plinth = revolve(_plinth_prof, segs=64)
+  | smooth(angle=35)
+  | mat("anodized_slate", color=(0.14, 0.16, 0.20), metallic=0.82, roughness=0.34)
+
+# Four separate rubber isolation feet (z0=0..6, flush under plinth at z=6)
+foot_fl = cyl(8.5, 6.0, segs=32, at=(-48.0, -48.0, 0.0), z0=0.0)
+  | mat("rubber_foot", color=(0.06, 0.06, 0.07), metallic=0.0, roughness=0.88)
+foot_fr = cyl(8.5, 6.0, segs=32, at=(48.0, -48.0, 0.0), z0=0.0)
+  | mat("rubber_foot", color=(0.06, 0.06, 0.07), metallic=0.0, roughness=0.88)
+foot_bl = cyl(8.5, 6.0, segs=32, at=(-48.0, 48.0, 0.0), z0=0.0)
+  | mat("rubber_foot", color=(0.06, 0.06, 0.07), metallic=0.0, roughness=0.88)
+foot_br = cyl(8.5, 6.0, segs=32, at=(48.0, 48.0, 0.0), z0=0.0)
+  | mat("rubber_foot", color=(0.06, 0.06, 0.07), metallic=0.0, roughness=0.88)
+
+# Four separate slender brushed-brass support columns (exact clearance under faceted funnel chord)
+def col_pos(k) = (72.0 * cos(k * pi / 2.0 + pi / 4.0), 72.0 * sin(k * pi / 2.0 + pi / 4.0), 18.0)
+_r_col_min = 68.2
+_z_rim_under = z_base + 2.0 * sqrt(rs * (_r_col_min - rs)) - wall * sqrt((_r_col_min - rs) / _r_col_min)
+_col_h = _z_rim_under - 18.0 + 0.072
+col_0 = cyl(2.0, _col_h, segs=24, at=col_pos(0), z0=18.0)
+  | mat("brushed_brass", color=(0.86, 0.68, 0.30), metallic=0.92, roughness=0.22)
+col_1 = cyl(2.0, _col_h, segs=24, at=col_pos(1), z0=18.0)
+  | mat("brushed_brass", color=(0.86, 0.68, 0.30), metallic=0.92, roughness=0.22)
+col_2 = cyl(2.0, _col_h, segs=24, at=col_pos(2), z0=18.0)
+  | mat("brushed_brass", color=(0.86, 0.68, 0.30), metallic=0.92, roughness=0.22)
+col_3 = cyl(2.0, _col_h, segs=24, at=col_pos(3), z0=18.0)
+  | mat("brushed_brass", color=(0.86, 0.68, 0.30), metallic=0.92, roughness=0.22)
+
+# Support pin flush between plinth (z=24.0) and Event Horizon bottom pole (z=46.0 - 12.3 = 33.7)
+horizon_pin = cyl(2.4, 9.7, segs=24, z0=24.0)
+  | mat("brushed_brass", color=(0.86, 0.68, 0.30), metallic=0.92, roughness=0.22)
+
+# Pure black Event Horizon sphere (r = 0.88 * rs = 12.3 mm) inside r=14 mm throat
+event_horizon = sphere(12.3, segs=48, rings=32, at=(0.0, 0.0, 46.0))
+  | smooth(angle=60)
+  | mat("vantablack_horizon", color=(0.008, 0.008, 0.012), metallic=0.0, roughness=0.95)
+
+# Photon Sphere Collar (r = 1.5 * rs = 21.0 mm)
+_z_photon = z_base + 2.0 * sqrt(rs * (21.0 - rs)) + 3.2
+photon_ring = torus(21.0, 1.5, segs=64, rings=20, at=(0.0, 0.0, _z_photon))
+  | smooth(angle=60)
+  | mat("photon_gold", color=(1.0, 0.72, 0.25), metallic=0.85, roughness=0.18, emissive=(1.0, 0.56, 0.14), emissive_strength=2.2)
+
+# ISCO Orbital Ring (r = 3.0 * rs = 42.0 mm)
+_z_isco = z_base + 2.0 * sqrt(rs * (42.0 - rs)) + 3.0
+isco_ring = torus(42.0, 1.6, segs=64, rings=20, at=(0.0, 0.0, _z_isco))
+  | smooth(angle=60)
+  | mat("isco_amber", color=(0.94, 0.60, 0.22), metallic=0.90, roughness=0.20, emissive=(0.95, 0.44, 0.10), emissive_strength=1.4)
+
+# Outer Rim Brass Bezel (tangent outside r_out=77.55 mm)
+_z_outer = z_base + 2.0 * sqrt(rs * (r_max - rs))
+outer_bezel = torus(79.78, 2.2, segs=64, rings=20, at=(0.0, 0.0, _z_outer - 1.5))
+  | smooth(angle=60)
+  | mat("brushed_brass", color=(0.86, 0.68, 0.30), metallic=0.92, roughness=0.22)
+
+# Equatorial brass deck ring seated flush on plinth top deck (z=18.0)
+plinth_trim = torus(76.2, 1.5, segs=64, rings=16, at=(0.0, 0.0, 19.5))
+  | smooth(angle=60)
+  | mat("brushed_brass", color=(0.86, 0.68, 0.30), metallic=0.92, roughness=0.22)
+
+# Front nameplate backing block tangent outside plinth cylinder (r=82.0)
+plaque = box(48.0, 3.2, 8.0, at=(0.0, -83.60, 11.5))
+  | bevel(sharp, 0.5, segs=2)
+  | mat("brushed_brass", color=(0.86, 0.68, 0.30), metallic=0.92, roughness=0.22)

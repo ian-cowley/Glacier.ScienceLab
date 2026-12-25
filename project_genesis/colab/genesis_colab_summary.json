@@ -1,0 +1,46 @@
+{
+  "gpu_name": "Tesla T4",
+  "vram_gb": 14.56,
+  "total_elapsed_s": 365.99,
+  "exp1_nca": {
+    "elapsed_s": 168.51,
+    "mature_mse": 0.059918,
+    "cut_mse": 0.120908,
+    "healed_mse": 0.068191,
+    "weights_bytes": 57867
+  },
+  "exp2_lenia_discovery": {
+    "elapsed_s": 3.92,
+    "species_count": 8,
+    "champion": {
+      "name": "Genesis-1",
+      "R": 10.84,
+      "mu": 0.1152,
+      "sigma": 0.012,
+      "dt": 0.1,
+      "beta": [
+        0.594,
+        0.82
+      ],
+      "score": 2.9197,
+      "mass": 0.1624,
+      "speed": 19.379
+    }
+  },
+  "exp3_genesis_reef_4k": {
+    "elapsed_s": 193.42,
+    "resolution": "3840x2160",
+    "frames": 540,
+    "mp4_bytes": 32697340
+  },
+  "files": {
+    "champion_spacetime_vol.npy": 1179776,
+    "evolved_lenia_species.json": 1728,
+    "genesis_reef_4k.mp4": 32697340,
+    "genesis_reef_contact_sheet.png": 2128774,
+    "genesis_reef_score.wav": 3456044,
+    "lenia_species_atlas_4k.png": 3839435,
+    "nca_regeneration_proof.png": 170009,
+    "nca_trained_weights.json": 57867
+  }
+}
