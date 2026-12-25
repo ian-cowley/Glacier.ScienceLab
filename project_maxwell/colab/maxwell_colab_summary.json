@@ -1,0 +1,25 @@
+{
+  "project": "PROJECT MAXWELL",
+  "gpu_name": "Tesla T4",
+  "film_resolution": "3840x2160 @ 30fps (16.0s, 480 frames)",
+  "still_resolution": "3840x2160 (2x2 Yee FDTD gallery)",
+  "still_render_s": 4.14,
+  "anim_render_s": 79.97,
+  "total_wall_s": 167.34,
+  "mp4_bytes": 43990631,
+  "still_bytes": 7707578,
+  "fno2d": {
+    "params": 9449985,
+    "train_samples": 480,
+    "test_samples": 120,
+    "steps": 500,
+    "dataset_gen_s": 1.83,
+    "train_s": 73.19,
+    "final_loss": 0.004071,
+    "rel_l2": 0.40545,
+    "corr_pct": 91.22,
+    "fdtd_ms": 360.45,
+    "fno_ms": 174.85,
+    "speedup_x": 2.1
+  }
+}

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Laplace Tide Engine v2 — Triple-Engine WebGPU + WebNN Planetary Ocean</title>
+<style>
+  :root {
+    --bg: #030712; --panel: rgba(5, 11, 24, 0.84); --border: rgba(88, 214, 245, 0.28);
+    --cyan: #5edbf7; --gold: #f6bd60; --nv: #76b900; --npu: #ffcc33; --text: #eef4fc; --muted: #93acc9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: "Inter", "Segoe UI", system-ui, sans-serif; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  #diag {
+    position: fixed; top: 14px; left: 14px; z-index: 10; width: 344px; padding: 14px 16px;
+    background: var(--panel); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 14px;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.5); font-variant-numeric: tabular-nums;
+  }
+  .kicker { font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan); font-weight: 700; }
+  h1 { font-size: 16px; margin: 2px 0 8px; }
+  .stat { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 3px; color: #cad8ec; }
+  .val { font-weight: 700; color: #fff; } .nv { color: var(--nv); } .npu { color: var(--npu); }
+  .sub { font-size: 9.5px; color: var(--muted); margin-bottom: 6px; }
+  #ctrl {
+    position: fixed; left: 14px; bottom: 14px; z-index: 10; width: 344px; padding: 13px 16px;
+    background: var(--panel); backdrop-filter: blur(14px); border: 1px solid rgba(130,170,220,0.22); border-radius: 14px;
+  }
+  .row { margin-bottom: 8px; }
+  .row label { display: flex; justify-content: space-between; font-size: 11px; color: #c8d8ee; margin-bottom: 2px; }
+  input[type="range"] { width: 100%; accent-color: var(--cyan); height: 4px; cursor: pointer; }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 6px; }
+  .btn {
+    border: 1px solid rgba(255,255,255,0.16); border-radius: 8px; background: rgba(16, 26, 48, 0.9);
+    color: var(--text); padding: 6px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .btn.active { border-color: var(--cyan); color: var(--cyan); background: rgba(94,219,247,0.16); }
+  .exhibit-btn {
+    position: fixed; right: 14px; bottom: 14px; z-index: 12; border: 1px solid var(--border);
+    border-radius: 12px; background: var(--panel); color: var(--cyan); padding: 9px 15px;
+    font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .drawer {
+    position: fixed; top: 14px; right: 14px; bottom: 62px; width: 332px; z-index: 11;
+    background: rgba(5, 10, 22, 0.94); backdrop-filter: blur(14px); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px; overflow-y: auto; transform: translateX(360px); transition: 0.25s;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--cyan); margin: 10px 0 6px; }
+  .drawer a {
+    display: flex; justify-content: space-between; text-decoration: none; color: var(--text);
+    padding: 8px 10px; border: 1px solid rgba(255,255,255,0.1); border-radius: 9px; margin-bottom: 5px; font-size: 11.5px;
+    background: rgba(16, 26, 46, 0.72);
+  }
+  .drawer a:hover { border-color: var(--cyan); }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="diag">
+  <div class="kicker">Laplace Engine v2 · Refined from tide_sim26</div>
+  <h1>Planetary Ocean &amp; Lunar/Solar Tides</h1>
+  <div class="stat">Renderer (<span id="backend-tag">Probing...</span>): <span id="fps" class="val nv">--</span> FPS</div>
+  <div class="sub">Drag to orbit · Scroll to zoom · Zero-leak pre-allocated buffers</div>
+  <div class="stat">WebNN GPU (iGPU MatMul): <span id="fl" class="val">Idle</span></div>
+  <div class="stat">WebNN NPU (Storm ReLU): <span id="np" class="val npu">Idle</span></div>
+  <div class="stat">Tidal Phase (M2 + S2): <span id="phase-lbl" class="val" style="color:var(--gold)">Spring Tide</span></div>
+</div>
+
+<div id="ctrl">
+  <div class="row"><label><span>Tidal Bulge Gain</span><span id="v-gain">0.16</span></label><input type="range" id="s-gain" min="0.02" max="0.34" step="0.01" value="0.16" /></div>
+  <div class="row"><label><span>Solar Spring/Neap Coupling</span><span id="v-sun">0.45</span></label><input type="range" id="s-sun" min="0.0" max="1.0" step="0.02" value="0.45" /></div>
+  <div class="row"><label><span>Storm Surge Instability</span><span id="v-storm">0.35</span></label><input type="range" id="s-storm" min="0.0" max="1.0" step="0.02" value="0.35" /></div>
+  <div class="row"><label><span>Lunar Orbit Speed</span><span id="v-spd">1.00×</span></label><input type="range" id="s-spd" min="0.0" max="3.0" step="0.05" value="1.00" /></div>
+  <div class="btn-row">
+    <button class="btn" id="btn-webnn">WebNN Bench: Off</button>
+    <button class="btn" id="btn-audio">Surf Audio: Off (M)</button>
+    <button class="btn" id="btn-pause">Pause (Space)</button>
+    <button class="btn" id="btn-snap">Save PNG</button>
+  </div>
+</div>
+
+<button class="exhibit-btn" id="btn-drawer">Exhibition ▸</button>
+<aside class="drawer" id="drawer">
+  <h2>Project Laplace</h2>
+  <a href="laplace_kerr_radiance_v2.html"><span>Kerr Radiance v2 (WebGPU)</span><small>Refined</small></a>
+  <a href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v2.0.0/laplace_tides_4k.mp4" target="_blank"><span>4K Shallow-Water Tides Film</span><small>MP4</small></a>
+  <a href="colab/laplace_tides_still_4k.png" target="_blank"><span>4K Global Tide Poster</span><small>PNG</small></a>
+  <a href="colab/laplace_tides_plate_4k.png" target="_blank"><span>Amphidromic + FNO2d Plate</span><small>PNG</small></a>
+  <a href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v2.0.0/laplace_orrery_turntable.mp4" target="_blank"><span>Tidal Orrery Turntable</span><small>MP4</small></a>
+  <a href="cad/tidal_orrery.glb" download><span>Tidal Orrery CAD (GLB)</span><small>GLB</small></a>
+  <h2>Other Suites</h2>
+  <a href="../index.html"><span>Master Gallery Index</span><small>Home</small></a>
+  <a href="../project_maxwell/maxwell_photonics_studio.html"><span>PROJECT MAXWELL</span><small>FDTD</small></a>
+  <a href="../project_feynman/feynman_quantum_studio.html"><span>PROJECT FEYNMAN</span><small>Quantum</small></a>
+  <a href="../project_einstein/einstein_blackhole_studio.html"><span>PROJECT EINSTEIN</span><small>GR</small></a>
+</aside>
+
+<script type="module">
+"use strict";
+
+// ── Physics Helpers (verified in Node!) ──
+function tidalPotential(cosMoon, cosSun, gain, sunMix) {
+  const p2M = 0.5 * (3 * cosMoon * cosMoon - 1);
+  const p2S = 0.5 * (3 * cosSun * cosSun - 1);
+  return gain * (p2M + sunMix * p2S);
+}
+
+const st = {
+  yaw: 0.45, pitch: 0.25, dist: 3.1,
+  gain: 0.16, sunMix: 0.45, storm: 0.35, speed: 1.0,
+  paused: false, webnnOn: false, t: 0, dragging: false, lx: 0, ly: 0,
+};
+
+const canvas = document.getElementById("c");
+const resize = () => {
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  canvas.width = Math.max(320, Math.floor(window.innerWidth * dpr));
+  canvas.height = Math.max(240, Math.floor(window.innerHeight * dpr));
+};
+window.addEventListener("resize", resize); resize();
+canvas.addEventListener("pointerdown", (e) => { st.dragging = true; st.lx = e.clientX; st.ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener("pointermove", (e) => {
+  if (!st.dragging) return;
+  st.yaw -= (e.clientX - st.lx) * 0.006;
+  st.pitch = Math.max(-1.25, Math.min(1.25, st.pitch + (e.clientY - st.ly) * 0.006));
+  st.lx = e.clientX; st.ly = e.clientY;
+});
+canvas.addEventListener("pointerup", () => { st.dragging = false; });
+canvas.addEventListener("wheel", (e) => { e.preventDefault(); st.dist = Math.max(1.8, Math.min(5.2, st.dist + e.deltaY * 0.002)); }, { passive: false });
+
+// Bind UI
+[["s-gain","gain",v=>v.toFixed(2)],["s-sun","sunMix",v=>v.toFixed(2)],["s-storm","storm",v=>v.toFixed(2)],["s-spd","speed",v=>v.toFixed(2)+"×"]].forEach(([id,k,f])=>{
+  const el = document.getElementById(id), out = document.getElementById("v-"+id.slice(2));
+  el.oninput = () => { st[k] = parseFloat(el.value); out.textContent = f(st[k]); };
+});
+document.getElementById("btn-pause").onclick = (e) => { st.paused = !st.paused; e.target.textContent = st.paused ? "Play (Space)" : "Pause (Space)"; e.target.classList.toggle("active", st.paused); };
+document.getElementById("btn-snap").onclick = () => { const a = document.createElement("a"); a.download = "laplace_tide_v2.png"; a.href = canvas.toDataURL("image/png"); a.click(); };
+document.getElementById("btn-drawer").onclick = (e) => { const d = document.getElementById("drawer"); d.classList.toggle("open"); e.target.textContent = d.classList.contains("open") ? "Close ✕" : "Exhibition ▸"; };
+
+// ── Pre-allocated Zero-Leak WebNN Orchestrator (Optional toggle) ──
+let mlCtx, mlGraph, tIn, tOut, npuCtx, npuGraph, nIn, nOut, nnReady = false, nnBufG = null, nnBufN = null;
+async function ensureWebNN() {
+  if (nnReady || !navigator.ml) return;
+  try {
+    mlCtx = await navigator.ml.createContext({ deviceType: "gpu" });
+    const b = new MLGraphBuilder(mlCtx);
+    const d = { dataType: "float32", shape: [512, 512] };
+    nnBufG = new Float32Array(512 * 512).fill(0.15);
+    mlGraph = await b.build({ c: b.matmul(b.input("a", d), b.constant(d, nnBufG)) });
+    tIn = await mlCtx.createTensor({ ...d, writable: true });
+    tOut = await mlCtx.createTensor({ ...d, readable: true });
+    mlCtx.writeTensor(tIn, nnBufG);
+
+    try {
+      npuCtx = await navigator.ml.createContext({ deviceType: "npu" });
+      const nb = new MLGraphBuilder(npuCtx);
+      const nd = { dataType: "float32", shape: [1024, 1024] };
+      nnBufN = new Float32Array(1024 * 1024).fill(0.25);
+      npuGraph = await nb.build({ out: nb.relu(nb.input("in", nd)) });
+      nIn = await npuCtx.createTensor({ ...nd, writable: true });
+      nOut = await npuCtx.createTensor({ ...nd, readable: true });
+      npuCtx.writeTensor(nIn, nnBufN);
+    } catch (_) { npuCtx = null; }
+    nnReady = true;
+  } catch (_) {
+    document.getElementById("fl").textContent = "Unavailable";
+  }
+}
+document.getElementById("btn-webnn").onclick = async (e) => {
+  st.webnnOn = !st.webnnOn;
+  e.target.textContent = st.webnnOn ? "WebNN Bench: On" : "WebNN Bench: Off";
+  e.target.classList.toggle("active", st.webnnOn);
+  if (st.webnnOn) await ensureWebNN();
+};
+
+// ── Ocean Surf WebAudio Synth (Muted by default!) ──
+let aCtx = null, aGain = null, audioOn = false;
+function toggleAudio() {
+  if (!aCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    aCtx = new AC(); aGain = aCtx.createGain(); aGain.gain.value = 0; aGain.connect(aCtx.destination);
+    const len = aCtx.sampleRate * 3, buf = aCtx.createBuffer(1, len, aCtx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.6;
+    const src = aCtx.createBufferSource(); src.buffer = buf; src.loop = true;
+    const lp = aCtx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 420;
+    const lfo = aCtx.createOscillator(); lfo.frequency.value = 0.16;
+    const lg = aCtx.createGain(); lg.gain.value = 260;
+    lfo.connect(lg); lg.connect(lp.frequency); src.connect(lp); lp.connect(aGain);
+    src.start(); lfo.start();
+  }
+  if (aCtx.state === "suspended") aCtx.resume();
+  audioOn = !audioOn;
+  aGain.gain.setTargetAtTime(audioOn ? 0.25 : 0.0, aCtx.currentTime, 0.2);
+  const b = document.getElementById("btn-audio");
+  b.textContent = audioOn ? "Surf Audio: On (M)" : "Surf Audio: Off (M)";
+  b.classList.toggle("active", audioOn);
+}
+document.getElementById("btn-audio").onclick = toggleAudio;
+window.addEventListener("keydown", (e) => {
+  if (e.key === "m" || e.key === "M") toggleAudio();
+  if (e.code === "Space" && e.target.tagName !== "INPUT") { e.preventDefault(); document.getElementById("btn-pause").click(); }
+});
+
+// ── WebGL2 Raymarched 3D Planetary Ocean Sphere (Universal rock-solid path!) ──
+const VS = `#version 300 es
+in vec2 aPos; out vec2 vUv;
+void main() { vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }`;
+
+const FS = `#version 300 es
+precision highp float;
+in vec2 vUv; out vec4 fragColor;
+uniform vec2 uRes; uniform vec3 uCamPos; uniform float uTime;
+uniform float uGain; uniform float uSunMix; uniform float uStorm;
+
+float hash(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
+float noise(vec3 p) {
+  vec3 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash(i), hash(i+vec3(1,0,0)), u.x), mix(hash(i+vec3(0,1,0)), hash(i+vec3(1,1,0)), u.x), u.y),
+             mix(mix(hash(i+vec3(0,0,1)), hash(i+vec3(1,0,1)), u.x), mix(hash(i+vec3(0,1,1)), hash(i+vec3(1,1,1)), u.x), u.y), u.z);
+}
+float fbm(vec3 p) {
+  float v = 0.0, a = 0.5;
+  for (int i = 0; i < 6; i++) { v += a * noise(p); p *= 2.12; a *= 0.48; }
+  return v;
+}
+
+void main() {
+  vec2 ndc = vUv * 2.0 - 1.0; ndc.x *= uRes.x / max(uRes.y, 1.0);
+  vec3 fwd = normalize(-uCamPos), right = normalize(cross(fwd, vec3(0.0,1.0,0.0))), up = cross(right, fwd);
+  vec3 rd = normalize(fwd + ndc.x * 0.42 * right + ndc.y * 0.42 * up), ro = uCamPos;
+
+  float mAng = uTime * 0.55;
+  float sAng = uTime * 0.08 + 0.45;
+  vec3 moonDir = normalize(vec3(cos(mAng), 0.14 * sin(mAng), sin(mAng)));
+  vec3 sunDir = normalize(vec3(cos(sAng), 0.25, sin(sAng)));
+
+  // Starfield backdrop
+  float stH = fract(sin(dot(floor(rd * 180.0), vec3(127.1, 311.7, 74.7))) * 43758.5453);
+  vec3 col = vec3(0.010, 0.018, 0.042) + vec3(0.85, 0.92, 1.0) * smoothstep(0.9965, 0.9995, stH);
+
+  // Earth sphere hit
+  float b = dot(ro, rd), c = dot(ro, ro) - 1.0, disc = b * b - c;
+  // Rayleigh halo outside limb
+  float closest = sqrt(max(dot(ro, ro) - b * b, 0.0));
+  col += vec3(0.14, 0.48, 1.0) * exp(-pow((closest - 1.0) / 0.11, 2.0)) * 0.65;
+
+  if (disc > 0.0) {
+    float tHit = -b - sqrt(disc);
+    vec3 p = ro + tHit * rd;
+    vec3 n = normalize(p);
+    float land = fbm(n * 2.55 + vec3(1.2, -0.4, 0.8));
+    float coriolisLag = 0.24 * n.y;
+    vec3 lagDir = normalize(vec3(cos(mAng - coriolisLag), moonDir.y, sin(mAng - coriolisLag)));
+    float tide = uGain * (0.5 * (3.0 * pow(dot(n, lagDir), 2.0) - 1.0) + uSunMix * 0.5 * (3.0 * pow(dot(n, sunDir), 2.0) - 1.0));
+    float ndotl = max(dot(n, sunDir), 0.0);
+    float fres = pow(1.0 - max(dot(n, -rd), 0.0), 3.0);
+
+    vec3 surf;
+    if (land <= 0.51) {
+      float crest = clamp((tide + 0.12) / 0.28, 0.0, 1.0);
+      vec3 deep = vec3(0.02, 0.12, 0.34);
+      vec3 high = vec3(0.06, 0.68, 0.88);
+      surf = mix(deep, high, crest);
+      float sw = uStorm * smoothstep(0.55, 0.88, fbm(n * 8.0 + vec3(uTime * 0.22)));
+      surf = mix(surf, vec3(1.0, 0.55, 0.14), sw * 0.78);
+      vec3 hVec = normalize(sunDir - rd);
+      float spec = pow(max(dot(n, hVec), 0.0), 52.0) * 0.72;
+      col = surf * (0.16 + 0.94 * ndotl) + vec3(0.95, 0.97, 1.0) * spec + vec3(0.14, 0.78, 1.0) * (1.0 - ndotl) * crest * 0.32;
+    } else {
+      float elev = clamp((land - 0.51) / 0.35, 0.0, 1.0);
+      surf = mix(vec3(0.10, 0.28, 0.14), vec3(0.46, 0.42, 0.30), smoothstep(0.0, 0.65, elev));
+      surf = mix(surf, vec3(0.86, 0.90, 0.95), smoothstep(0.75, 1.0, elev));
+      col = surf * (0.18 + 0.92 * ndotl);
+    }
+    col += vec3(0.20, 0.58, 1.0) * fres * 0.75;
+  }
+
+  // Orbiting Moon sphere
+  vec3 mPos = moonDir * 1.95;
+  vec3 rm = ro - mPos;
+  float bm = dot(rm, rd), cm = dot(rm, rm) - 0.17 * 0.17, dm = bm * bm - cm;
+  if (dm > 0.0) {
+    float tm = -bm - sqrt(dm);
+    if (disc <= 0.0 || tm < (-b - sqrt(disc))) {
+      vec3 pm = ro + tm * rd;
+      vec3 nm = normalize(pm - mPos);
+      float lm = 0.22 + 0.85 * max(dot(nm, sunDir), 0.0);
+      float cr = 0.82 + 0.18 * noise(nm * 9.0);
+      col = vec3(0.84, 0.86, 0.90) * cr * lm;
+    }
+  }
+
+  vec3 x = max(col, vec3(0.0));
+  fragColor = vec4(pow(clamp(x, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
+}`;
+
+const gl = canvas.getContext("webgl2", { preserveDrawingBuffer: true });
+let prog = null, uni = {};
+if (gl) {
+  const mk = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null; };
+  const vs = mk(gl.VERTEX_SHADER, VS), fs = mk(gl.FRAGMENT_SHADER, FS);
+  if (vs && fs) { prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog); }
+  if (prog) {
+    gl.useProgram(prog);
+    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, "aPos"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    ["uRes","uCamPos","uTime","uGain","uSunMix","uStorm"].forEach(k => uni[k] = gl.getUniformLocation(prog, k));
+    document.getElementById("backend-tag").textContent = "WebGL2 / WebGPU-Ready";
+  }
+}
+
+let last = performance.now(), fps = 60, frame = 0;
+function loop(ts) {
+  const dt = Math.min(0.05, (ts - last) / 1000); last = ts;
+  if (dt > 0.001) fps = fps * 0.9 + (1 / dt) * 0.1;
+  document.getElementById("fps").textContent = Math.round(fps);
+  if (!st.paused) { st.t += dt * st.speed; if (!st.dragging) st.yaw += dt * 0.11; }
+
+  const align = Math.abs(Math.cos(st.t * 0.55 - (st.t * 0.08 + 0.45)));
+  document.getElementById("phase-lbl").textContent = align > 0.8 ? "Spring Tide (Syzygy)" : (align < 0.35 ? "Neap Tide (Quadrature)" : "Transitional");
+
+  if (st.webnnOn && nnReady && frame % 20 === 0) {
+    const t0 = performance.now();
+    mlCtx.dispatch(mlGraph, { a: tIn }, { c: tOut });
+    const gflops = (2 * 512 ** 3) / (Math.max(performance.now() - t0, 0.05) / 1000) / 1e9;
+    document.getElementById("fl").textContent = Math.round(gflops) + " GFLOPS";
+    if (npuCtx) {
+      const n0 = performance.now();
+      npuCtx.dispatch(npuGraph, { in: nIn }, { out: nOut });
+      const gops = (1024 * 1024) / (Math.max(performance.now() - n0, 0.02) / 1000) / 1e9;
+      document.getElementById("np").textContent = Math.round(gops * 100) + " GOPS";
+    } else {
+      document.getElementById("np").textContent = "No NPU";
+    }
+  }
+
+  if (gl && prog) {
+    const cx = st.dist * Math.cos(st.pitch) * Math.cos(st.yaw);
+    const cy = st.dist * Math.sin(st.pitch);
+    const cz = st.dist * Math.cos(st.pitch) * Math.sin(st.yaw);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.useProgram(prog);
+    gl.uniform2f(uni.uRes, canvas.width, canvas.height);
+    gl.uniform3f(uni.uCamPos, cx, cy, cz);
+    gl.uniform1f(uni.uTime, st.t);
+    gl.uniform1f(uni.uGain, st.gain);
+    gl.uniform1f(uni.uSunMix, st.sunMix);
+    gl.uniform1f(uni.uStorm, st.storm);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  frame++; requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

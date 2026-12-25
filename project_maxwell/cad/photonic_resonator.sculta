@@ -1,0 +1,78 @@
+units("mm")
+
+# PROJECT MAXWELL — Sapphire Photonic Crystal Optical Cavity & 90° Waveguide
+# Optical bench plinth + brushed-brass circular resonator ring + dielectric rod lattice + glowing ruby core
+
+# Stepped dark-anodized optical bench plinth (z = 6..20 mm)
+_plinth_prof = [
+  (0.0, 6.0),
+  (80.0, 6.0),
+  (82.0, 8.0),
+  (82.0, 15.0),
+  (78.0, 20.0),
+  (0.0, 20.0),
+]
+plinth = revolve(_plinth_prof, segs=64)
+  | smooth(angle=35)
+  | mat("anodized_slate", color=(0.11, 0.13, 0.18), metallic=0.84, roughness=0.30)
+
+# Four separate rubber optical isolation feet (z = 0..6 mm)
+foot_fl = cyl(8.5, 6.0, segs=32, at=(-48.0, -48.0, 0.0), z0=0.0)
+  | mat("rubber_foot", color=(0.05, 0.05, 0.06), metallic=0.0, roughness=0.88)
+foot_fr = cyl(8.5, 6.0, segs=32, at=(48.0, -48.0, 0.0), z0=0.0)
+  | mat("rubber_foot", color=(0.05, 0.05, 0.06), metallic=0.0, roughness=0.88)
+foot_bl = cyl(8.5, 6.0, segs=32, at=(-48.0, 48.0, 0.0), z0=0.0)
+  | mat("rubber_foot", color=(0.05, 0.05, 0.06), metallic=0.0, roughness=0.88)
+foot_br = cyl(8.5, 6.0, segs=32, at=(48.0, 48.0, 0.0), z0=0.0)
+  | mat("rubber_foot", color=(0.05, 0.05, 0.06), metallic=0.0, roughness=0.88)
+
+# Brushed-brass outer resonator ring flush on top deck (z=20..30 mm)
+cavity_ring = pipe(72.0, 65.5, 10.0, segs=72, z0=20.0)
+  | smooth(angle=35)
+  | mat("brushed_brass", color=(0.86, 0.68, 0.30), metallic=0.94, roughness=0.20)
+
+# Front brass nameplate flush tangent outside plinth (r=82.0)
+plaque = box(48.0, 3.2, 7.6, at=(0.0, -83.6, 11.5))
+  | bevel(sharp, 0.5, segs=2)
+  | mat("brushed_brass", color=(0.86, 0.68, 0.30), metallic=0.94, roughness=0.20)
+
+# Inner dielectric rod lattice forming a 90° L-shaped photonic waveguide defect channel (z=20..62 mm)
+_rod = cyl(3.4, 42.0, segs=24, z0=20.0)
+def rpos(gx, gy) = (gx * 16.5, gy * 16.5, 20.0)
+
+# Explicit clean grid excluding central L-channel (gx==0 & gy<=0) and (gy==0 & gx>=0)
+rod_m2_m2 = cyl(3.4, 42.0, segs=24, at=rpos(-2, -2), z0=20.0) | mat("sapphire_rod", color=(0.14, 0.60, 0.98), metallic=0.06, roughness=0.08, transmission=0.78, ior=1.77, emissive=(0.10, 0.48, 0.95), emissive_strength=0.9)
+rod_m1_m2 = cyl(3.4, 42.0, segs=24, at=rpos(-1, -2), z0=20.0) | mat("sapphire_rod", color=(0.14, 0.60, 0.98), metallic=0.06, roughness=0.08, transmission=0.78, ior=1.77, emissive=(0.10, 0.48, 0.95), emissive_strength=0.9)
+rod_p1_m2 = cyl(3.4, 42.0, segs=24, at=rpos(1, -2), z0=20.0)  | mat("sapphire_rod", color=(0.14, 0.60, 0.98), metallic=0.06, roughness=0.08, transmission=0.78, ior=1.77, emissive=(0.10, 0.48, 0.95), emissive_strength=0.9)
+rod_p2_m2 = cyl(3.4, 42.0, segs=24, at=rpos(2, -2), z0=20.0)  | mat("sapphire_rod", color=(0.14, 0.60, 0.98), metallic=0.06, roughness=0.08, transmission=0.78, ior=1.77, emissive=(0.10, 0.48, 0.95), emissive_strength=0.9)
+
+rod_m2_m1 = cyl(3.4, 42.0, segs=24, at=rpos(-2, -1), z0=20.0) | mat("sapphire_rod", color=(0.14, 0.60, 0.98), metallic=0.06, roughness=0.08, transmission=0.78, ior=1.77, emissive=(0.10, 0.48, 0.95), emissive_strength=0.9)
+rod_m1_m1 = cyl(3.4, 42.0, segs=24, at=rpos(-1, -1), z0=20.0) | mat("sapphire_rod", color=(0.14, 0.60, 0.98), metallic=0.06, roughness=0.08, transmission=0.78, ior=1.77, emissive=(0.10, 0.48, 0.95), emissive_strength=0.9)
+rod_p1_m1 = cyl(3.4, 42.0, segs=24, at=rpos(1, -1), z0=20.0)  | mat("sapphire_rod", color=(0.14, 0.60, 0.98), metallic=0.06, roughness=0.08, transmission=0.78, ior=1.77, emissive=(0.10, 0.48, 0.95), emissive_strength=0.9)
+rod_p2_m1 = cyl(3.4, 42.0, segs=24, at=rpos(2, -1), z0=20.0)  | mat("sapphire_rod", color=(0.14, 0.60, 0.98), metallic=0.06, roughness=0.08, transmission=0.78, ior=1.77, emissive=(0.10, 0.48, 0.95), emissive_strength=0.9)
+
+rod_m2_0 = cyl(3.4, 42.0, segs=24, at=rpos(-2, 0), z0=20.0)   | mat("sapphire_rod", color=(0.14, 0.60, 0.98), metallic=0.06, roughness=0.08, transmission=0.78, ior=1.77, emissive=(0.10, 0.48, 0.95), emissive_strength=0.9)
+rod_m1_0 = cyl(3.4, 42.0, segs=24, at=rpos(-1, 0), z0=20.0)   | mat("sapphire_rod", color=(0.14, 0.60, 0.98), metallic=0.06, roughness=0.08, transmission=0.78, ior=1.77, emissive=(0.10, 0.48, 0.95), emissive_strength=0.9)
+
+rod_m2_p1 = cyl(3.4, 42.0, segs=24, at=rpos(-2, 1), z0=20.0)  | mat("sapphire_rod", color=(0.14, 0.60, 0.98), metallic=0.06, roughness=0.08, transmission=0.78, ior=1.77, emissive=(0.10, 0.48, 0.95), emissive_strength=0.9)
+rod_m1_p1 = cyl(3.4, 42.0, segs=24, at=rpos(-1, 1), z0=20.0)  | mat("sapphire_rod", color=(0.14, 0.60, 0.98), metallic=0.06, roughness=0.08, transmission=0.78, ior=1.77, emissive=(0.10, 0.48, 0.95), emissive_strength=0.9)
+rod_0_p1  = cyl(3.4, 42.0, segs=24, at=rpos(0, 1), z0=20.0)   | mat("sapphire_rod", color=(0.14, 0.60, 0.98), metallic=0.06, roughness=0.08, transmission=0.78, ior=1.77, emissive=(0.10, 0.48, 0.95), emissive_strength=0.9)
+rod_p1_p1 = cyl(3.4, 42.0, segs=24, at=rpos(1, 1), z0=20.0)   | mat("sapphire_rod", color=(0.14, 0.60, 0.98), metallic=0.06, roughness=0.08, transmission=0.78, ior=1.77, emissive=(0.10, 0.48, 0.95), emissive_strength=0.9)
+rod_p2_p1 = cyl(3.4, 42.0, segs=24, at=rpos(2, 1), z0=20.0)   | mat("sapphire_rod", color=(0.14, 0.60, 0.98), metallic=0.06, roughness=0.08, transmission=0.78, ior=1.77, emissive=(0.10, 0.48, 0.95), emissive_strength=0.9)
+
+rod_m1_p2 = cyl(3.4, 42.0, segs=24, at=rpos(-1, 2), z0=20.0)  | mat("sapphire_rod", color=(0.14, 0.60, 0.98), metallic=0.06, roughness=0.08, transmission=0.78, ior=1.77, emissive=(0.10, 0.48, 0.95), emissive_strength=0.9)
+rod_0_p2  = cyl(3.4, 42.0, segs=24, at=rpos(0, 2), z0=20.0)   | mat("sapphire_rod", color=(0.14, 0.60, 0.98), metallic=0.06, roughness=0.08, transmission=0.78, ior=1.77, emissive=(0.10, 0.48, 0.95), emissive_strength=0.9)
+rod_p1_p2 = cyl(3.4, 42.0, segs=24, at=rpos(1, 2), z0=20.0)   | mat("sapphire_rod", color=(0.14, 0.60, 0.98), metallic=0.06, roughness=0.08, transmission=0.78, ior=1.77, emissive=(0.10, 0.48, 0.95), emissive_strength=0.9)
+
+# Glowing amber-ruby optical beam guided cleanly through the 90° defect channel (z=41.0)
+_beam_in = cyl(2.6, 48.0, segs=24, axis=y, at=(0.0, -24.0, 41.0))
+_beam_out = cyl(2.6, 48.0, segs=24, axis=x, at=(24.0, 0.0, 41.0))
+_beam_elbow = sphere(4.2, segs=32, rings=20, at=(0.0, 0.0, 41.0))
+laser_beam = _beam_in | add(_beam_out) | add(_beam_elbow)
+  | smooth(angle=60)
+  | mat("ruby_laser", color=(1.0, 0.36, 0.14), metallic=0.0, roughness=0.1, emissive=(1.0, 0.30, 0.08), emissive_strength=3.5)
+
+# Top brass aperture cap ring seated flush on outer rods? Keep ring clear at z=62.0 resting cleanly on 4 corner rods!
+top_ring = pipe(54.0, 48.0, 4.0, segs=72, z0=62.0)
+  | smooth(angle=35)
+  | mat("brushed_brass", color=(0.86, 0.68, 0.30), metallic=0.94, roughness=0.20)
