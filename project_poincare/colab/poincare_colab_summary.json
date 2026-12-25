@@ -1,0 +1,28 @@
+{
+  "project": "PROJECT POINCARE",
+  "gpu_name": "Tesla T4",
+  "film_resolution": "3840x2160 @ 30fps (16.0s, 480 frames)",
+  "still_resolution": "3840x2160 (2x2 Chaos & Strange Attractor gallery)",
+  "still_render_s": 8.44,
+  "anim_render_s": 84.33,
+  "total_wall_s": 108.74,
+  "mp4_bytes": 90632109,
+  "still_bytes": 5265661,
+  "hnn": {
+    "hnn_params": 33793,
+    "mlp_params": 34180,
+    "train_samples": 16000,
+    "test_rollouts": 200,
+    "rollout_steps": 400,
+    "steps": 1200,
+    "train_s": 6.08,
+    "hnn_val_mse": 1.31e-05,
+    "mlp_val_mse": 2.16e-05,
+    "hnn_r2_pct": 99.9727,
+    "mlp_r2_pct": 99.9549,
+    "exact_drift_pct": 4.6e-05,
+    "hnn_drift_pct": 0.3493,
+    "mlp_drift_pct": 1.6433,
+    "energy_gain_x": 4.7
+  }
+}
