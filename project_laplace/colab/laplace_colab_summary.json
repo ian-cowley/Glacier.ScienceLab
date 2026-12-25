@@ -1,0 +1,26 @@
+{
+  "project": "PROJECT LAPLACE",
+  "gpu_name": "Tesla T4",
+  "film_resolution": "3840x2160 @ 30fps (16.0s, 480 frames)",
+  "still_resolution": "3840x2160 (512x256 SWE + 3D globe inset)",
+  "still_render_s": 1.47,
+  "anim_render_s": 94.23,
+  "total_wall_s": 229.45,
+  "mp4_bytes": 22793048,
+  "still_bytes": 2402338,
+  "fno2d": {
+    "params": 7090915,
+    "train_samples": 450,
+    "test_samples": 90,
+    "steps": 450,
+    "dataset_gen_s": 90.01,
+    "train_s": 34.95,
+    "final_loss": 0.000104,
+    "rel_l2": 0.04252,
+    "eta_mae": 0.00596,
+    "vel_mae": 0.0058,
+    "pde_ms": 264.81,
+    "fno_ms": 67.5,
+    "speedup_x": 3.9
+  }
+}

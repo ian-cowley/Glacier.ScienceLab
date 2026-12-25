@@ -62,16 +62,50 @@
   <header>
     <div class="kicker">Ian Cowley · Zero-CDN Science &amp; AI Exhibition</div>
     <h1>Glacier.ScienceLab</h1>
-    <p>Five end-to-end computational physics suites combining CUDA numerical solvers, scratch-trained neural PDE/geodesic surrogates, watertight Sculta CAD sculptures, Blender 5.3 Cycles/EEVEE cinema, and live WebGL2 interactive browser labs.</p>
+    <p>Seven end-to-end computational physics suites combining CUDA numerical solvers, scratch-trained neural PDE/geodesic surrogates, watertight Sculta CAD sculptures, Blender 5.3 Cycles/EEVEE cinema, and live WebGPU / WebNN / WebGL2 interactive browser labs.</p>
     <div class="top-links">
       <a class="pill" href="https://github.com/ian-cowley/Glacier.ScienceLab">GitHub Repository</a>
-      <a class="pill" href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v1.0.0">v1.0.0 Release (4K Films &amp; Checkpoints)</a>
+      <a class="pill" href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v2.0.0">v2.0.0 Release (Laplace &amp; Maxwell)</a>
+      <a class="pill" href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v1.0.0">v1.0.0 Release (Suites #1–#5)</a>
       <a class="pill" href="orbital_harmonics.html">Orbital Harmonics (3-Body)</a>
       <a class="pill" href="chladni_resonance_lab.html">Chladni Resonance Lab</a>
     </div>
   </header>
 
   <section class="grid">
+    <article class="card">
+      <img src="project_laplace/colab/laplace_tides_still_4k.png" alt="Project Laplace Rotating-Sphere Ocean Tides" />
+      <div class="card-body">
+        <div class="tag">Ocean Geophysics · 3.9× Neural Speedup</div>
+        <h2>PROJECT LAPLACE</h2>
+        <p>Rotating-sphere shallow-water lunar/solar tidal PDE (CFL-stable + polar Shapiro &amp; ocean-masked smoothing), LAPLACE-FNO2d (0.0425 rel-L2, 0.0060 η MAE), brass &amp; sapphire Tidal Orrery CAD, plus refined WebGPU/WebNN tide &amp; Kerr engines.</p>
+        <div class="links">
+          <a class="primary" href="project_laplace/laplace_tide_engine_v2.html">Tide Engine v2</a>
+          <a class="primary" href="project_laplace/laplace_kerr_radiance_v2.html">Kerr Radiance v2</a>
+          <a href="project_laplace/colab/laplace_tides_plate_4k.png">Tides Plate</a>
+          <a href="project_laplace/cinema/laplace_orrery_cycles.png">Cycles Hero</a>
+          <a href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v2.0.0/laplace_tides_4k.mp4">4K Film</a>
+          <a href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v2.0.0/laplace_orrery_turntable.mp4">Turntable</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <img src="project_maxwell/colab/maxwell_photonics_still_4k.png" alt="Project Maxwell Yee-Grid FDTD Photonics" />
+      <div class="card-body">
+        <div class="tag">Electromagnetism · 2.1× Neural Speedup</div>
+        <h2>PROJECT MAXWELL</h2>
+        <p>Exact 2D TMz Yee-grid FDTD photonics (bare cylinder vs. graded-index bypass cloak, photonic crystal 90° bend, n=2.1 lens caustic), MAXWELL-FNO2d (91.22% corr), Fresnel/Brewster plate, and 27-part sapphire Photonic Resonator CAD.</p>
+        <div class="links">
+          <a class="primary" href="project_maxwell/maxwell_photonics_studio.html">Open FDTD Studio</a>
+          <a href="project_maxwell/colab/maxwell_photonics_plate_4k.png">Photonics Plate</a>
+          <a href="project_maxwell/cinema/maxwell_resonator_cycles.png">Cycles Hero</a>
+          <a href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v2.0.0/maxwell_photonics_4k.mp4">4K Film</a>
+          <a href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v2.0.0/maxwell_resonator_turntable.mp4">Turntable</a>
+        </div>
+      </div>
+    </article>
+
     <article class="card">
       <img src="project_einstein/colab/einstein_gargantua_still_4k.png" alt="Project Einstein Schwarzschild Black Hole" />
       <div class="card-body">
@@ -167,7 +201,7 @@
     </article>
   </section>
 
-  <footer>MIT License © 2026 Ian Cowley · Built with PyTorch CUDA, Sculta, Blender 5.3, and WebGL2</footer>
+  <footer>MIT License © 2026 Ian Cowley · Built with PyTorch CUDA, Sculta, Blender 5.3, WebGPU/WebNN &amp; WebGL2</footer>
 </div>
 </body>
 </html>

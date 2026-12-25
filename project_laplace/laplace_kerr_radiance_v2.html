@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Laplace Kerr Radiance v2 — Zero-Buffer Procedural Photons &amp; Jets</title>
+<style>
+  :root { --bg:#020308; --panel:rgba(10,6,12,0.86); --border:rgba(255,132,48,0.34); --orange:#ff8a3d; --cyan:#60b8ff; --nv:#76b900; --npu:#ffcc33; --text:#f5efe8; --muted:#b8a596; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--text); font-family:"Inter","Segoe UI",system-ui,sans-serif; }
+  canvas { position:fixed; inset:0; width:100vw; height:100vh; display:block; cursor:grab; }
+  canvas:active { cursor:grabbing; }
+  #diag { position:fixed; top:14px; left:14px; z-index:10; width:348px; padding:14px 16px; background:var(--panel); backdrop-filter:blur(14px); border:1px solid var(--border); border-radius:14px; font-variant-numeric:tabular-nums; }
+  .kicker { font-size:9.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--orange); font-weight:700; }
+  h1 { font-size:16px; margin:2px 0 8px; }
+  .stat { display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:3px; color:#e6d9cc; }
+  .val { font-weight:700; color:#fff; } .nv { color:var(--nv); } .npu { color:var(--npu); }
+  #ctrl { position:fixed; left:14px; bottom:14px; z-index:10; width:348px; padding:13px 16px; background:var(--panel); backdrop-filter:blur(14px); border:1px solid rgba(255,150,80,0.22); border-radius:14px; }
+  .row { margin-bottom:8px; }
+  .row label { display:flex; justify-content:space-between; font-size:11px; color:#e6d8ca; margin-bottom:2px; }
+  input[type="range"] { width:100%; accent-color:var(--orange); height:4px; cursor:pointer; }
+  .chips { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:8px 0; }
+  .chip { border:1px solid rgba(255,255,255,0.16); border-radius:7px; padding:5px; font-size:10.5px; font-weight:700; background:rgba(28,16,18,0.88); color:#e6d8ca; cursor:pointer; }
+  .chip.active { border-color:var(--orange); color:var(--orange); background:rgba(255,138,61,0.18); }
+  .btn-row { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+  .btn { border:1px solid rgba(255,255,255,0.16); border-radius:8px; background:rgba(28,18,22,0.9); color:var(--text); padding:6px 8px; font-size:11px; font-weight:600; cursor:pointer; }
+  .btn.active { border-color:var(--orange); color:var(--orange); }
+  .exhibit-btn { position:fixed; right:14px; bottom:14px; z-index:12; border:1px solid var(--border); border-radius:12px; background:var(--panel); color:var(--orange); padding:9px 15px; font-size:12px; font-weight:700; cursor:pointer; }
+  .drawer { position:fixed; top:14px; right:14px; bottom:62px; width:328px; z-index:11; background:rgba(8,5,10,0.94); border:1px solid var(--border); border-radius:14px; padding:14px; overflow-y:auto; transform:translateX(360px); transition:0.25s; }
+  .drawer.open { transform:translateX(0); }
+  .drawer h2 { font-size:11px; text-transform:uppercase; letter-spacing:0.12em; color:var(--orange); margin:10px 0 6px; }
+  .drawer a { display:flex; justify-content:space-between; text-decoration:none; color:var(--text); padding:8px 10px; border:1px solid rgba(255,255,255,0.1); border-radius:9px; margin-bottom:5px; font-size:11.5px; background:rgba(28,18,22,0.72); }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="diag">
+  <div class="kicker">Laplace Engine v2 · Refined from black_hole_E_16</div>
+  <h1>Kerr Radiance + Relativistic Polar Jets</h1>
+  <div class="stat">Backend: <span id="backend-tag" class="val" style="color:var(--cyan)">Probing...</span></div>
+  <div class="stat">Render: <span id="fps" class="val nv">--</span> FPS · <span id="pcnt" class="val">4.0M</span> photons</div>
+  <div class="stat">ISCO Radius (prograde): <span id="isco" class="val" style="color:var(--orange)">2.32 r_g</span></div>
+  <div class="stat">WebNN GPU / NPU: <span id="nn" class="val npu">Idle</span></div>
+</div>
+
+<div id="ctrl">
+  <div class="row"><label><span>Kerr Spin a*</span><span id="v-spin">0.90</span></label><input type="range" id="s-spin" min="0.00" max="0.998" step="0.002" value="0.90" /></div>
+  <div class="row"><label><span>Polar Jet Power (blackhole3.py)</span><span id="v-jet">0.85</span></label><input type="range" id="s-jet" min="0.0" max="1.6" step="0.05" value="0.85" /></div>
+  <div class="row"><label><span>Doppler Beaming</span><span id="v-dopp">1.00</span></label><input type="range" id="s-dopp" min="0.0" max="1.6" step="0.05" value="1.00" /></div>
+  <div class="chips">
+    <button class="chip" data-n="1000000">1M</button>
+    <button class="chip active" data-n="4000000">4M</button>
+    <button class="chip" data-n="8000000">8M</button>
+    <button class="chip" data-n="16777216">16.7M</button>
+  </div>
+  <div class="btn-row">
+    <button class="btn" id="btn-webnn">WebNN Bench: Off</button>
+    <button class="btn" id="btn-snap">Save PNG</button>
+  </div>
+</div>
+
+<button class="exhibit-btn" id="btn-drawer">Exhibition ▸</button>
+<aside class="drawer" id="drawer">
+  <h2>Relativity &amp; Tides</h2>
+  <a href="laplace_tide_engine_v2.html"><span>Laplace Tide Engine v2</span><small>Ocean</small></a>
+  <a href="../project_einstein/einstein_blackhole_studio.html"><span>PROJECT EINSTEIN Studio</span><small>RK4 4K</small></a>
+  <a href="../project_maxwell/maxwell_photonics_studio.html"><span>PROJECT MAXWELL</span><small>FDTD</small></a>
+  <a href="../project_feynman/feynman_quantum_studio.html"><span>PROJECT FEYNMAN</span><small>Quantum</small></a>
+  <a href="../index.html"><span>Master Gallery Index</span><small>Home</small></a>
+</aside>
+
+<script type="module">
+"use strict";
+
+function kerrProgradeISCO(a) {
+  const z1 = 1 + Math.cbrt(1 - a * a) * (Math.cbrt(1 + a) + Math.cbrt(1 - a));
+  const z2 = Math.sqrt(3 * a * a + z1 * z1);
+  return 3 + z2 - Math.sqrt((3 - z1) * (3 + z1 + 2 * z2));
+}
+
+const st = { spin: 0.90, jet: 0.85, dopp: 1.0, count: 4000000, yaw: 0.3, pitch: 0.22, dist: 3.6, t: 0, dragging: false, lx: 0, ly: 0, webnnOn: false };
+const canvas = document.getElementById("c");
+const resize = () => {
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  canvas.width = Math.max(320, Math.floor(window.innerWidth * dpr));
+  canvas.height = Math.max(240, Math.floor(window.innerHeight * dpr));
+};
+window.addEventListener("resize", resize); resize();
+canvas.addEventListener("pointerdown", (e) => { st.dragging = true; st.lx = e.clientX; st.ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener("pointermove", (e) => { if (!st.dragging) return; st.yaw -= (e.clientX - st.lx) * 0.006; st.pitch = Math.max(-1.2, Math.min(1.2, st.pitch + (e.clientY - st.ly) * 0.006)); st.lx = e.clientX; st.ly = e.clientY; });
+canvas.addEventListener("pointerup", () => { st.dragging = false; });
+canvas.addEventListener("wheel", (e) => { e.preventDefault(); st.dist = Math.max(1.8, Math.min(6.0, st.dist + e.deltaY * 0.002)); }, { passive: false });
+
+document.getElementById("s-spin").oninput = (e) => { st.spin = parseFloat(e.target.value); document.getElementById("v-spin").textContent = st.spin.toFixed(3); document.getElementById("isco").textContent = kerrProgradeISCO(st.spin).toFixed(2) + " r_g"; };
+document.getElementById("s-jet").oninput = (e) => { st.jet = parseFloat(e.target.value); document.getElementById("v-jet").textContent = st.jet.toFixed(2); };
+document.getElementById("s-dopp").oninput = (e) => { st.dopp = parseFloat(e.target.value); document.getElementById("v-dopp").textContent = st.dopp.toFixed(2); };
+document.querySelectorAll(".chip").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".chip").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  st.count = parseInt(b.dataset.n, 10);
+  document.getElementById("pcnt").textContent = (st.count / 1e6).toFixed(1) + "M";
+});
+document.getElementById("btn-snap").onclick = () => { const a = document.createElement("a"); a.download = "laplace_kerr_v2.png"; a.href = canvas.toDataURL("image/png"); a.click(); };
+document.getElementById("btn-drawer").onclick = (e) => { const d = document.getElementById("drawer"); d.classList.toggle("open"); e.target.textContent = d.classList.contains("open") ? "Close ✕" : "Exhibition ▸"; };
+document.getElementById("isco").textContent = kerrProgradeISCO(st.spin).toFixed(2) + " r_g";
+
+// Pre-allocated optional WebNN telemetry
+let mlCtx, mlGraph, tIn, tOut, nnReady = false;
+document.getElementById("btn-webnn").onclick = async (e) => {
+  st.webnnOn = !st.webnnOn;
+  e.target.textContent = st.webnnOn ? "WebNN Bench: On" : "WebNN Bench: Off";
+  e.target.classList.toggle("active", st.webnnOn);
+  if (st.webnnOn && !nnReady && navigator.ml) {
+    try {
+      mlCtx = await navigator.ml.createContext({ deviceType: "gpu" });
+      const b = new MLGraphBuilder(mlCtx), d = { dataType: "float32", shape: [512, 512] };
+      const data = new Float32Array(512 * 512).fill(0.1);
+      mlGraph = await b.build({ r: b.matmul(b.input("a", d), b.constant(d, data)) });
+      tIn = await mlCtx.createTensor({ ...d, writable: true }); tOut = await mlCtx.createTensor({ ...d, readable: true });
+      mlCtx.writeTensor(tIn, data); nnReady = true;
+    } catch (_) { document.getElementById("nn").textContent = "Unavailable"; }
+  }
+};
+
+// Zero-buffer procedural WebGPU photon shader with graceful WebGL2 fallback!
+async function startWebGPU() {
+  if (!navigator.gpu) return false;
+  const adapter = await navigator.gpu.requestAdapter();
+  if (!adapter) return false;
+  const device = await adapter.requestDevice();
+  const ctx = canvas.getContext("webgpu");
+  const fmt = navigator.gpu.getPreferredCanvasFormat();
+  ctx.configure({ device, format: fmt });
+
+  const wgsl = `
+  struct U { aspect: f32, t: f32, spin: f32, jet: f32, dopp: f32, yaw: f32, pitch: f32, dist: f32, count: f32, isco: f32, pad0: f32, pad1: f32 };
+  @group(0) @binding(0) var<uniform> u: U;
+  struct Out { @builtin(position) p: vec4f, @location(0) col: vec3f, @location(1) alpha: f32 };
+  fn h1(n: u32) -> f32 { return fract(sin(f32(n) * 12.9898 + 78.233) * 43758.5453); }
+  @vertex fn vs(@builtin(vertex_index) vid: u32) -> Out {
+    var o: Out;
+    let id = f32(vid) / max(u.count, 1.0);
+    let isJet = h1(vid ^ 0x9e3779b9u) < 0.08 * clamp(u.jet, 0.0, 1.4);
+    var pos: vec3f;
+    var col: vec3f;
+    var alpha: f32 = 0.22;
+    if (isJet) {
+      let side = select(-1.0, 1.0, (vid & 1u) == 0u);
+      let s = fract(id * 97.3 + u.t * 0.45);
+      let y = side * (0.34 + s * 2.4);
+      let cone = abs(y) * 0.11;
+      let a = h1(vid + 17u) * 6.28318 + u.t * 2.0;
+      pos = vec3f(cos(a) * cone * sqrt(h1(vid + 3u)), y, sin(a) * cone * sqrt(h1(vid + 3u)));
+      col = mix(vec3f(0.32, 0.65, 1.0), vec3f(0.85, 0.94, 1.0), 1.0 - s) * u.jet;
+      alpha = 0.16 * (1.0 - s);
+    } else {
+      let rMin = 0.22 + (u.isco / 6.0) * 0.26;
+      let r = rMin + pow(id, 0.85) * 2.3;
+      let omega = 1.4 / pow(r, 1.35);
+      let ang = id * 628.318 + u.t * omega + u.spin * 0.6 / (r * r + 0.05);
+      let thick = (h1(vid + 5u) - 0.5) * 0.07 * (r / 1.8);
+      pos = vec3f(cos(ang) * r, thick, sin(ang) * r);
+      // Gravitational lensing arch for background photons
+      let dom = vid % 3u;
+      let g = 0.22 / (r + 0.08);
+      if (dom == 1u) { pos.y += pow(g, 1.25) * 1.4; }
+      else if (dom == 2u) { pos.y -= pow(g, 1.25) * 1.4; }
+      let vOrb = cos(ang + u.yaw) * u.dopp;
+      col = mix(vec3f(1.0, 0.36, 0.06), vec3f(0.42, 0.72, 1.0), vOrb * 0.5 + 0.5) * (0.45 + 1.2 * pow(1.0 - id, 1.3));
+      alpha = 0.18 * step(0.24, length(pos));
+    }
+    let cy = cos(u.yaw); let sy = sin(u.yaw);
+    let cp = cos(u.pitch); let sp = sin(u.pitch);
+    let pr = vec3f(cy * pos.x + sy * pos.z, pos.y, -sy * pos.x + cy * pos.z);
+    let pv = vec3f(pr.x, cp * pr.y - sp * pr.z, sp * pr.y + cp * pr.z + u.dist);
+    let z = max(pv.z, 0.2);
+    o.p = vec4f(pv.x * 1.45 / (z * u.aspect), pv.y * 1.45 / z, clamp(0.1 / z, 0.0, 1.0), 1.0);
+    o.col = col; o.alpha = alpha; return o;
+  }
+  @fragment fn fs(i: Out) -> @location(0) vec4f { return vec4f(i.col * i.alpha, i.alpha); }
+  `;
+  const mod = device.createShaderModule({ code: wgsl });
+  const pipe = device.createRenderPipeline({
+    layout: "auto",
+    vertex: { module: mod, entryPoint: "vs" },
+    fragment: { module: mod, entryPoint: "fs", targets: [{ format: fmt, blend: { color: { operation: "add", srcFactor: "one", dstFactor: "one" }, alpha: { operation: "add", srcFactor: "one", dstFactor: "one" } } }] },
+    primitive: { topology: "point-list" },
+  });
+  const uBuf = device.createBuffer({ size: 64, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+  const bg = device.createBindGroup({ layout: pipe.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: uBuf } }] });
+  const uArr = new Float32Array(12);
+  document.getElementById("backend-tag").textContent = "WebGPU Zero-Buffer";
+
+  let last = performance.now(), fps = 60, frame = 0;
+  function tick(ts) {
+    const dt = Math.min(0.05, (ts - last) / 1000); last = ts;
+    fps = fps * 0.9 + (1 / Math.max(dt, 0.001)) * 0.1;
+    document.getElementById("fps").textContent = Math.round(fps);
+    st.t += dt; if (!st.dragging) st.yaw += dt * 0.12;
+    uArr.set([canvas.width / canvas.height, st.t, st.spin, st.jet, st.dopp, st.yaw, st.pitch, st.dist, st.count, kerrProgradeISCO(st.spin), 0, 0]);
+    device.queue.writeBuffer(uBuf, 0, uArr);
+    if (st.webnnOn && nnReady && frame % 16 === 0) {
+      const t0 = performance.now(); mlCtx.dispatch(mlGraph, { a: tIn }, { r: tOut });
+      document.getElementById("nn").textContent = Math.round((2 * 512 ** 3) / (Math.max(performance.now() - t0, 0.05) / 1000) / 1e9) + " GFLOPS";
+    }
+    const enc = device.createCommandEncoder();
+    const pass = enc.beginRenderPass({ colorAttachments: [{ view: ctx.getCurrentTexture().createView(), loadOp: "clear", clearValue: [0.005, 0.006, 0.014, 1], storeOp: "store" }] });
+    pass.setPipeline(pipe); pass.setBindGroup(0, bg); pass.draw(st.count); pass.end();
+    device.queue.submit([enc.finish()]);
+    frame++; requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  return true;
+}
+
+function startWebGL2Fallback() {
+  const gl = canvas.getContext("webgl2", { preserveDrawingBuffer: true });
+  if (!gl) return;
+  document.getElementById("backend-tag").textContent = "WebGL2 Fallback";
+  const vs = `#version 300 es\nin vec2 a; out vec2 v; void main(){v=a*0.5+0.5; gl_Position=vec4(a,0,1);}`;
+  const fs = `#version 300 es\nprecision highp float; in vec2 v; out vec4 f; uniform vec2 r; uniform float t,sp,jt;
+  void main(){vec2 uv=(v*2.0-1.0)*vec2(r.x/r.y,1.0); float d=length(uv);
+  float ring=exp(-pow((d-0.36)/0.045,2.0))*1.4;
+  float disk=exp(-pow(uv.y/0.09,2.0))*exp(-pow((d-0.55)/0.38,2.0))*1.3;
+  float jet=exp(-pow(uv.x/(0.04+abs(uv.y)*0.12),2.0))*exp(-abs(uv.y)*1.3)*jt*smoothstep(0.28,0.45,abs(uv.y));
+  vec3 c=vec3(1.0,0.48,0.12)*(ring+disk)+vec3(0.35,0.68,1.0)*jet;
+  c*=step(0.28,d); f=vec4(c,1.0);}`;
+  const mk=(tp,s)=>{const o=gl.createShader(tp); gl.shaderSource(o,s); gl.compileShader(o); return o;};
+  const p=gl.createProgram(); gl.attachShader(p,mk(gl.VERTEX_SHADER,vs)); gl.attachShader(p,mk(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(p); gl.useProgram(p);
+  const b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const l=gl.getAttribLocation(p,"a"); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+  const ur=gl.getUniformLocation(p,"r"),ut=gl.getUniformLocation(p,"t"),us=gl.getUniformLocation(p,"sp"),uj=gl.getUniformLocation(p,"jt");
+  let last=performance.now(),fps=60;
+  function tick(ts){const dt=(ts-last)/1000; last=ts; fps=fps*0.9+(1/Math.max(dt,0.001))*0.1; document.getElementById("fps").textContent=Math.round(fps); st.t+=dt;
+    gl.viewport(0,0,canvas.width,canvas.height); gl.uniform2f(ur,canvas.width,canvas.height); gl.uniform1f(ut,st.t); gl.uniform1f(us,st.spin); gl.uniform1f(uj,st.jet); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); requestAnimationFrame(tick);}
+  requestAnimationFrame(tick);
+}
+
+startWebGPU().then(ok => { if (!ok) startWebGL2Fallback(); }).catch(() => startWebGL2Fallback());
+</script>
+</body>
+</html>

@@ -1,23 +1,33 @@
 # Glacier.ScienceLab
 
-Computational physics, scratch-trained neural PDE and geodesic surrogates, watertight parametric CAD sculptures (**Sculta**), **Blender 5.3** cinema renders, and zero-CDN real-time **WebGL2 / Canvas2D** interactive laboratories.
+Computational physics, scratch-trained neural PDE and geodesic surrogates, watertight parametric CAD sculptures (**Sculta**), **Blender 5.3** cinema renders, and zero-CDN real-time **WebGPU / WebNN / WebGL2 / Canvas2D** interactive laboratories.
 
-All five suites combine real numerical solvers, mathematical sanity proofs, visual QA contact sheets, and interactive browser apps with zero external CDN dependencies. Heavy 4K UHD films, 1080p Blender turntables, trained PyTorch checkpoints (`.pt`), and 3D printable `.stl` meshes live in the [**`v1.0.0` GitHub Release**](https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v1.0.0).
+All seven suites combine real numerical solvers, mathematical sanity proofs, visual QA contact sheets, and interactive browser apps with zero external CDN dependencies. Heavy 4K UHD films, 1080p Blender turntables, trained PyTorch checkpoints (`.pt`), and 3D printable `.stl` meshes live in the [**`v2.0.0`**](https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v2.0.0) (Laplace & Maxwell) and [**`v1.0.0`**](https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v1.0.0) (Einstein, Feynman, Prometheus, Genesis & Resonance) GitHub Releases.
 
 ---
 
 ## Hero Showcase
 
-| **PROJECT EINSTEIN** — Native 4K Schwarzschild Black Hole (`8.29M` RK4 Rays) | **PROJECT FEYNMAN** — Native 4K Volumetric Hydrogenic Orbitals (`8.29M` Rays) |
+| **PROJECT LAPLACE** — Rotating-Sphere Shallow-Water Ocean Tides (`512×256` CUDA) | **PROJECT MAXWELL** — 2D TMz Yee-Grid FDTD Photonics (`512×512` CUDA) |
 | :---: | :---: |
-| ![Einstein Gargantua 4K](project_einstein/colab/einstein_gargantua_still_4k.png) | ![Feynman Orbitals 4K](project_feynman/colab/feynman_orbitals_still_4k.png) |
-| **Flamm's Paraboloid** — Sculta 17-Part CAD → Blender 5.3 Cycles OptiX | **$3d_{z^2}$ Bloch Armillary** — Sculta 12-Part CAD → Blender 5.3 Cycles OptiX |
-| ![Flamm Sculpture Cycles](project_einstein/cinema/einstein_flamm_cycles.png) | ![Bloch Armillary Cycles](project_feynman/cinema/feynman_armillary_cycles.png) |
+| ![Laplace Tides 4K](project_laplace/colab/laplace_tides_still_4k.png) | ![Maxwell Photonics 4K](project_maxwell/colab/maxwell_photonics_still_4k.png) |
+| **Tidal Orrery** — Sculta 11-Part CAD → Blender 5.3 Cycles OptiX | **Photonic Resonator** — Sculta 27-Part CAD → Blender 5.3 Cycles OptiX |
+| ![Tidal Orrery Cycles](project_laplace/cinema/laplace_orrery_cycles.png) | ![Photonic Resonator Cycles](project_maxwell/cinema/maxwell_resonator_cycles.png) |
 
-| **Bardeen–Kerr Shadow & `EINSTEIN-SIREN` Plate** | **Double-Slit, Tunneling & `FEYNMAN-FNO1d` Plate** |
+| **Amphidromic Co-Range & `LAPLACE-FNO2d` Plate** | **Fresnel, Cloaking & `MAXWELL-FNO2d` Plate** |
 | :---: | :---: |
+| ![Laplace Tides Plate](project_laplace/colab/laplace_tides_plate_4k.png) | ![Maxwell Photonics Plate](project_maxwell/colab/maxwell_photonics_plate_4k.png) |
+| **PROJECT EINSTEIN** — Native 4K Schwarzschild Black Hole (`8.29M` RK4 Rays) | **PROJECT FEYNMAN** — Native 4K Volumetric Hydrogenic Orbitals (`8.29M` Rays) |
+| ![Einstein Gargantua 4K](project_einstein/colab/einstein_gargantua_still_4k.png) | ![Feynman Orbitals 4K](project_feynman/colab/feynman_orbitals_still_4k.png) |
+
+| **Flamm's Paraboloid** — Sculta 17-Part CAD → Blender 5.3 Cycles OptiX | **$3d_{z^2}$ Bloch Armillary** — Sculta 12-Part CAD → Blender 5.3 Cycles OptiX |
+| :---: | :---: |
+| ![Flamm Sculpture Cycles](project_einstein/cinema/einstein_flamm_cycles.png) | ![Bloch Armillary Cycles](project_feynman/cinema/feynman_armillary_cycles.png) |
+| **Bardeen–Kerr Shadow & `EINSTEIN-SIREN` Plate** | **Double-Slit, Tunneling & `FEYNMAN-FNO1d` Plate** |
 | ![Einstein Kerr Plate](project_einstein/colab/einstein_kerr_shadow_plate_4k.png) | ![Feynman Quantum Plate](project_feynman/colab/feynman_quantum_plate_4k.png) |
+
 | **2D Navier–Stokes & `PROMETHEUS-FNO2d` Plate** | **Gray–Scott Turing Phase Atlas (`3.2M` PDE Steps)** |
+| :---: | :---: |
 | ![Prometheus FNO Plate](project_prometheus/colab/prometheus_fno_paper_plate_4k.png) | ![Turing Phase Atlas](project_genesis/evox1/turing_phase_atlas_4k.png) |
 
 ---
@@ -29,18 +39,23 @@ Where do scratch-trained neural operators actually beat optimized CUDA numerical
 | Suite | Model | Physics Problem | Accuracy | Exact Solver | Neural Surrogate | Speedup |
 | :--- | :--- | :--- | :--- | :---: | :---: | :---: |
 | **PROJECT EINSTEIN** | `EINSTEIN-SIREN` (`200k` params) | 3D Schwarzschild Null Geodesic RK4 (`40k` unseen rays) | **`99.89%`** capture · `0.0131 rad` deflection MAE | `679.47 ms` | **`6.14 ms`** | **`110.7×`** |
-| **PROJECT PROMETHEUS** | `PROMETHEUS-FNO2d` (`1.19M` params) | 2D Incompressible Navier–Stokes (`128×128`) | `0.0528` 1-step rel-L2 | `499.2 ms` | **`261.5 ms`** | **`1.9×`** |
+| **PROJECT LAPLACE** | `LAPLACE-FNO2d` (`7.09M` params) | Rotating-Sphere Shallow-Water Tides (`128×64`, `32` RK2 steps) | **`0.0425`** rel-L2 · `0.0060` η MAE | `264.81 ms` | **`67.50 ms`** | **`3.9×`** |
+| **PROJECT MAXWELL** | `MAXWELL-FNO2d` (`9.45M` params) | 2D TMz Yee FDTD EM Scattering (`128×128`, `220` steps) | **`91.22%`** corr · `0.4054` rel-L2 | `360.45 ms` | **`174.85 ms`** | **`2.1×`** |
+| **PROJECT PROMETHEUS** | `PROMETHEUS-FNO2d` (`1.19M` params) | 2D Incompressible Navier–Stokes (`128×128`) | `0.0528` 1-step rel-L2 | `499.22 ms` | **`261.50 ms`** | **`1.9×`** |
 | **PROJECT FEYNMAN** | `FEYNMAN-FNO1d` (`2.40M` params) | 1D Schrödinger Tunneling (`N=256`, `64` SSFM steps) | **`99.72%`** state fidelity · `0.0102` trans. MAE | **`5.37 ms`** (`cuFFT`) | `37.71 ms` | `0.14×` |
 
-> **Takeaway:** On small 1D grids (`N=256`), raw `cuFFT` dominates. On 2D PDEs (`128×128`), Fourier Neural Operators pull ahead (`1.9×`). On sequential 3D curved-spacetime ODE raytracing (`~150` RK4 steps/ray), a compact sinusoidal neural surrogate (`EINSTEIN-SIREN`) delivers a **`110.7×` speedup** at `99.89%` accuracy.
+> **Takeaway:** On small 1D grids (`N=256`), raw `cuFFT` dominates. On 2D PDEs (`128×64` to `128×128`), Fourier Neural Operators consistently outperform explicit CUDA time-stepping (`1.9×`–`3.9×`). On sequential 3D curved-spacetime ODE raytracing (`~150` RK4 steps/ray), a compact sinusoidal neural surrogate (`EINSTEIN-SIREN`) delivers a **`110.7×` speedup** at `99.89%` accuracy.
 
 ---
 
 ## Interactive Zero-CDN Studios (Open Locally or via GitHub Pages)
 
-Every interactive app is a standalone single-file HTML page — zero external CDNs, WebGL2 + Canvas2D fallbacks, and optional WebAudio physics synths (muted by default, press `M`).
+Every interactive app is a standalone single-file HTML page — zero external CDNs, hardware-accelerated WebGPU / WebNN / WebGL2 + Canvas2D fallbacks, and optional WebAudio physics synths (muted by default, press `M`).
 
 - **[`index.html`](index.html)** — Master exhibition gallery landing page
+- **[`project_laplace/laplace_tide_engine_v2.html`](project_laplace/laplace_tide_engine_v2.html)** — Refined Lunar+Solar Spring/Neap Tidal Engine (zero-leak WebNN buffers, WebGL2 raymarched globe, solar terminator, surf synth & PNG export)
+- **[`project_laplace/laplace_kerr_radiance_v2.html`](project_laplace/laplace_kerr_radiance_v2.html)** — Refined Kerr Radiance Photon Engine (procedural `@builtin(vertex_index)` WGSL `1M`–`16.7M` photons, WebGL2 fallback, ISCO shrinking, relativistic polar jets & Doppler beaming)
+- **[`project_maxwell/maxwell_photonics_studio.html`](project_maxwell/maxwell_photonics_studio.html)** — Interactive 2D TMz Yee-grid FDTD sandbox (cloaking, photonic crystal bend, lenses & live probes)
 - **[`project_einstein/einstein_blackhole_studio.html`](project_einstein/einstein_blackhole_studio.html)** — Live GLSL 300 es Schwarzschild/Kerr raytracer, Doppler beaming, geodesic guides & gravitational-redshift pipe organ
 - **[`project_feynman/feynman_quantum_studio.html`](project_feynman/feynman_quantum_studio.html)** — Dual-mode 3D hydrogenic superposition raymarcher (`|1s⟩`–`|5g,+2⟩`) & click-to-launch 2D Schrödinger double-slit sandbox
 - **[`project_prometheus/prometheus_master_lab.html`](project_prometheus/prometheus_master_lab.html)** — Live 4-species self-healing Growing NCA Zoo (`butterfly`, `nautilus`, `jellyfish`, `crystal`) + real-time 2D Navier–Stokes fluid sandbox
@@ -52,7 +67,19 @@ Every interactive app is a standalone single-file HTML page — zero external CD
 
 ---
 
-## [`v1.0.0` Release Assets](https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v1.0.0) (Films, Checkpoints & STLs)
+## Release Assets (4K Films, Turntables, Checkpoints & STLs)
+
+### [`v2.0.0`](https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v2.0.0) — PROJECT LAPLACE & PROJECT MAXWELL
+
+| Category | Asset | Details |
+| :--- | :--- | :--- |
+| **4K UHD Colab Films** | [`laplace_tides_4k.mp4`](https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v2.0.0/laplace_tides_4k.mp4) | `3840×2160 @ 30fps`, `16s`, rotating-sphere ocean tides & co-tidal contours |
+| | [`maxwell_photonics_4k.mp4`](https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v2.0.0/maxwell_photonics_4k.mp4) | `3840×2160 @ 30fps`, `16s`, cloaking, photonic crystal bend & lens caustic |
+| **1080p Blender 5.3 Cinema** | [`laplace_orrery_turntable.mp4`](https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v2.0.0/laplace_orrery_turntable.mp4) | `1920×1080 @ 24fps`, `12s`, brass & sapphire tidal orrery |
+| | [`maxwell_resonator_turntable.mp4`](https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v2.0.0/maxwell_resonator_turntable.mp4) | `1920×1080 @ 24fps`, `12s`, sapphire dielectric photonic resonator |
+| **PyTorch Checkpoints** | [`laplace_fno2d.pt`](https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v2.0.0/laplace_fno2d.pt) · [`maxwell_fno2d.pt`](https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v2.0.0/maxwell_fno2d.pt) | Trained from scratch on CUDA (`Tesla T4`) |
+
+### [`v1.0.0`](https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v1.0.0) — EINSTEIN, FEYNMAN, PROMETHEUS, GENESIS & RESONANCE
 
 | Category | Asset | Details |
 | :--- | :--- | :--- |

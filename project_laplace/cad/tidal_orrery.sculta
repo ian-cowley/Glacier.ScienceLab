@@ -1,0 +1,85 @@
+units("mm")
+
+# PROJECT LAPLACE — Brass & Sapphire Tidal Orrery Sculpture
+# Prolate hollow sapphire tidal envelope visualizes the dual lunar M2 bulge around the solid Earth core.
+
+zc = 86.0
+
+# Stepped dark-anodized museum plinth (z = 6..22 mm)
+_plinth_prof = [
+  (0.0, 6.0),
+  (78.0, 6.0),
+  (80.0, 8.0),
+  (80.0, 15.0),
+  (76.0, 18.0),
+  (20.0, 18.0),
+  (16.0, 22.0),
+  (0.0, 22.0),
+]
+plinth = revolve(_plinth_prof, segs=64)
+  | smooth(angle=35)
+  | mat("anodized_slate", color=(0.12, 0.15, 0.21), metallic=0.84, roughness=0.32)
+
+# Four separate rubber isolation feet (z = 0..6 mm)
+foot_fl = cyl(8.0, 6.0, segs=32, at=(-48.0, -48.0, 0.0), z0=0.0)
+  | mat("rubber_foot", color=(0.05, 0.05, 0.06), metallic=0.0, roughness=0.88)
+foot_fr = cyl(8.0, 6.0, segs=32, at=(48.0, -48.0, 0.0), z0=0.0)
+  | mat("rubber_foot", color=(0.05, 0.05, 0.06), metallic=0.0, roughness=0.88)
+foot_bl = cyl(8.0, 6.0, segs=32, at=(-48.0, 48.0, 0.0), z0=0.0)
+  | mat("rubber_foot", color=(0.05, 0.05, 0.06), metallic=0.0, roughness=0.88)
+foot_br = cyl(8.0, 6.0, segs=32, at=(48.0, 48.0, 0.0), z0=0.0)
+  | mat("rubber_foot", color=(0.05, 0.05, 0.06), metallic=0.0, roughness=0.88)
+
+# Equatorial brass deck trim ring flush on z=18.0
+plinth_trim = torus(73.0, 1.5, segs=64, rings=16, at=(0.0, 0.0, 19.5))
+  | smooth(angle=60)
+  | mat("brushed_brass", color=(0.86, 0.68, 0.30), metallic=0.94, roughness=0.20)
+
+# Front brass nameplate flush tangent outside plinth (r=80.0)
+plaque = box(48.0, 3.2, 7.6, at=(0.0, -81.6, 11.5))
+  | bevel(sharp, 0.5, segs=2)
+  | mat("brushed_brass", color=(0.86, 0.68, 0.30), metallic=0.94, roughness=0.20)
+
+# Unified cast-brass orrery pedestal + ecliptic horizon ring (R=48) + lunar arm (to x=66) + counterweight
+_stem = cyl(5.6, 36.0, segs=32, z0=22.0)
+_collar = cyl(9.0, 6.0, segs=32, z0=53.0)
+_ecliptic = torus(48.0, 2.0, segs=72, rings=20, at=(0.0, 0.0, zc))
+_arm_to_moon = cyl(1.8, 68.0, segs=24, axis=x, at=(33.0, 0.0, 56.0))
+_riser_moon = cyl(1.8, 20.2, segs=24, at=(66.0, 0.0, 56.0), z0=56.0)
+_arm_to_cw = cyl(1.8, 50.0, segs=24, axis=x, at=(-25.0, 0.0, 56.0))
+_cw = cyl(4.8, 12.0, segs=24, at=(-48.0, 0.0, 50.0), z0=50.0)
+_support_l = cyl(1.8, 29.0, segs=24, at=(-48.0, 0.0, 56.0), z0=56.0)
+_support_r = cyl(1.8, 29.0, segs=24, at=(48.0, 0.0, 56.0), z0=56.0)
+_axis_earth = cyl(2.0, 5.1, segs=24, z0=56.0)
+
+orrery_frame = _stem
+  | add(_collar)
+  | add(_ecliptic)
+  | add(_arm_to_moon)
+  | add(_riser_moon)
+  | add(_arm_to_cw)
+  | add(_cw)
+  | add(_support_l)
+  | add(_support_r)
+  | add(_axis_earth)
+  | smooth(angle=55)
+  | mat("brushed_brass", color=(0.86, 0.68, 0.30), metallic=0.94, roughness=0.20)
+
+# Hollow Prolate Tidal Ocean Envelope (dual lunar bulge with inner cavity for Earth core!)
+_inner_cav = sphere(22.2, segs=48, rings=32, at=(0.0, 0.0, zc))
+tidal_globe = sphere(26.5, segs=64, rings=40)
+  | scale(1.16, 0.94, 0.94)
+  | move(0.0, 0.0, zc)
+  | cut(_inner_cav)
+  | smooth(angle=60)
+  | mat("tidal_sapphire", color=(0.08, 0.56, 0.96), metallic=0.06, roughness=0.08, transmission=0.76, ior=1.34, emissive=(0.05, 0.44, 0.88), emissive_strength=0.9)
+
+# Inner solid continental Earth core sphere (r=21.2 mm) nested cleanly inside cavity
+earth_core = sphere(21.2, segs=48, rings=32, at=(0.0, 0.0, zc))
+  | smooth(angle=60)
+  | mat("earth_bronze", color=(0.14, 0.32, 0.22), metallic=0.25, roughness=0.52)
+
+# Satin-silver Moon sphere perched flush atop lunar riser (at x=66, z=86, bottom=76.2)
+moon = sphere(9.8, segs=48, rings=32, at=(66.0, 0.0, zc))
+  | smooth(angle=60)
+  | mat("lunar_silver", color=(0.82, 0.84, 0.88), metallic=0.55, roughness=0.38)

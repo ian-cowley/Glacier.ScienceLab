@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PROJECT MAXWELL — Interactive 2D Yee-Grid FDTD Photonics Studio</title>
+<style>
+  :root { --bg:#050812; --panel:rgba(8,12,24,0.85); --border:rgba(255,168,86,0.32); --amber:#ffaa58; --cyan:#68d4ff; --text:#eef3fc; --muted:#98aecb; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--text); font-family:"Inter","Segoe UI",system-ui,sans-serif; }
+  canvas { position:fixed; inset:0; width:100vw; height:100vh; display:block; cursor:crosshair; }
+  .top { position:fixed; top:14px; left:14px; right:14px; z-index:10; display:flex; justify-content:space-between; pointer-events:none; gap:12px; }
+  .badge, .tel { pointer-events:auto; background:var(--panel); backdrop-filter:blur(14px); border:1px solid var(--border); border-radius:14px; padding:11px 16px; font-variant-numeric:tabular-nums; }
+  .kicker { font-size:10px; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:var(--amber); }
+  h1 { font-size:17px; margin-top:2px; }
+  .sub { font-size:11px; color:var(--muted); margin-top:2px; }
+  .tel { display:flex; gap:14px; border-color:rgba(130,170,220,0.22); }
+  .m { display:flex; flex-direction:column; min-width:68px; }
+  .m span:first-child { font-size:9px; color:var(--muted); text-transform:uppercase; letter-spacing:0.1em; }
+  .m span:last-child { font-size:13.5px; font-weight:700; color:var(--amber); }
+  .ctrl { position:fixed; left:14px; bottom:14px; z-index:10; width:336px; background:var(--panel); backdrop-filter:blur(14px); border:1px solid rgba(130,170,220,0.22); border-radius:16px; padding:13px 15px; }
+  .row { margin-bottom:8px; } .row label { display:flex; justify-content:space-between; font-size:11px; color:#cbd8ee; margin-bottom:2px; }
+  input[type="range"] { width:100%; accent-color:var(--amber); height:4px; }
+  select { width:100%; background:#10182c; color:var(--text); border:1px solid rgba(255,255,255,0.16); border-radius:8px; padding:6px 8px; font-size:11.5px; margin-bottom:8px; }
+  .chips { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px; }
+  .btn-row { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .btn { border:1px solid rgba(255,255,255,0.16); border-radius:8px; background:rgba(18,26,44,0.92); color:var(--text); padding:6px 8px; font-size:11px; font-weight:600; cursor:pointer; }
+  .btn.active { border-color:var(--amber); color:var(--amber); background:rgba(255,170,88,0.16); }
+  .exhibit-btn { position:fixed; right:14px; bottom:14px; z-index:12; border:1px solid var(--border); border-radius:12px; background:var(--panel); color:var(--amber); padding:9px 15px; font-size:12px; font-weight:700; cursor:pointer; }
+  .drawer { position:fixed; top:82px; right:14px; bottom:62px; width:332px; z-index:11; background:rgba(6,10,20,0.94); border:1px solid var(--border); border-radius:14px; padding:14px; overflow-y:auto; transform:translateX(360px); transition:0.25s; }
+  .drawer.open { transform:translateX(0); }
+  .drawer h2 { font-size:11px; text-transform:uppercase; letter-spacing:0.12em; color:var(--amber); margin:10px 0 6px; }
+  .drawer a { display:flex; justify-content:space-between; text-decoration:none; color:var(--text); padding:8px 10px; border:1px solid rgba(255,255,255,0.1); border-radius:9px; margin-bottom:5px; font-size:11.5px; background:rgba(16,24,42,0.75); }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="top">
+  <div class="badge">
+    <div class="kicker">Project Maxwell · Live Electromagnetism Sandbox</div>
+    <h1>2D TMz Yee-Grid FDTD Photonics Lab</h1>
+    <div class="sub">Paint glass (n=2.2) or metal mirrors live · CFL S = 0.50 · Zero external CDNs</div>
+  </div>
+  <div class="tel">
+    <div class="m"><span>Energy ΣE²</span><span id="m-e">0.00</span></div>
+    <div class="m"><span>Brewster (n=2.2)</span><span>65.6°</span></div>
+    <div class="m"><span>FPS</span><span id="m-fps">--</span></div>
+  </div>
+</div>
+
+<div class="ctrl">
+  <select id="preset">
+    <option value="bend" selected>Preset: Photonic Crystal 90° Bend</option>
+    <option value="lens">Preset: Convex Dielectric Lens (n=2.1)</option>
+    <option value="slit">Preset: Double Slit Diffraction</option>
+    <option value="cloak">Preset: Graded-Index Bypass Cloak</option>
+    <option value="dish">Preset: Parabolic Metal Reflector</option>
+  </select>
+  <div class="chips">
+    <button class="btn active" data-tool="glass">Paint Glass</button>
+    <button class="btn" data-tool="metal">Paint Metal</button>
+    <button class="btn" data-tool="erase">Erase</button>
+  </div>
+  <div class="row"><label><span>Laser Wavelength (grid cells)</span><span id="v-lam">11</span></label><input type="range" id="s-lam" min="6" max="24" step="1" value="11" /></div>
+  <div class="btn-row">
+    <button class="btn active" id="btn-mode">View: E_z Field</button>
+    <button class="btn" id="btn-audio">Tone: Off (M)</button>
+    <button class="btn" id="btn-clear">Clear Fields</button>
+    <button class="btn" id="btn-snap">Save PNG</button>
+  </div>
+</div>
+
+<button class="exhibit-btn" id="btn-drawer">Exhibition ▸</button>
+<aside class="drawer" id="drawer">
+  <h2>Project Maxwell</h2>
+  <a href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v2.0.0/maxwell_photonics_4k.mp4" target="_blank"><span>4K Photonics Film</span><small>MP4</small></a>
+  <a href="colab/maxwell_photonics_still_4k.png" target="_blank"><span>4K 2×2 Gallery Poster</span><small>PNG</small></a>
+  <a href="colab/maxwell_photonics_plate_4k.png" target="_blank"><span>Fresnel + FNO2d Plate</span><small>PNG</small></a>
+  <a href="https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v2.0.0/maxwell_resonator_turntable.mp4" target="_blank"><span>Photonic Resonator Turntable</span><small>MP4</small></a>
+  <a href="cad/photonic_resonator.glb" download><span>Photonic Cavity CAD (GLB)</span><small>GLB</small></a>
+  <h2>Master Gallery (7 Suites)</h2>
+  <a href="../index.html"><span>Master Gallery Index</span><small>Home</small></a>
+  <a href="../project_laplace/laplace_tide_engine_v2.html"><span>PROJECT LAPLACE Tides</span><small>WebGPU</small></a>
+  <a href="../project_laplace/laplace_kerr_radiance_v2.html"><span>Laplace Kerr Radiance</span><small>16.7M</small></a>
+  <a href="../project_feynman/feynman_quantum_studio.html"><span>PROJECT FEYNMAN</span><small>Quantum</small></a>
+  <a href="../project_einstein/einstein_blackhole_studio.html"><span>PROJECT EINSTEIN</span><small>GR</small></a>
+  <a href="../project_prometheus/prometheus_master_lab.html"><span>PROJECT PROMETHEUS</span><small>Fluid</small></a>
+  <a href="../project_genesis/genesis_living_lab.html"><span>PROJECT GENESIS</span><small>Alife</small></a>
+</aside>
+
+<script>
+"use strict";
+const N = 128, S = 0.50;
+const ez = new Float32Array(N * N), hx = new Float32Array(N * N), hy = new Float32Array(N * N);
+const eps = new Float32Array(N * N), pec = new Uint8Array(N * N), damp = new Float32Array(N * N);
+
+for (let y = 0; y < N; y++) {
+  for (let x = 0; x < N; x++) {
+    const dx = Math.max(0, 12 - x, x - (N - 13)) / 12;
+    const dy = Math.max(0, 12 - y, y - (N - 13)) / 12;
+    const d = Math.max(dx, dy);
+    damp[y * N + x] = Math.exp(-0.14 * d * d);
+  }
+}
+
+let tool = "glass", viewPow = false, lam = 11, stepCnt = 0, preset = "bend";
+function clearFields() { ez.fill(0); hx.fill(0); hy.fill(0); stepCnt = 0; }
+function loadPreset(name) {
+  preset = name; eps.fill(1.0); pec.fill(0); clearFields();
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const i = y * N + x;
+    if (name === "lens") {
+      if (((x - 50) / 10) ** 2 + ((y - 64) / 34) ** 2 <= 1.0) eps[i] = 4.4;
+    } else if (name === "slit") {
+      if (Math.abs(x - 46) <= 1 && !(Math.abs(y - 50) <= 5 || Math.abs(y - 78) <= 5)) pec[i] = 1;
+    } else if (name === "cloak") {
+      const r = Math.hypot(x - 66, y - 64);
+      if (r < 11) pec[i] = 1;
+      else if (r < 26) eps[i] = 1 + 3.4 * Math.pow(1 - (r - 11) / 15, 1.3);
+    } else if (name === "dish") {
+      const dy = y - 64, xDish = 96 - (dy * dy) / 72;
+      if (Math.abs(x - xDish) < 1.8 && Math.abs(dy) < 42) pec[i] = 1;
+    }
+  }
+  if (name === "bend") {
+    for (let r = 3; r <= 10; r++) for (let c = 3; c <= 10; c++) {
+      const rx = c * 9 + (r % 2 ? 4.5 : 0), ry = r * 7.8 + 12;
+      if (rx < 28 || rx > 104 || ry < 18 || ry > 110) continue;
+      if ((Math.abs(ry - 72) < 7 && rx < 72) || (Math.abs(rx - 68) < 7 && ry < 76)) continue;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        if ((x - rx) ** 2 + (y - ry) ** 2 < 6.5) eps[y * N + x] = 10.5;
+      }
+    }
+  }
+}
+loadPreset("bend");
+
+const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
+const off = document.createElement("canvas"); off.width = N; off.height = N;
+const octx = off.getContext("2d"), img = octx.createImageData(N, N);
+function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+window.addEventListener("resize", resize); resize();
+
+let painting = false;
+function paintAt(ev) {
+  const gx = Math.floor((ev.clientX / window.innerWidth) * N);
+  const gy = Math.floor((ev.clientY / window.innerHeight) * N);
+  for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
+    if (dx * dx + dy * dy > 10) continue;
+    const x = gx + dx, y = gy + dy;
+    if (x < 2 || x >= N - 2 || y < 2 || y >= N - 2) continue;
+    const i = y * N + x;
+    if (tool === "glass") { eps[i] = 4.84; pec[i] = 0; }
+    else if (tool === "metal") { pec[i] = 1; eps[i] = 1.0; }
+    else { pec[i] = 0; eps[i] = 1.0; }
+  }
+}
+canvas.onpointerdown = (e) => { painting = true; paintAt(e); };
+canvas.onpointermove = (e) => { if (painting) paintAt(e); };
+window.onpointerup = () => { painting = false; };
+
+document.getElementById("preset").onchange = (e) => loadPreset(e.target.value);
+document.querySelectorAll("[data-tool]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-tool]").forEach(x => x.classList.remove("active"));
+  b.classList.add("active"); tool = b.dataset.tool;
+});
+document.getElementById("s-lam").oninput = (e) => { lam = parseInt(e.target.value, 10); document.getElementById("v-lam").textContent = lam; };
+document.getElementById("btn-mode").onclick = (e) => { viewPow = !viewPow; e.target.textContent = viewPow ? "View: Intensity |E|²" : "View: E_z Field"; e.target.classList.toggle("active", !viewPow); };
+document.getElementById("btn-clear").onclick = clearFields;
+document.getElementById("btn-snap").onclick = () => { const a = document.createElement("a"); a.download = "maxwell_fdtd_live.png"; a.href = canvas.toDataURL("image/png"); a.click(); };
+document.getElementById("btn-drawer").onclick = (e) => { const d = document.getElementById("drawer"); d.classList.toggle("open"); e.target.textContent = d.classList.contains("open") ? "Close ✕" : "Exhibition ▸"; };
+
+let aCtx = null, aOsc = null, aGain = null, audioOn = false;
+function toggleAudio() {
+  if (!aCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    aCtx = new AC(); aOsc = aCtx.createOscillator(); aOsc.type = "sine"; aOsc.frequency.value = 330;
+    aGain = aCtx.createGain(); aGain.gain.value = 0; aOsc.connect(aGain); aGain.connect(aCtx.destination); aOsc.start();
+  }
+  if (aCtx.state === "suspended") aCtx.resume();
+  audioOn = !audioOn; aGain.gain.setTargetAtTime(audioOn ? 0.08 : 0, aCtx.currentTime, 0.1);
+  const b = document.getElementById("btn-audio"); b.textContent = audioOn ? "Tone: On (M)" : "Tone: Off (M)"; b.classList.toggle("active", audioOn);
+}
+document.getElementById("btn-audio").onclick = toggleAudio;
+window.addEventListener("keydown", (e) => { if (e.key === "m" || e.key === "M") toggleAudio(); });
+
+function stepFDTD() {
+  for (let y = 0; y < N - 1; y++) for (let x = 0; x < N; x++) {
+    const i = y * N + x; hx[i] -= S * (ez[i + N] - ez[i]);
+  }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N - 1; x++) {
+    const i = y * N + x; hy[i] += S * (ez[i + 1] - ez[i]);
+  }
+  for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) {
+    const i = y * N + x;
+    ez[i] += (S / eps[i]) * ((hy[i] - hy[i - 1]) - (hx[i] - hx[i - N]));
+  }
+  const src = Math.sin(2 * Math.PI * stepCnt / (lam * 2));
+  if (preset === "bend") { for (let y = 69; y <= 75; y++) ez[y * N + 16] += 0.9 * src; }
+  else { for (let y = 16; y < N - 16; y++) ez[y * N + 16] += 0.55 * src; }
+  let energy = 0;
+  for (let i = 0; i < N * N; i++) {
+    if (pec[i]) ez[i] = 0;
+    const d = damp[i]; ez[i] *= d; hx[i] *= d; hy[i] *= d;
+    energy += ez[i] * ez[i];
+  }
+  stepCnt++;
+  return energy;
+}
+
+let last = performance.now(), fps = 60;
+function loop(ts) {
+  const dt = Math.max(0.001, (ts - last) / 1000); last = ts; fps = fps * 0.9 + (1 / dt) * 0.1;
+  let en = 0; for (let k = 0; k < 2; k++) en = stepFDTD();
+  if (audioOn && aCtx) aOsc.frequency.setTargetAtTime(220 + (24 - lam) * 18, aCtx.currentTime, 0.08);
+  const d = img.data;
+  for (let i = 0; i < N * N; i++) {
+    let r, g, b;
+    if (pec[i]) { r = 135; g = 148; b = 168; }
+    else if (viewPow) {
+      const p = Math.min(1, Math.pow(ez[i] * ez[i] * 2.2, 0.55));
+      r = 10 + p * 245; g = 16 + p * 175; b = 34 + p * 95;
+    } else {
+      const v = Math.max(-1, Math.min(1, ez[i] * 1.6));
+      const pos = Math.max(0, v), neg = Math.max(0, -v);
+      r = (0.03 + 1.0 * Math.pow(pos, 0.8)) * 255;
+      g = (0.05 + 0.55 * pos + 0.72 * Math.pow(neg, 0.85)) * 255;
+      b = (0.11 + 0.18 * pos + 1.0 * Math.pow(neg, 0.72)) * 255;
+    }
+    if (eps[i] > 1.1 && !pec[i]) {
+      const m = Math.min(0.45, (eps[i] - 1) / 12);
+      r = r * (1 - m) + 90 * m; g = g * (1 - m) + 225 * m; b = b * (1 - m) + 250 * m;
+    }
+    const o = i * 4; d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = 255;
+  }
+  octx.putImageData(img, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(off, 0, 0, canvas.width, canvas.height);
+  document.getElementById("m-e").textContent = (en / 10).toFixed(1);
+  document.getElementById("m-fps").textContent = Math.round(fps);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
