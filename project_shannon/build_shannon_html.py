@@ -21,6 +21,10 @@ def main():
         "win11_webcam_qrng_nz_raw",
         "win11_webcam_qrng_whitened",
         "win11_audio_adc_whitened",
+        "mac_secrandom",
+        "mac_metal_gpu_race_whitened",
+        "mac_cntvct_jitter_whitened",
+        "mac_core_race_whitened",
     ]
     clouds = {}
     for k in cloud_keys:
@@ -136,7 +140,7 @@ def main():
 <header>
   <div class="kicker">Glacier.ScienceLab &nbsp;//&nbsp; Suite #11</div>
   <h1>PROJECT SHANNON &mdash; Hardware &amp; Quantum Entropy Lab</h1>
-  <div class="sub">Live bare-metal entropy harvest across Windows 11 and Linux (.200), both on AMD Ryzen AI 9 HX 370 silicon, with a standalone Apple Silicon M6 probe ready to run. Zero external CDN dependencies &mdash; all measurements embedded directly from real hardware dumps.</div>
+  <div class="sub">Live bare-metal entropy harvest across <b>three machines</b>: Windows 11 (Ryzen AI 9 HX 370), Linux (Ryzen AI 9 HX 370), and macOS (Apple M6 Mac Mini + Metal 4 GPU atomic race). Zero external CDN dependencies &mdash; all measurements embedded directly from real hardware dumps.</div>
   <div class="badges" id="header-badges"></div>
 </header>
 
@@ -190,8 +194,8 @@ def main():
         In a dim room (luma 20.5, mean abs delta 0.15), the ASUS FHD webcam's ISP clamped <b>86.8%</b> of consecutive frame deltas to zero, causing naive raw LSBs to drop to H1 = 0.4968. Filtering strictly to <b>nonzero photon/read-noise deltas</b> plus SHA-256 conditioning restored cryptographic quality without touching privacy or scene content.
       </div>
       <div class="finding emerald">
-        <h3>3. Realtek Mic ADC &amp; Missing RDSEED</h3>
-        CPUID leaf 7 EBX bit 18 returned <b>0</b> on this Ryzen AI 9 HX 370 SKU (<code>RDSEED</code> absent; only <code>RDRAND</code> at ~238&ndash;248 MB/s). Meanwhile, a quiet Realtek microphone ADC (RMS = 0.50 LSB quantization floor) jumped from biased raw LSBs to <b>full statistical pass</b> after 2:1 SHA-256 whitening.
+        <h3>3. Apple M6 Metal 4 Race &amp; 1,287 MB/s SecRandom</h3>
+        First attempt on M6 GPU (<code>TPB=128</code>) hit hardware SIMD-group coalescing, collapsing to 4 exact Gray-code bytes (<b>H1 = 2.0000</b>). Switching to zero-seed inter-core threadgroup racing (<b>512&times;1</b>) flipped <b>55.81%</b> of bits between identical runs (<b>6.06 MB/s</b> raw; 7/8 pass at 4:1 SHA-256). <code>SecRandomCopyBytes</code> topped <b>1,287 MB/s</b> (~3&times; Win11/Linux), and <code>FEAT_RNG</code> is absent on M6.
       </div>
     </div>
   </section>
@@ -230,11 +234,10 @@ def main():
         <div class="canvas-hint">Serial byte correlation r<sub>k</sub> for selected stream in the 3D cube vs. white-noise &plusmn;0.02 band.</div>
       </div>
       <div>
-        <div class="desc" style="margin-bottom:6px">M6 Mac Mini SSH rejected local keys, so a standalone zero-dependency native probe is packaged in <code>probes/</code> with runtime <code>sysctlbyname("hw.optional.arm.FEAT_RNG")</code> gating for ARM64 <code>RNDR</code>/<code>RNDRRS</code>, <code>SecRandomCopyBytes</code>, <code>CNTVCT_EL0</code> jitter, and multi-core atomic race jitter:</div>
+        <div class="desc" style="margin-bottom:6px"><b>LIVE on Apple M6 Mac Mini</b> (<code>arm64</code>, macOS 27.3, Metal 4 UMA). Re-run both the CPU probe and the zero-seed 512&times;1 Metal GPU inter-core arrival race anytime via:</div>
         <pre>bash project_shannon/probes/run_mac_quantum_entropy.sh
-# Copy project_shannon/raw_mac/* into project_shannon/raw/
-# Then re-run:
-python project_shannon/shannon_gauntlet.py</pre>
+# Outputs: mac_secrandom, mac_cntvct_jitter_{raw,whitened},
+#          mac_core_race_{raw,whitened}, mac_metal_gpu_race_{raw,whitened}</pre>
       </div>
     </div>
   </section>
@@ -273,6 +276,10 @@ python project_shannon/shannon_gauntlet.py</pre>
     win11_webcam_qrng_nz_raw: "Win11 Webcam NonZero Raw",
     win11_webcam_qrng_whitened: "Win11 Webcam NonZero + SHA-256",
     win11_audio_adc_whitened: "Win11 Mic ADC + SHA-256",
+    mac_secrandom: "Apple M6 SecRandom (1,287 MB/s)",
+    mac_metal_gpu_race_whitened: "Apple M6 Metal GPU Race + SHA-256",
+    mac_cntvct_jitter_whitened: "Apple M6 CNTVCT+L1/L2 + SHA-256",
+    mac_core_race_whitened: "Apple M6 Core Race + SHA-256",
   };
   Object.keys(CLOUDS).forEach(k => {
     const opt = document.createElement("option");
@@ -342,7 +349,7 @@ python project_shannon/shannon_gauntlet.py</pre>
 
   const colorFor = k => {
     if (k === "ctrl_randu_lcg") return "#f87171";
-    if (k.includes("webcam") || k.includes("audio")) return "#34d399";
+    if (k.includes("webcam") || k.includes("audio") || k.includes("metal_gpu")) return "#34d399";
     if (k === "__browser_csprng__") return "#a78bfa";
     if (k.includes("jitter") || k.includes("race")) return "#fbbf24";
     return "#22d3ee";

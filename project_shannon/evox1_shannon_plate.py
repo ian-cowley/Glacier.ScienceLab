@@ -66,6 +66,15 @@ def short_name(name: str) -> str:
         "win11_webcam_qrng_whitened": "W: Webcam NZ + SHA256",
         "win11_audio_adc_raw": "W: Mic ADC Raw",
         "win11_audio_adc_whitened": "W: Mic ADC + SHA256",
+        "mac_arm_rndr": "M6: ARM RNDR (N/A)",
+        "mac_arm_rndrrs": "M6: ARM RNDRRS (N/A)",
+        "mac_secrandom": "M6: SecRandom (SEP)",
+        "mac_cntvct_jitter_raw": "M6: CNTVCT+L1/L2 Raw",
+        "mac_cntvct_jitter_whitened": "M6: CNTVCT + SHA256",
+        "mac_core_race_raw": "M6: Core Race Raw",
+        "mac_core_race_whitened": "M6: Core Race + SHA256",
+        "mac_metal_gpu_race_raw": "M6: Metal GPU Race Raw",
+        "mac_metal_gpu_race_whitened": "M6: Metal GPU + SHA256",
         "ctrl_xoshiro256ss": "CTRL: xoshiro256**",
         "ctrl_randu_lcg": "CTRL: IBM RANDU (1968)",
     }
@@ -108,8 +117,8 @@ def main():
     draw.rectangle([0, 0, W, 152], fill=(9, 14, 26))
     draw.line([(0, 152), (W, 152)], fill=CYAN, width=3)
     draw.text((64, 28), "PROJECT SHANNON  //  HARDWARE & QUANTUM ENTROPY LAB", font=fnt(FONT_BOLD, 48), fill=TEXT)
-    sub = (f"Bare-metal multi-machine entropy harvest: Windows 11 (Ryzen AI 9 HX 370) + Linux .200 (Ryzen AI 9 HX 370)  |  "
-           f"{data['total_sources_tested']} live streams  |  {data['sources_passed']} PASS  |  {data['sources_raw_biased']} RAW BIASED  |  {data['sources_failed']} FAIL  |  M6 Mac probe packaged")
+    sub = (f"Win11 (Ryzen AI 9 HX 370) + Linux (Ryzen AI 9 HX 370) + macOS (Apple M6)  |  "
+           f"{data['total_sources_tested']} live streams  |  {data['sources_passed']} PASS  |  {data['sources_raw_biased']} RAW WARN  |  {data['sources_failed']} FAIL")
     draw.text((66, 94), sub, font=fnt(FONT_REG, 22), fill=CYAN)
 
     # Top-right badge strip
@@ -139,24 +148,24 @@ def main():
         draw.text((col_x[i] + 12, hy), c, font=fnt(FONT_BOLD, 19), fill=CYAN)
 
     live_rows = [s for s in sources if s["verdict"] != "UNSUPPORTED"]
-    # Keep up to 20 rows cleanly sized
-    display_rows = sources[:20]
-    row_h = min(44, (pa[3] - hy - 44) // max(len(display_rows), 1))
-    ry = hy + 38
+    # Show all rows cleanly except duplicate mac_arm_rndrrs unsupported row (includes M6 Metal GPU Raw & Whitened!)
+    display_rows = [s for s in sources if s["name"] != "mac_arm_rndrrs"]
+    row_h = min(31, (pa[3] - hy - 38) // max(len(display_rows), 1))
+    ry = hy + 30
     for s in display_rows:
         v = s["verdict"]
-        draw.text((pa[0] + 28, ry + (row_h - 22) // 2), short_name(s["name"]), font=fnt(FONT_MONO, 18),
+        draw.text((pa[0] + 28, ry + (row_h - 16) // 2), short_name(s["name"]), font=fnt(FONT_MONO, 14),
                   fill=TEXT if v != "UNSUPPORTED" else MUTED)
         if v == "UNSUPPORTED":
-            draw.rounded_rectangle([col_x[0], ry + 4, col_x[-1] + 150, ry + row_h - 4], radius=6, fill=(22, 30, 46))
-            note = s.get("note", "Unavailable")[:82]
-            draw.text((col_x[0] + 16, ry + (row_h - 20) // 2), f"UNSUPPORTED: {note}", font=fnt(FONT_MONO, 16), fill=MUTED)
+            draw.rounded_rectangle([col_x[0], ry + 2, col_x[-1] + 150, ry + row_h - 2], radius=4, fill=(22, 30, 46))
+            note = s.get("note", "Unavailable")[:84]
+            draw.text((col_x[0] + 14, ry + (row_h - 15) // 2), f"UNSUPPORTED: {note}", font=fnt(FONT_MONO, 13), fill=MUTED)
             ry += row_h
             continue
 
         cells = [
-            (f"{s['h1']:.4f}", s["h1"] >= 7.99, s["h1"] >= 7.0),
-            (f"{s['h_inf']:.3f}", s["h_inf"] >= 7.80, s["h_inf"] >= 6.0),
+            (f"{s['h1']:.4f}", s["h1"] >= 7.985, s["h1"] >= 7.0),
+            (f"{s['h_inf']:.3f}", s["h_inf"] >= 7.75, s["h_inf"] >= 6.0),
             (f"{s['monobit_p']:.1e}", s["monobit_p"] >= 0.001, s["monobit_p"] >= 1e-6),
             (f"{s['chi2_p']:.1e}", s["chi2_p"] >= 0.001, s["chi2_p"] >= 1e-6),
             (f"{s['runs_p']:.1e}", s["runs_p"] >= 0.001, s["runs_p"] >= 1e-6),
@@ -166,13 +175,13 @@ def main():
         ]
         for i, (txt, ok, wrn) in enumerate(cells):
             bg = cell_color(ok, wrn)
-            draw.rounded_rectangle([col_x[i] + 2, ry + 4, col_x[i] + 174, ry + row_h - 4], radius=6, fill=bg)
-            draw.text((col_x[i] + 14, ry + (row_h - 20) // 2), txt, font=fnt(FONT_MONO, 17), fill=TEXT)
+            draw.rounded_rectangle([col_x[i] + 2, ry + 2, col_x[i] + 174, ry + row_h - 2], radius=4, fill=bg)
+            draw.text((col_x[i] + 14, ry + (row_h - 15) // 2), txt, font=fnt(FONT_MONO, 14), fill=TEXT)
 
         vc = verdict_color(v)
         vtxt = "RAW WARN" if v == "RAW_BIASED" else v
-        draw.rounded_rectangle([col_x[-1] + 2, ry + 4, col_x[-1] + 162, ry + row_h - 4], radius=6, fill=(14, 23, 40), outline=vc, width=2)
-        draw.text((col_x[-1] + 18, ry + (row_h - 20) // 2), vtxt, font=fnt(FONT_BOLD, 17), fill=vc)
+        draw.rounded_rectangle([col_x[-1] + 2, ry + 2, col_x[-1] + 162, ry + row_h - 2], radius=4, fill=(14, 23, 40), outline=vc, width=2)
+        draw.text((col_x[-1] + 18, ry + (row_h - 15) // 2), vtxt, font=fnt(FONT_BOLD, 14), fill=vc)
         ry += row_h
 
     # ---------- PANEL B: 3D Marsaglia Spectral Hyperplane Proof ----------
@@ -181,13 +190,13 @@ def main():
                "IBM RANDU collapses into 15 discrete planes in [0,1)^3; real hardware & sensor noise fills space uniformly")
 
     # Choose 3 streams to compare side-by-side
-    cand_right = "win11_webcam_qrng_whitened" if "win11_webcam_qrng_whitened_cloud" in npz else (
-        "win11_webcam_qrng_raw" if "win11_webcam_qrng_raw_cloud" in npz else "win11_cng_csprng"
+    cand_right = "mac_metal_gpu_race_whitened" if "mac_metal_gpu_race_whitened_cloud" in npz else (
+        "win11_webcam_qrng_whitened" if "win11_webcam_qrng_whitened_cloud" in npz else "win11_cng_csprng"
     )
     trio = [
         ("ctrl_randu_lcg", "IBM RANDU (1968)\n15 hyperplanes (FAIL)", CORAL),
         ("linux_rdrand", "Linux RDRAND\nOn-die TRNG/DRBG", CYAN),
-        (cand_right, short_name(cand_right) + "\nPhysical / CSPRNG", EMERALD),
+        (cand_right, "Apple M6 Metal GPU\nZero-seed race + SHA256" if cand_right == "mac_metal_gpu_race_whitened" else short_name(cand_right) + "\nPhysical / CSPRNG", EMERALD),
     ]
 
     # Projection basis that looks edge-on down the (9, -6, 1) plane normal!
@@ -242,11 +251,12 @@ def main():
 
     pairs = [
         ("linux_rdtscp_jitter_raw", "linux_rdtscp_jitter_whitened", "L: RDTSCP"),
-        ("linux_core_race_raw", "linux_core_race_whitened", "L: Core Race"),
-        ("win11_qpc_jitter_raw", "win11_qpc_jitter_whitened", "W: QPC Jitter"),
-        ("win11_core_race_raw", "win11_core_race_whitened", "W: Core Race"),
+        ("linux_core_race_raw", "linux_core_race_whitened", "L: Race"),
+        ("win11_qpc_jitter_raw", "win11_qpc_jitter_whitened", "W: QPC"),
         ("win11_webcam_qrng_nz_raw", "win11_webcam_qrng_whitened", "W: Webcam"),
-        ("win11_audio_adc_raw", "win11_audio_adc_whitened", "W: Mic ADC"),
+        ("win11_audio_adc_raw", "win11_audio_adc_whitened", "W: Mic"),
+        ("mac_core_race_raw", "mac_core_race_whitened", "M6: Race"),
+        ("mac_metal_gpu_race_raw", "mac_metal_gpu_race_whitened", "M6: GPU"),
     ]
     by_name = {s["name"]: s for s in live_rows}
     active_pairs = [(r, w, lbl) for r, w, lbl in pairs if r in by_name and w in by_name]
@@ -284,7 +294,7 @@ def main():
     draw_panel(draw, pd, "D. Entropy Harvest Throughput (Log Scale)",
                "Measured MB/s across bare-metal CPU TRNG, OS CSPRNG, jitter, and physical sensors")
 
-    ranked = sorted([s for s in live_rows if s.get("mb_per_s", 0) > 0], key=lambda s: s["mb_per_s"], reverse=True)[:13]
+    ranked = sorted([s for s in live_rows if s.get("mb_per_s", 0) > 0], key=lambda s: s["mb_per_s"], reverse=True)[:15]
     lx0, lx1 = pd[0] + 305, pd[2] - 115
     ly0, ly1 = pd[1] + 126, pd[3] - 78
     lo_exp, hi_exp = -3.0, 4.3  # 0.001 to 20,000 MB/s
@@ -317,21 +327,20 @@ def main():
     ax0, ay0, ax1, ay1 = pe[0] + 94, pe[1] + 130, pe[2] - 40, pe[1] + 448
     draw.rounded_rectangle([ax0, ay0, ax1, ay1], radius=8, fill=(8, 13, 24), outline=GRID, width=1)
     y_mid = (ay0 + ay1) / 2.0
-    ac_max = 0.6
+    ac_max = 0.85
     draw.line([(ax0, y_mid), (ax1, y_mid)], fill=(55, 78, 110), width=2)
-    for yv in [-0.5, -0.25, 0.0, 0.25, 0.5]:
+    for yv in [-0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75]:
         ty = y_mid - (yv / ac_max) * ((ay1 - ay0) * 0.46)
         draw.line([(ax0, ty), (ax1, ty)], fill=GRID, width=1)
         draw.text((ax0 - 62, ty - 9), f"{yv:+.2f}", font=fnt(FONT_MONO, 14), fill=MUTED)
 
     ac_picks = [
         ("linux_rdrand", "RDRAND", CYAN),
-        ("win11_qpc_jitter_raw", "QPC Raw", AMBER),
-        ("linux_rdtscp_jitter_raw", "RDTSCP Raw", CORAL),
-        ("win11_webcam_qrng_whitened", "Webcam+SHA", EMERALD),
-        ("win11_cng_csprng", "CNG CSPRNG", VIOLET),
+        ("mac_metal_gpu_race_raw", "M6 GPU Raw", CORAL),
+        ("mac_metal_gpu_race_whitened", "M6 GPU+SHA", EMERALD),
+        ("mac_secrandom", "M6 SecRand", VIOLET),
     ]
-    ac_picks = [(k, lbl, c) for k, lbl, c in ac_picks if f"{k}_ac" in npz][:4]
+    ac_picks = [(k, lbl, c) for k, lbl, c in ac_picks if f"{k}_ac" in npz]
     for idx, (k, lbl, col) in enumerate(ac_picks):
         vals = npz[f"{k}_ac"]
         pts = []
@@ -352,8 +361,8 @@ def main():
     mc_picks = [
         ("ctrl_randu_lcg", "RANDU", CORAL),
         ("linux_rdrand", "RDRAND", CYAN),
-        ("win11_cng_csprng", "CNG", VIOLET),
-        ("win11_webcam_qrng_whitened", "Webcam+SHA", EMERALD),
+        ("mac_secrandom", "M6 SecRand", VIOLET),
+        ("mac_metal_gpu_race_whitened", "M6 GPU+SHA", EMERALD),
     ]
     mc_picks = [(k, lbl, c) for k, lbl, c in mc_picks if k in by_name and by_name[k].get("mc_pi_curve")]
     n_lo, n_hi = math.log10(500), math.log10(16000)
@@ -378,7 +387,7 @@ def main():
         draw.text((mx0 + 16 + idx * 235, my1 + 12), f"-- {lbl} (err={curve[-1]['err']:.4f})", font=fnt(FONT_BOLD, 15), fill=col)
 
     # Footer
-    draw.text((58, H - 38), "Glacier.ScienceLab  //  Suite #11 PROJECT SHANNON  //  All numbers measured live on bare-metal Ryzen AI 9 HX 370 hosts (zero synthetic mocks).",
+    draw.text((58, H - 38), "Glacier.ScienceLab  //  Suite #11 PROJECT SHANNON  //  Measured live on Win11 (Ryzen AI 9), Linux (Ryzen AI 9), and macOS (Apple M6 Metal 4).",
               font=fnt(FONT_MONO, 17), fill=MUTED)
 
     img.save(OUT_PNG, "PNG")

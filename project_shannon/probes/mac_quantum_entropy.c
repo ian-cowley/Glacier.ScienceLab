@@ -236,33 +236,40 @@ int main(int argc, char **argv) {
         }
     }
 
-    /* 3. CNTVCT_EL0 microarchitectural timer jitter (raw + SHA-256 4:1) */
+    /* 3. CNTVCT_EL0 pure-timing jitter over 128KB L1/L2 cache-bounce workload (no PRNG/data bits mixed in) */
     {
         size_t total_raw = TARGET_BYTES * WHITEN_RATIO;
+        const size_t arena_n = 16384; /* 128 KB — spans L1/L2 boundary */
+        uint64_t *arena = (uint64_t *)malloc(arena_n * sizeof(uint64_t));
+        for (size_t i = 0; i < arena_n; i++) arena[i] = i * 6364136223846793005ULL + 1ULL;
+        size_t idx = 0;
         uint64_t t0 = now_ns();
         uint64_t prev = read_cntvct();
         for (size_t i = 0; i < total_raw; i++) {
             uint8_t byte_val = 0;
             for (int b = 0; b < 8; b++) {
-                volatile uint64_t acc = 0;
-                for (int k = 0; k < 20; k++) acc += (uint64_t)(k * 2654435761u);
-                (void)acc;
+                for (int k = 0; k < 32; k++) {
+                    idx = (idx + arena[idx & (arena_n - 1)] + 97ULL) & (arena_n - 1);
+                    arena[idx] ^= (uint64_t)k;
+                }
                 uint64_t cur = read_cntvct();
                 uint64_t d = cur - prev;
                 prev = cur;
-                byte_val = (uint8_t)((byte_val << 1) | ((d ^ (d >> 1)) & 1ULL));
+                uint64_t mix = d ^ (d >> 1) ^ (d >> 2) ^ (d >> 3) ^ (d >> 5);
+                byte_val = (uint8_t)((byte_val << 1) | (uint8_t)__builtin_parityll(mix));
             }
             buf[i] = byte_val;
         }
         uint64_t el_raw = now_ns() - t0;
+        free(arena);
         write_bin(outdir, "mac_cntvct_jitter_raw", buf, TARGET_BYTES);
-        EMIT_MAC("mac_cntvct_jitter_raw", "cpu_jitter_raw", 1, TARGET_BYTES, el_raw / WHITEN_RATIO, 1, "1-bit LSB of CNTVCT_EL0 deltas");
+        EMIT_MAC("mac_cntvct_jitter_raw", "cpu_jitter_raw", 1, TARGET_BYTES, el_raw / WHITEN_RATIO, 1, "Pure CNTVCT_EL0 timing delta parity (32-step L1/L2 load)");
 
         uint64_t tw0 = now_ns();
         sha256_whiten(buf, total_raw, wbuf, TARGET_BYTES);
         uint64_t el_w = el_raw + (now_ns() - tw0);
         write_bin(outdir, "mac_cntvct_jitter_whitened", wbuf, TARGET_BYTES);
-        EMIT_MAC("mac_cntvct_jitter_whitened", "cpu_jitter_sha256", 1, TARGET_BYTES, el_w, 1, "SHA-256 4:1 conditioned CNTVCT_EL0 jitter");
+        EMIT_MAC("mac_cntvct_jitter_whitened", "cpu_jitter_sha256", 1, TARGET_BYTES, el_w, 1, "SHA-256 4:1 conditioned pure CNTVCT_EL0 jitter");
     }
 
     /* 4. Multi-core Apple Silicon atomic/cache-coherency race jitter */
