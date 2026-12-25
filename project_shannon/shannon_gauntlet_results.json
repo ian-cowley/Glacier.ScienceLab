@@ -1,0 +1,1521 @@
+{
+  "project": "PROJECT SHANNON \u2014 Hardware & Quantum Entropy Lab",
+  "platforms": {
+    "linux": {
+      "platform": "linux_x86_64",
+      "hostname": "fedora",
+      "target_bytes": 131072,
+      "cpuid": {
+        "rdrand": true,
+        "rdseed": false
+      }
+    },
+    "win11": {
+      "platform": "windows_11_x86_64",
+      "hostname": "ASUSHX",
+      "cpu_threads": 24,
+      "qpc_frequency_hz": 10000000
+    }
+  },
+  "total_sources_tested": 19,
+  "sources_passed": 10,
+  "sources_raw_biased": 3,
+  "sources_failed": 6,
+  "sources_unsupported": 1,
+  "sources": [
+    {
+      "name": "linux_rdrand",
+      "kind": "hardware_trng_drbg",
+      "supported": true,
+      "n_bytes": 131072,
+      "elapsed_ms": 0.526,
+      "mb_per_s": 237.809,
+      "ns_per_word": 32.08,
+      "note": "CPUID.01H:ECX.30=1 retries=0",
+      "platform_key": "linux",
+      "n_bits": 1048576,
+      "h1": 7.99869,
+      "h_inf": 7.83509,
+      "ones_frac": 0.500562,
+      "monobit_p": 0.25,
+      "chi2_stat": 239.0,
+      "chi2_p": 0.7562,
+      "runs_p": 0.1767,
+      "autocorr_lags_1_16": [
+        -0.0035,
+        -0.00159,
+        -0.00332,
+        0.00101,
+        0.00315,
+        -0.00082,
+        0.00114,
+        0.00224,
+        0.00048,
+        -0.00135,
+        0.00416,
+        0.00113,
+        -0.00063,
+        0.0037,
+        0.00152,
+        -0.00128
+      ],
+      "max_abs_autocorr": 0.00416,
+      "zlib_ratio": 1.00035,
+      "marsaglia_mod_zero_frac": 0.0,
+      "marsaglia_ks_stat": 0.00713,
+      "marsaglia_ks_p": 0.6324,
+      "marsaglia_empty_bin_frac": 0.0278,
+      "mc_pi_hat": 3.14625,
+      "mc_pi_err": 0.004657,
+      "mc_pi_curve": [
+        {
+          "n": 500,
+          "pi_hat": 3.112,
+          "err": 0.029593
+        },
+        {
+          "n": 1000,
+          "pi_hat": 3.152,
+          "err": 0.010407
+        },
+        {
+          "n": 2000,
+          "pi_hat": 3.114,
+          "err": 0.027593
+        },
+        {
+          "n": 4000,
+          "pi_hat": 3.128,
+          "err": 0.013593
+        },
+        {
+          "n": 8000,
+          "pi_hat": 3.1235,
+          "err": 0.018093
+        },
+        {
+          "n": 16000,
+          "pi_hat": 3.14625,
+          "err": 0.004657
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "name": "linux_rdseed",
+      "kind": "hardware_trng_raw",
+      "supported": false,
+      "n_bytes": 0,
+      "elapsed_ms": 0.0,
+      "mb_per_s": 0.0,
+      "ns_per_word": 0.0,
+      "note": "CPUID.07H:EBX.18=0 (absent on this SKU)",
+      "platform_key": "linux",
+      "verdict": "UNSUPPORTED"
+    },
+    {
+      "name": "linux_rdtscp_naive_stuck",
+      "kind": "cpu_jitter_raw",
+      "supported": true,
+      "n_bytes": 131072,
+      "elapsed_ms": 19.0,
+      "mb_per_s": 6.579,
+      "ns_per_word": 144.96,
+      "note": "Naive 1-bit LSB tight loop (coarse TSC trap)",
+      "platform_key": "linux",
+      "n_bits": 1048576,
+      "h1": -0.0,
+      "h_inf": -0.0,
+      "ones_frac": 0.0,
+      "monobit_p": 0.0,
+      "chi2_stat": 33423360.0,
+      "chi2_p": 0.0,
+      "runs_p": 0.0,
+      "autocorr_lags_1_16": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "max_abs_autocorr": 1.0,
+      "zlib_ratio": 0.00114,
+      "marsaglia_mod_zero_frac": 1.0,
+      "marsaglia_ks_stat": 1.0,
+      "marsaglia_ks_p": 0.0,
+      "marsaglia_empty_bin_frac": 0.9944,
+      "mc_pi_hat": 4.0,
+      "mc_pi_err": 0.858407,
+      "mc_pi_curve": [
+        {
+          "n": 500,
+          "pi_hat": 4.0,
+          "err": 0.858407
+        },
+        {
+          "n": 1000,
+          "pi_hat": 4.0,
+          "err": 0.858407
+        },
+        {
+          "n": 2000,
+          "pi_hat": 4.0,
+          "err": 0.858407
+        },
+        {
+          "n": 4000,
+          "pi_hat": 4.0,
+          "err": 0.858407
+        },
+        {
+          "n": 8000,
+          "pi_hat": 4.0,
+          "err": 0.858407
+        },
+        {
+          "n": 16000,
+          "pi_hat": 4.0,
+          "err": 0.858407
+        }
+      ],
+      "verdict": "FAIL"
+    },
+    {
+      "name": "linux_rdtscp_jitter_raw",
+      "kind": "cpu_jitter_raw",
+      "supported": true,
+      "n_bytes": 131072,
+      "elapsed_ms": 51.224,
+      "mb_per_s": 2.44,
+      "ns_per_word": 390.81,
+      "note": "RDTSCP+L1/L2+CLOCK_MONO parity fold",
+      "platform_key": "linux",
+      "n_bits": 1048576,
+      "h1": 7.99785,
+      "h_inf": 7.75445,
+      "ones_frac": 0.499429,
+      "monobit_p": 0.242,
+      "chi2_stat": 389.21,
+      "chi2_p": 1.205e-07,
+      "runs_p": 9.706e-05,
+      "autocorr_lags_1_16": [
+        0.00564,
+        -0.00165,
+        0.00871,
+        0.0008,
+        0.00297,
+        0.0053,
+        0.00106,
+        -0.00199,
+        -0.00187,
+        0.00512,
+        -0.00324,
+        -0.00372,
+        0.00017,
+        -0.00189,
+        0.00283,
+        -0.00074
+      ],
+      "max_abs_autocorr": 0.00871,
+      "zlib_ratio": 1.00035,
+      "marsaglia_mod_zero_frac": 0.0,
+      "marsaglia_ks_stat": 0.00845,
+      "marsaglia_ks_p": 0.4139,
+      "marsaglia_empty_bin_frac": 0.05,
+      "mc_pi_hat": 3.15425,
+      "mc_pi_err": 0.012657,
+      "mc_pi_curve": [
+        {
+          "n": 500,
+          "pi_hat": 3.104,
+          "err": 0.037593
+        },
+        {
+          "n": 1000,
+          "pi_hat": 3.132,
+          "err": 0.009593
+        },
+        {
+          "n": 2000,
+          "pi_hat": 3.148,
+          "err": 0.006407
+        },
+        {
+          "n": 4000,
+          "pi_hat": 3.152,
+          "err": 0.010407
+        },
+        {
+          "n": 8000,
+          "pi_hat": 3.1635,
+          "err": 0.021907
+        },
+        {
+          "n": 16000,
+          "pi_hat": 3.15425,
+          "err": 0.012657
+        }
+      ],
+      "verdict": "RAW_BIASED"
+    },
+    {
+      "name": "linux_rdtscp_jitter_whitened",
+      "kind": "cpu_jitter_sha256",
+      "supported": true,
+      "n_bytes": 131072,
+      "elapsed_ms": 206.879,
+      "mb_per_s": 0.604,
+      "ns_per_word": 1578.36,
+      "note": "SHA-256 4:1 conditioned RDTSCP+L1/L2 jitter",
+      "platform_key": "linux",
+      "n_bits": 1048576,
+      "h1": 7.99877,
+      "h_inf": 7.86557,
+      "ones_frac": 0.500009,
+      "monobit_p": 0.986,
+      "chi2_stat": 222.22,
+      "chi2_p": 0.9317,
+      "runs_p": 0.3586,
+      "autocorr_lags_1_16": [
+        0.00059,
+        0.00371,
+        0.00461,
+        -0.00011,
+        -0.00125,
+        -0.00207,
+        0.00395,
+        -0.00326,
+        -0.00174,
+        0.00473,
+        -0.00412,
+        0.00312,
+        0.00279,
+        0.00411,
+        0.00361,
+        0.00074
+      ],
+      "max_abs_autocorr": 0.00473,
+      "zlib_ratio": 1.00035,
+      "marsaglia_mod_zero_frac": 0.0,
+      "marsaglia_ks_stat": 0.00928,
+      "marsaglia_ks_p": 0.3017,
+      "marsaglia_empty_bin_frac": 0.0556,
+      "mc_pi_hat": 3.11775,
+      "mc_pi_err": 0.023843,
+      "mc_pi_curve": [
+        {
+          "n": 500,
+          "pi_hat": 3.264,
+          "err": 0.122407
+        },
+        {
+          "n": 1000,
+          "pi_hat": 3.204,
+          "err": 0.062407
+        },
+        {
+          "n": 2000,
+          "pi_hat": 3.16,
+          "err": 0.018407
+        },
+        {
+          "n": 4000,
+          "pi_hat": 3.123,
+          "err": 0.018593
+        },
+        {
+          "n": 8000,
+          "pi_hat": 3.127,
+          "err": 0.014593
+        },
+        {
+          "n": 16000,
+          "pi_hat": 3.11775,
+          "err": 0.023843
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "name": "linux_core_race_raw",
+      "kind": "multicore_race_raw",
+      "supported": true,
+      "n_bytes": 131072,
+      "elapsed_ms": 14.28,
+      "mb_per_s": 8.754,
+      "ns_per_word": 108.95,
+      "note": "2-pthread shared counter race LSB",
+      "platform_key": "linux",
+      "n_bits": 1048576,
+      "h1": 3.26417,
+      "h_inf": 1.50546,
+      "ones_frac": 0.103724,
+      "monobit_p": 0.0,
+      "chi2_stat": 5671465.15,
+      "chi2_p": 0.0,
+      "runs_p": 0.0,
+      "autocorr_lags_1_16": [
+        0.05958,
+        0.0797,
+        0.15237,
+        0.02959,
+        0.05306,
+        0.10298,
+        0.02069,
+        0.05237,
+        0.08448,
+        0.03297,
+        0.05107,
+        0.07476,
+        0.0377,
+        0.05517,
+        0.06931,
+        0.03861
+      ],
+      "max_abs_autocorr": 0.15237,
+      "zlib_ratio": 0.3998,
+      "marsaglia_mod_zero_frac": 0.003388,
+      "marsaglia_ks_stat": 0.14587,
+      "marsaglia_ks_p": 2.728e-203,
+      "marsaglia_empty_bin_frac": 0.3333,
+      "mc_pi_hat": 4.0,
+      "mc_pi_err": 0.858407,
+      "mc_pi_curve": [
+        {
+          "n": 500,
+          "pi_hat": 4.0,
+          "err": 0.858407
+        },
+        {
+          "n": 1000,
+          "pi_hat": 4.0,
+          "err": 0.858407
+        },
+        {
+          "n": 2000,
+          "pi_hat": 4.0,
+          "err": 0.858407
+        },
+        {
+          "n": 4000,
+          "pi_hat": 4.0,
+          "err": 0.858407
+        },
+        {
+          "n": 8000,
+          "pi_hat": 4.0,
+          "err": 0.858407
+        },
+        {
+          "n": 16000,
+          "pi_hat": 4.0,
+          "err": 0.858407
+        }
+      ],
+      "verdict": "FAIL"
+    },
+    {
+      "name": "linux_core_race_whitened",
+      "kind": "multicore_race_sha256",
+      "supported": true,
+      "n_bytes": 131072,
+      "elapsed_ms": 59.096,
+      "mb_per_s": 2.115,
+      "ns_per_word": 450.87,
+      "note": "SHA-256 4:1 conditioned 2-pthread race",
+      "platform_key": "linux",
+      "n_bits": 1048576,
+      "h1": 7.99858,
+      "h_inf": 7.80278,
+      "ones_frac": 0.499734,
+      "monobit_p": 0.5858,
+      "chi2_stat": 258.54,
+      "chi2_p": 0.4264,
+      "runs_p": 0.522,
+      "autocorr_lags_1_16": [
+        -0.00037,
+        -0.00133,
+        -0.00331,
+        -0.00301,
+        -0.00303,
+        0.00318,
+        -0.00081,
+        0.00149,
+        0.00092,
+        0.00012,
+        0.00408,
+        -0.00191,
+        0.00154,
+        0.00377,
+        -0.00269,
+        0.00308
+      ],
+      "max_abs_autocorr": 0.00408,
+      "zlib_ratio": 1.00035,
+      "marsaglia_mod_zero_frac": 0.0,
+      "marsaglia_ks_stat": 0.00984,
+      "marsaglia_ks_p": 0.2393,
+      "marsaglia_empty_bin_frac": 0.0278,
+      "mc_pi_hat": 3.1745,
+      "mc_pi_err": 0.032907,
+      "mc_pi_curve": [
+        {
+          "n": 500,
+          "pi_hat": 3.056,
+          "err": 0.085593
+        },
+        {
+          "n": 1000,
+          "pi_hat": 3.12,
+          "err": 0.021593
+        },
+        {
+          "n": 2000,
+          "pi_hat": 3.126,
+          "err": 0.015593
+        },
+        {
+          "n": 4000,
+          "pi_hat": 3.147,
+          "err": 0.005407
+        },
+        {
+          "n": 8000,
+          "pi_hat": 3.1555,
+          "err": 0.013907
+        },
+        {
+          "n": 16000,
+          "pi_hat": 3.1745,
+          "err": 0.032907
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "name": "linux_getrandom",
+      "kind": "os_csprng",
+      "supported": true,
+      "n_bytes": 131072,
+      "elapsed_ms": 0.264,
+      "mb_per_s": 473.523,
+      "ns_per_word": 16.11,
+      "note": "Linux kernel getrandom(2) ChaCha20 pool",
+      "platform_key": "linux",
+      "n_bits": 1048576,
+      "h1": 7.99853,
+      "h_inf": 7.81761,
+      "ones_frac": 0.499187,
+      "monobit_p": 0.09571,
+      "chi2_stat": 266.78,
+      "chi2_p": 0.2935,
+      "runs_p": 0.08403,
+      "autocorr_lags_1_16": [
+        0.00067,
+        -0.00226,
+        0.00238,
+        0.00093,
+        -0.00114,
+        0.00435,
+        0.00305,
+        -0.0005,
+        0.00206,
+        -0.00077,
+        -0.00249,
+        0.00077,
+        0.00422,
+        0.00498,
+        -0.00035,
+        0.0032
+      ],
+      "max_abs_autocorr": 0.00498,
+      "zlib_ratio": 1.00035,
+      "marsaglia_mod_zero_frac": 0.0,
+      "marsaglia_ks_stat": 0.01101,
+      "marsaglia_ks_p": 0.1407,
+      "marsaglia_empty_bin_frac": 0.0389,
+      "mc_pi_hat": 3.156,
+      "mc_pi_err": 0.014407,
+      "mc_pi_curve": [
+        {
+          "n": 500,
+          "pi_hat": 3.096,
+          "err": 0.045593
+        },
+        {
+          "n": 1000,
+          "pi_hat": 3.192,
+          "err": 0.050407
+        },
+        {
+          "n": 2000,
+          "pi_hat": 3.172,
+          "err": 0.030407
+        },
+        {
+          "n": 4000,
+          "pi_hat": 3.187,
+          "err": 0.045407
+        },
+        {
+          "n": 8000,
+          "pi_hat": 3.18,
+          "err": 0.038407
+        },
+        {
+          "n": 16000,
+          "pi_hat": 3.156,
+          "err": 0.014407
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "name": "ctrl_xoshiro256ss",
+      "kind": "control_prng",
+      "supported": true,
+      "n_bytes": 131072,
+      "elapsed_ms": 0.009,
+      "mb_per_s": 14129.083,
+      "ns_per_word": 0.54,
+      "note": "Deterministic xoshiro256** reference",
+      "platform_key": "linux",
+      "n_bits": 1048576,
+      "h1": 7.99857,
+      "h_inf": 7.84772,
+      "ones_frac": 0.500374,
+      "monobit_p": 0.4439,
+      "chi2_stat": 260.37,
+      "chi2_p": 0.3953,
+      "runs_p": 0.8738,
+      "autocorr_lags_1_16": [
+        0.00056,
+        0.00055,
+        -0.00256,
+        0.00401,
+        -0.00013,
+        -0.00088,
+        -0.00343,
+        0.00144,
+        -0.0021,
+        0.00055,
+        0.0058,
+        -0.00126,
+        0.00208,
+        0.00123,
+        -0.00299,
+        -0.00166
+      ],
+      "max_abs_autocorr": 0.0058,
+      "zlib_ratio": 1.00035,
+      "marsaglia_mod_zero_frac": 0.0,
+      "marsaglia_ks_stat": 0.00553,
+      "marsaglia_ks_p": 0.8899,
+      "marsaglia_empty_bin_frac": 0.0278,
+      "mc_pi_hat": 3.1415,
+      "mc_pi_err": 9.3e-05,
+      "mc_pi_curve": [
+        {
+          "n": 500,
+          "pi_hat": 3.144,
+          "err": 0.002407
+        },
+        {
+          "n": 1000,
+          "pi_hat": 3.16,
+          "err": 0.018407
+        },
+        {
+          "n": 2000,
+          "pi_hat": 3.12,
+          "err": 0.021593
+        },
+        {
+          "n": 4000,
+          "pi_hat": 3.134,
+          "err": 0.007593
+        },
+        {
+          "n": 8000,
+          "pi_hat": 3.1385,
+          "err": 0.003093
+        },
+        {
+          "n": 16000,
+          "pi_hat": 3.1415,
+          "err": 9.3e-05
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "name": "ctrl_randu_lcg",
+      "kind": "control_broken_prng",
+      "supported": true,
+      "n_bytes": 131072,
+      "elapsed_ms": 0.036,
+      "mb_per_s": 3503.658,
+      "ns_per_word": 1.09,
+      "note": "IBM RANDU x_{n+1}=65539*x_n mod 2^31",
+      "platform_key": "linux",
+      "n_bits": 1048576,
+      "h1": 7.82692,
+      "h_inf": 6.93526,
+      "ones_frac": 0.484385,
+      "monobit_p": 2.038e-224,
+      "chi2_stat": 32823.51,
+      "chi2_p": 0.0,
+      "runs_p": 0.0,
+      "autocorr_lags_1_16": [
+        -0.0467,
+        -0.05354,
+        -0.04631,
+        0.3164,
+        -0.04358,
+        -0.05433,
+        -0.04611,
+        0.20966,
+        -0.04261,
+        -0.05553,
+        -0.04503,
+        0.17284,
+        -0.04558,
+        -0.05314,
+        -0.04531,
+        0.14642
+      ],
+      "max_abs_autocorr": 0.3164,
+      "zlib_ratio": 0.98441,
+      "marsaglia_mod_zero_frac": 1.0,
+      "marsaglia_ks_stat": 1.0,
+      "marsaglia_ks_p": 0.0,
+      "marsaglia_empty_bin_frac": 0.9167,
+      "mc_pi_hat": 3.11725,
+      "mc_pi_err": 0.024343,
+      "mc_pi_curve": [
+        {
+          "n": 500,
+          "pi_hat": 3.16,
+          "err": 0.018407
+        },
+        {
+          "n": 1000,
+          "pi_hat": 3.228,
+          "err": 0.086407
+        },
+        {
+          "n": 2000,
+          "pi_hat": 3.176,
+          "err": 0.034407
+        },
+        {
+          "n": 4000,
+          "pi_hat": 3.148,
+          "err": 0.006407
+        },
+        {
+          "n": 8000,
+          "pi_hat": 3.1255,
+          "err": 0.016093
+        },
+        {
+          "n": 16000,
+          "pi_hat": 3.11725,
+          "err": 0.024343
+        }
+      ],
+      "verdict": "FAIL"
+    },
+    {
+      "name": "win11_qpc_jitter_raw",
+      "kind": "cpu_jitter_raw",
+      "supported": true,
+      "n_bytes": 131072,
+      "elapsed_ms": 57.582,
+      "mb_per_s": 2.1708,
+      "ns_per_word": 439.31,
+      "note": "1-bit LSB Stopwatch/QPC freq=10000000Hz sink=0",
+      "platform_key": "win11",
+      "n_bits": 1048576,
+      "h1": 3.04738,
+      "h_inf": 1.58165,
+      "ones_frac": 0.486003,
+      "monobit_p": 1.012e-180,
+      "chi2_stat": 6559888.04,
+      "chi2_p": 0.0,
+      "runs_p": 0.0,
+      "autocorr_lags_1_16": [
+        0.23975,
+        0.0815,
+        0.28,
+        -0.11815,
+        -0.04008,
+        0.21002,
+        -0.14587,
+        -0.00496,
+        0.19362,
+        -0.15441,
+        0.01964,
+        0.16852,
+        -0.16129,
+        0.04237,
+        0.14497,
+        -0.16105
+      ],
+      "max_abs_autocorr": 0.28,
+      "zlib_ratio": 0.25687,
+      "marsaglia_mod_zero_frac": 0.0,
+      "marsaglia_ks_stat": 0.11727,
+      "marsaglia_ks_p": 2.505e-131,
+      "marsaglia_empty_bin_frac": 0.4556,
+      "mc_pi_hat": 3.96075,
+      "mc_pi_err": 0.819157,
+      "mc_pi_curve": [
+        {
+          "n": 500,
+          "pi_hat": 3.952,
+          "err": 0.810407
+        },
+        {
+          "n": 1000,
+          "pi_hat": 3.976,
+          "err": 0.834407
+        },
+        {
+          "n": 2000,
+          "pi_hat": 3.988,
+          "err": 0.846407
+        },
+        {
+          "n": 4000,
+          "pi_hat": 3.989,
+          "err": 0.847407
+        },
+        {
+          "n": 8000,
+          "pi_hat": 3.976,
+          "err": 0.834407
+        },
+        {
+          "n": 16000,
+          "pi_hat": 3.96075,
+          "err": 0.819157
+        }
+      ],
+      "verdict": "FAIL"
+    },
+    {
+      "name": "win11_qpc_jitter_whitened",
+      "kind": "cpu_jitter_sha256",
+      "supported": true,
+      "n_bytes": 131072,
+      "elapsed_ms": 234.904,
+      "mb_per_s": 0.5321,
+      "ns_per_word": 1792.17,
+      "note": "SHA-256 4:1 conditioned QPC jitter",
+      "platform_key": "win11",
+      "n_bits": 1048576,
+      "h1": 7.99878,
+      "h_inf": 7.83509,
+      "ones_frac": 0.499839,
+      "monobit_p": 0.7413,
+      "chi2_stat": 221.77,
+      "chi2_p": 0.9346,
+      "runs_p": 0.1673,
+      "autocorr_lags_1_16": [
+        0.00158,
+        -0.00392,
+        0.00058,
+        0.00165,
+        -0.00351,
+        0.00088,
+        0.00057,
+        0.00431,
+        -0.00032,
+        0.00019,
+        6e-05,
+        0.00432,
+        -0.00084,
+        0.00247,
+        0.00346,
+        0.00077
+      ],
+      "max_abs_autocorr": 0.00432,
+      "zlib_ratio": 1.00035,
+      "marsaglia_mod_zero_frac": 0.0,
+      "marsaglia_ks_stat": 0.01076,
+      "marsaglia_ks_p": 0.1585,
+      "marsaglia_empty_bin_frac": 0.0333,
+      "mc_pi_hat": 3.134,
+      "mc_pi_err": 0.007593,
+      "mc_pi_curve": [
+        {
+          "n": 500,
+          "pi_hat": 3.152,
+          "err": 0.010407
+        },
+        {
+          "n": 1000,
+          "pi_hat": 3.168,
+          "err": 0.026407
+        },
+        {
+          "n": 2000,
+          "pi_hat": 3.116,
+          "err": 0.025593
+        },
+        {
+          "n": 4000,
+          "pi_hat": 3.147,
+          "err": 0.005407
+        },
+        {
+          "n": 8000,
+          "pi_hat": 3.131,
+          "err": 0.010593
+        },
+        {
+          "n": 16000,
+          "pi_hat": 3.134,
+          "err": 0.007593
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "name": "win11_core_race_raw",
+      "kind": "multicore_race_raw",
+      "supported": true,
+      "n_bytes": 131072,
+      "elapsed_ms": 46.959,
+      "mb_per_s": 2.6619,
+      "ns_per_word": 358.27,
+      "note": "2-thread shared counter race LSB (.NET)",
+      "platform_key": "win11",
+      "n_bits": 1048576,
+      "h1": 6.9384,
+      "h_inf": 4.85821,
+      "ones_frac": 0.323002,
+      "monobit_p": 0.0,
+      "chi2_stat": 228029.22,
+      "chi2_p": 0.0,
+      "runs_p": 0.0,
+      "autocorr_lags_1_16": [
+        0.02161,
+        0.02984,
+        0.0242,
+        0.02187,
+        0.0205,
+        0.02097,
+        0.02145,
+        0.01843,
+        0.01758,
+        0.01466,
+        0.01654,
+        0.0149,
+        0.01554,
+        0.01335,
+        0.01301,
+        0.01416
+      ],
+      "max_abs_autocorr": 0.02984,
+      "zlib_ratio": 0.87313,
+      "marsaglia_mod_zero_frac": 0.000732,
+      "marsaglia_ks_stat": 0.0064,
+      "marsaglia_ks_p": 0.7591,
+      "marsaglia_empty_bin_frac": 0.1556,
+      "mc_pi_hat": 3.94675,
+      "mc_pi_err": 0.805157,
+      "mc_pi_curve": [
+        {
+          "n": 500,
+          "pi_hat": 3.976,
+          "err": 0.834407
+        },
+        {
+          "n": 1000,
+          "pi_hat": 3.952,
+          "err": 0.810407
+        },
+        {
+          "n": 2000,
+          "pi_hat": 3.954,
+          "err": 0.812407
+        },
+        {
+          "n": 4000,
+          "pi_hat": 3.967,
+          "err": 0.825407
+        },
+        {
+          "n": 8000,
+          "pi_hat": 3.966,
+          "err": 0.824407
+        },
+        {
+          "n": 16000,
+          "pi_hat": 3.94675,
+          "err": 0.805157
+        }
+      ],
+      "verdict": "RAW_BIASED"
+    },
+    {
+      "name": "win11_core_race_whitened",
+      "kind": "multicore_race_sha256",
+      "supported": true,
+      "n_bytes": 131072,
+      "elapsed_ms": 189.403,
+      "mb_per_s": 0.66,
+      "ns_per_word": 1445.03,
+      "note": "SHA-256 4:1 conditioned 2-thread race",
+      "platform_key": "win11",
+      "n_bits": 1048576,
+      "h1": 7.99884,
+      "h_inf": 7.8528,
+      "ones_frac": 0.499881,
+      "monobit_p": 0.8071,
+      "chi2_stat": 211.49,
+      "chi2_p": 0.9782,
+      "runs_p": 0.8773,
+      "autocorr_lags_1_16": [
+        0.00157,
+        -0.00036,
+        -0.00354,
+        -0.0044,
+        0.00094,
+        -0.00056,
+        -0.00022,
+        -0.00178,
+        -0.00149,
+        0.00238,
+        -0.00263,
+        0.00394,
+        -0.00409,
+        -0.00038,
+        -0.00458,
+        -0.00163
+      ],
+      "max_abs_autocorr": 0.00458,
+      "zlib_ratio": 1.00035,
+      "marsaglia_mod_zero_frac": 0.0,
+      "marsaglia_ks_stat": 0.00756,
+      "marsaglia_ks_p": 0.5583,
+      "marsaglia_empty_bin_frac": 0.0333,
+      "mc_pi_hat": 3.13625,
+      "mc_pi_err": 0.005343,
+      "mc_pi_curve": [
+        {
+          "n": 500,
+          "pi_hat": 3.096,
+          "err": 0.045593
+        },
+        {
+          "n": 1000,
+          "pi_hat": 3.08,
+          "err": 0.061593
+        },
+        {
+          "n": 2000,
+          "pi_hat": 3.176,
+          "err": 0.034407
+        },
+        {
+          "n": 4000,
+          "pi_hat": 3.182,
+          "err": 0.040407
+        },
+        {
+          "n": 8000,
+          "pi_hat": 3.1535,
+          "err": 0.011907
+        },
+        {
+          "n": 16000,
+          "pi_hat": 3.13625,
+          "err": 0.005343
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "name": "win11_cng_csprng",
+      "kind": "os_csprng",
+      "supported": true,
+      "n_bytes": 131072,
+      "elapsed_ms": 0.294,
+      "mb_per_s": 425.4595,
+      "ns_per_word": 17.93,
+      "note": "Windows CNG BCryptGenRandom",
+      "platform_key": "win11",
+      "n_bits": 1048576,
+      "h1": 7.99865,
+      "h_inf": 7.82258,
+      "ones_frac": 0.500456,
+      "monobit_p": 0.3505,
+      "chi2_stat": 247.18,
+      "chi2_p": 0.6257,
+      "runs_p": 0.4249,
+      "autocorr_lags_1_16": [
+        0.00174,
+        0.00673,
+        -0.00307,
+        -0.0011,
+        -0.00363,
+        -0.00125,
+        3e-05,
+        0.00378,
+        0.00165,
+        0.00499,
+        -0.00056,
+        9e-05,
+        0.00145,
+        -0.00088,
+        0.00196,
+        -0.00014
+      ],
+      "max_abs_autocorr": 0.00673,
+      "zlib_ratio": 1.00035,
+      "marsaglia_mod_zero_frac": 0.0,
+      "marsaglia_ks_stat": 0.01233,
+      "marsaglia_ks_p": 0.07168,
+      "marsaglia_empty_bin_frac": 0.0389,
+      "mc_pi_hat": 3.122,
+      "mc_pi_err": 0.019593,
+      "mc_pi_curve": [
+        {
+          "n": 500,
+          "pi_hat": 3.104,
+          "err": 0.037593
+        },
+        {
+          "n": 1000,
+          "pi_hat": 3.152,
+          "err": 0.010407
+        },
+        {
+          "n": 2000,
+          "pi_hat": 3.136,
+          "err": 0.005593
+        },
+        {
+          "n": 4000,
+          "pi_hat": 3.122,
+          "err": 0.019593
+        },
+        {
+          "n": 8000,
+          "pi_hat": 3.126,
+          "err": 0.015593
+        },
+        {
+          "n": 16000,
+          "pi_hat": 3.122,
+          "err": 0.019593
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "name": "win11_audio_adc_raw",
+      "kind": "sensor_audio_adc_raw",
+      "supported": true,
+      "n_bytes": 131072,
+      "elapsed_ms": 13762.46,
+      "mb_per_s": 0.00908,
+      "ns_per_word": 104999.25,
+      "note": "48kHz s16le stereo 1-bit LSB samples=1150848 rms=0.50 nz=0.250",
+      "platform_key": "win11",
+      "n_bits": 1048576,
+      "h1": 6.37898,
+      "h_inf": 2.90865,
+      "ones_frac": 0.249455,
+      "monobit_p": 0.0,
+      "chi2_stat": 881949.33,
+      "chi2_p": 0.0,
+      "runs_p": 0.0,
+      "autocorr_lags_1_16": [
+        -0.01275,
+        0.03027,
+        0.00236,
+        -0.01389,
+        0.03103,
+        0.02573,
+        0.00061,
+        0.02354,
+        0.0267,
+        -0.00615,
+        0.01274,
+        -0.00835,
+        -0.00901,
+        -0.0285,
+        -0.00049,
+        0.00364
+      ],
+      "max_abs_autocorr": 0.03103,
+      "zlib_ratio": 0.45901,
+      "marsaglia_mod_zero_frac": 0.0,
+      "marsaglia_ks_stat": 0.01463,
+      "marsaglia_ks_p": 0.01848,
+      "marsaglia_empty_bin_frac": 0.0611,
+      "mc_pi_hat": 3.92925,
+      "mc_pi_err": 0.787657,
+      "mc_pi_curve": [
+        {
+          "n": 500,
+          "pi_hat": 3.928,
+          "err": 0.786407
+        },
+        {
+          "n": 1000,
+          "pi_hat": 3.928,
+          "err": 0.786407
+        },
+        {
+          "n": 2000,
+          "pi_hat": 3.924,
+          "err": 0.782407
+        },
+        {
+          "n": 4000,
+          "pi_hat": 3.93,
+          "err": 0.788407
+        },
+        {
+          "n": 8000,
+          "pi_hat": 3.925,
+          "err": 0.783407
+        },
+        {
+          "n": 16000,
+          "pi_hat": 3.92925,
+          "err": 0.787657
+        }
+      ],
+      "verdict": "RAW_BIASED"
+    },
+    {
+      "name": "win11_audio_adc_whitened",
+      "kind": "sensor_audio_adc_sha256",
+      "supported": true,
+      "n_bytes": 65536,
+      "elapsed_ms": 13762.46,
+      "mb_per_s": 0.00454,
+      "ns_per_word": 209998.5,
+      "note": "SHA-256 2:1 conditioned 48kHz s16le stereo 1-bit LSB samples=1150848 rms=0.50 nz=0.250",
+      "platform_key": "win11",
+      "n_bits": 524288,
+      "h1": 7.99761,
+      "h_inf": 7.7616,
+      "ones_frac": 0.499771,
+      "monobit_p": 0.7403,
+      "chi2_stat": 217.94,
+      "chi2_p": 0.9553,
+      "runs_p": 0.4343,
+      "autocorr_lags_1_16": [
+        0.00035,
+        0.00037,
+        -0.00962,
+        0.00243,
+        -0.00647,
+        -0.00111,
+        -0.01243,
+        -0.00166,
+        -0.00453,
+        -0.00102,
+        0.00395,
+        0.00253,
+        0.00053,
+        -0.00214,
+        -0.00108,
+        -0.00197
+      ],
+      "max_abs_autocorr": 0.01243,
+      "zlib_ratio": 1.0004,
+      "marsaglia_mod_zero_frac": 0.0,
+      "marsaglia_ks_stat": 0.00933,
+      "marsaglia_ks_p": 0.7247,
+      "marsaglia_empty_bin_frac": 0.0444,
+      "mc_pi_hat": 3.142578,
+      "mc_pi_err": 0.000985,
+      "mc_pi_curve": [
+        {
+          "n": 500,
+          "pi_hat": 3.096,
+          "err": 0.045593
+        },
+        {
+          "n": 1000,
+          "pi_hat": 3.16,
+          "err": 0.018407
+        },
+        {
+          "n": 2000,
+          "pi_hat": 3.148,
+          "err": 0.006407
+        },
+        {
+          "n": 4000,
+          "pi_hat": 3.157,
+          "err": 0.015407
+        },
+        {
+          "n": 8000,
+          "pi_hat": 3.147,
+          "err": 0.005407
+        },
+        {
+          "n": 8192,
+          "pi_hat": 3.142578,
+          "err": 0.000985
+        }
+      ],
+      "verdict": "PASS"
+    },
+    {
+      "name": "win11_webcam_qrng_raw",
+      "kind": "quantum_photon_raw",
+      "supported": true,
+      "n_bytes": 131072,
+      "elapsed_ms": 2850.35,
+      "mb_per_s": 0.0439,
+      "ns_per_word": 21746.45,
+      "note": "unfiltered (ISP zero-clamp visible) 640x480 rgb24 32f luma=20.8 mad=0.15 std=0.46 nz=0.119",
+      "platform_key": "win11",
+      "n_bits": 1048576,
+      "h1": 0.46855,
+      "h_inf": 0.06758,
+      "ones_frac": 0.024805,
+      "monobit_p": 0.0,
+      "chi2_stat": 30426879.32,
+      "chi2_p": 0.0,
+      "runs_p": 0.0,
+      "autocorr_lags_1_16": [
+        0.4249,
+        0.30798,
+        0.25121,
+        0.24237,
+        0.23552,
+        0.24108,
+        0.22031,
+        0.22557,
+        0.2116,
+        0.20199,
+        0.19635,
+        0.17895,
+        0.18607,
+        0.19136,
+        0.18283,
+        0.17953
+      ],
+      "max_abs_autocorr": 0.4249,
+      "zlib_ratio": 0.04171,
+      "marsaglia_mod_zero_frac": 0.886376,
+      "marsaglia_ks_stat": 0.89201,
+      "marsaglia_ks_p": 0.0,
+      "marsaglia_empty_bin_frac": 0.3722,
+      "mc_pi_hat": 3.972,
+      "mc_pi_err": 0.830407,
+      "mc_pi_curve": [
+        {
+          "n": 500,
+          "pi_hat": 4.0,
+          "err": 0.858407
+        },
+        {
+          "n": 1000,
+          "pi_hat": 4.0,
+          "err": 0.858407
+        },
+        {
+          "n": 2000,
+          "pi_hat": 4.0,
+          "err": 0.858407
+        },
+        {
+          "n": 4000,
+          "pi_hat": 4.0,
+          "err": 0.858407
+        },
+        {
+          "n": 8000,
+          "pi_hat": 4.0,
+          "err": 0.858407
+        },
+        {
+          "n": 16000,
+          "pi_hat": 3.972,
+          "err": 0.830407
+        }
+      ],
+      "verdict": "FAIL"
+    },
+    {
+      "name": "win11_webcam_qrng_nz_raw",
+      "kind": "quantum_photon_raw",
+      "supported": true,
+      "n_bytes": 131072,
+      "elapsed_ms": 2850.35,
+      "mb_per_s": 0.0439,
+      "ns_per_word": 21746.45,
+      "note": "nonzero-diff sign bit (d>0) photon/read noise 640x480 rgb24 32f luma=20.8 mad=0.15 std=0.46 nz=0.119",
+      "platform_key": "win11",
+      "n_bits": 1048576,
+      "h1": 3.35244,
+      "h_inf": 1.30078,
+      "ones_frac": 0.625108,
+      "monobit_p": 0.0,
+      "chi2_stat": 6719070.55,
+      "chi2_p": 0.0,
+      "runs_p": 0.0,
+      "autocorr_lags_1_16": [
+        0.26308,
+        0.07864,
+        0.05557,
+        0.05151,
+        0.04308,
+        0.04248,
+        0.0412,
+        0.0325,
+        0.03038,
+        0.03366,
+        0.03393,
+        0.03487,
+        0.03245,
+        0.03343,
+        0.03224,
+        0.03154
+      ],
+      "max_abs_autocorr": 0.26308,
+      "zlib_ratio": 0.36765,
+      "marsaglia_mod_zero_frac": 0.0,
+      "marsaglia_ks_stat": 0.15314,
+      "marsaglia_ks_p": 4.096e-224,
+      "marsaglia_empty_bin_frac": 0.0,
+      "mc_pi_hat": 1.723,
+      "mc_pi_err": 1.418593,
+      "mc_pi_curve": [
+        {
+          "n": 500,
+          "pi_hat": 2.632,
+          "err": 0.509593
+        },
+        {
+          "n": 1000,
+          "pi_hat": 2.616,
+          "err": 0.525593
+        },
+        {
+          "n": 2000,
+          "pi_hat": 1.996,
+          "err": 1.145593
+        },
+        {
+          "n": 4000,
+          "pi_hat": 1.814,
+          "err": 1.327593
+        },
+        {
+          "n": 8000,
+          "pi_hat": 1.762,
+          "err": 1.379593
+        },
+        {
+          "n": 16000,
+          "pi_hat": 1.723,
+          "err": 1.418593
+        }
+      ],
+      "verdict": "FAIL"
+    },
+    {
+      "name": "win11_webcam_qrng_whitened",
+      "kind": "quantum_photon_sha256",
+      "supported": true,
+      "n_bytes": 106208,
+      "elapsed_ms": 2850.35,
+      "mb_per_s": 0.0355,
+      "ns_per_word": 26837.44,
+      "note": "SHA-256 4:1 conditioned sign-bit (d>0) 640x480 rgb24 32f luma=20.8 mad=0.15 std=0.46 nz=0.119",
+      "platform_key": "win11",
+      "n_bits": 849664,
+      "h1": 7.9983,
+      "h_inf": 7.82617,
+      "ones_frac": 0.500147,
+      "monobit_p": 0.7862,
+      "chi2_stat": 249.83,
+      "chi2_p": 0.5795,
+      "runs_p": 0.9085,
+      "autocorr_lags_1_16": [
+        -0.0013,
+        0.00327,
+        0.00285,
+        0.00144,
+        -0.00061,
+        -0.00468,
+        -0.00492,
+        -0.00066,
+        0.00027,
+        0.00136,
+        0.003,
+        0.00235,
+        0.00167,
+        -0.00569,
+        0.00084,
+        -0.00351
+      ],
+      "max_abs_autocorr": 0.00569,
+      "zlib_ratio": 1.00039,
+      "marsaglia_mod_zero_frac": 0.0,
+      "marsaglia_ks_stat": 0.00947,
+      "marsaglia_ks_p": 0.4033,
+      "marsaglia_empty_bin_frac": 0.0444,
+      "mc_pi_hat": 3.159385,
+      "mc_pi_err": 0.017793,
+      "mc_pi_curve": [
+        {
+          "n": 500,
+          "pi_hat": 3.192,
+          "err": 0.050407
+        },
+        {
+          "n": 1000,
+          "pi_hat": 3.228,
+          "err": 0.086407
+        },
+        {
+          "n": 2000,
+          "pi_hat": 3.208,
+          "err": 0.066407
+        },
+        {
+          "n": 4000,
+          "pi_hat": 3.171,
+          "err": 0.029407
+        },
+        {
+          "n": 8000,
+          "pi_hat": 3.1795,
+          "err": 0.037907
+        },
+        {
+          "n": 13276,
+          "pi_hat": 3.159385,
+          "err": 0.017793
+        }
+      ],
+      "verdict": "PASS"
+    }
+  ]
+}

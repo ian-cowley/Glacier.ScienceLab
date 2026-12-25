@@ -2,21 +2,21 @@
 
 Computational physics, scratch-trained neural PDE and geodesic surrogates, watertight parametric CAD sculptures (**Sculta**), **Blender 5.3** cinema renders, and zero-CDN real-time **WebGPU / WebNN / WebGL2 / Canvas2D** interactive laboratories.
 
-All ten suites combine real numerical solvers, mathematical sanity proofs, visual QA contact sheets, and interactive browser apps with zero external CDN dependencies. Heavy 4K UHD films, 1080p Blender turntables, trained PyTorch checkpoints (`.pt`), and 3D printable `.stl` meshes live in the [**`v3.0.0`**](https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v3.0.0) (Boltzmann & Alfvén), [**`v2.1.0`**](https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v2.1.0) (Poincaré), [**`v2.0.0`**](https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v2.0.0) (Laplace & Maxwell), and [**`v1.0.0`**](https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v1.0.0) (Einstein, Feynman, Prometheus, Genesis & Resonance) GitHub Releases.
+All eleven suites combine real numerical solvers or bare-metal hardware experiments, mathematical sanity proofs, visual QA contact sheets, and interactive browser apps with zero external CDN dependencies. Heavy 4K UHD films, 1080p Blender turntables, trained PyTorch checkpoints (`.pt`), and 3D printable `.stl` meshes live in the [**`v3.0.0`**](https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v3.0.0) (Boltzmann & Alfvén), [**`v2.1.0`**](https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v2.1.0) (Poincaré), [**`v2.0.0`**](https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v2.0.0) (Laplace & Maxwell), and [**`v1.0.0`**](https://github.com/ian-cowley/Glacier.ScienceLab/releases/tag/v1.0.0) (Einstein, Feynman, Prometheus, Genesis & Resonance) GitHub Releases.
 
 ---
 
 ## Hero Showcase
 
-| **PROJECT ALFVÉN** — Stellarator Fusion Torus & Twisted Coils (`Blender 5.3 Cycles`) | **PROJECT BOLTZMANN** — `+1` XY Topological Vortex Dipole Array (`Blender 5.3 Cycles`) |
+| **PROJECT SHANNON** — Hardware & Quantum Entropy Lab (`Win11 + Linux .200`) | **PROJECT ALFVÉN** — Stellarator Fusion Torus & Twisted Coils (`Blender 5.3 Cycles`) |
 | :---: | :---: |
-| ![Alfvén Stellarator Cycles](project_alfven/cinema/alfven_stellarator_cycles.png) | ![Boltzmann Lattice Cycles](project_boltzmann/cinema/boltzmann_lattice_cycles.png) |
-| **Spectral MHD Plasma** — Orszag–Tang, Reconnection & Vorticity (`512²` CUDA) | **2D Ising & BKT Phase Transitions** (`512²` CUDA MCMC) |
-| ![Alfvén MHD 4K](project_alfven/colab/alfven_mhd_still_4k.png) | ![Boltzmann StatMech 4K](project_boltzmann/colab/boltzmann_statmech_still_4k.png) |
+| ![Shannon Entropy 4K Plate](project_shannon/shannon_entropy_plate_4k.png) | ![Alfvén Stellarator Cycles](project_alfven/cinema/alfven_stellarator_cycles.png) |
 
-| **Alfvén Spectrum & `ALFVEN-FNO2d` Plate** | **Onsager Exact & `BOLTZMANN-CNN` $T_c$ Discovery Plate** |
+| **PROJECT BOLTZMANN** — `+1` XY Topological Vortex Dipole Array (`Blender 5.3 Cycles`) | **Spectral MHD Plasma** — Orszag–Tang, Reconnection & Vorticity (`512²` CUDA) |
 | :---: | :---: |
-| ![Alfvén MHD Plate](project_alfven/colab/alfven_mhd_plate_4k.png) | ![Boltzmann StatMech Plate](project_boltzmann/colab/boltzmann_statmech_plate_4k.png) |
+| ![Boltzmann Lattice Cycles](project_boltzmann/cinema/boltzmann_lattice_cycles.png) | ![Alfvén MHD 4K](project_alfven/colab/alfven_mhd_still_4k.png) |
+| **2D Ising & BKT Phase Transitions** (`512²` CUDA MCMC) | **Alfvén Spectrum & `ALFVEN-FNO2d` Plate** |
+| ![Boltzmann StatMech 4K](project_boltzmann/colab/boltzmann_statmech_still_4k.png) | ![Alfvén MHD Plate](project_alfven/colab/alfven_mhd_plate_4k.png) |
 | **PROJECT POINCARÉ** — Chaos Fractals & 3D Strange Attractors (`CUDA RK4`) | **Hénon–Heiles KAM Tori & `POINCARE-HNN` Plate** |
 | ![Poincaré Chaos 4K](project_poincare/colab/poincare_chaos_still_4k.png) | ![Poincaré Chaos Plate](project_poincare/colab/poincare_chaos_plate_4k.png) |
 | **Lorenz Attractor** — Sculta 12-Part Copper/Brass CAD → Blender 5.3 Cycles OptiX | **Tidal Orrery** — Sculta 11-Part CAD → Blender 5.3 Cycles OptiX |
@@ -68,6 +68,7 @@ Where do scratch-trained neural operators actually beat optimized CUDA numerical
 Every interactive app is a standalone single-file HTML page — zero external CDNs, hardware-accelerated WebGPU / WebNN / WebGL2 + Canvas2D fallbacks, and optional WebAudio physics synths (muted by default, press `M`).
 
 - **[`index.html`](index.html)** — Master exhibition gallery landing page
+- **[`project_shannon/shannon_quantum_rng_lab.html`](project_shannon/shannon_quantum_rng_lab.html)** — Interactive 3D Marsaglia Spectral Cube (`RANDU` 15-plane collapse vs. real `RDRAND` / Webcam Photon Shot-Noise / Mic ADC), live `performance.now()` jitter harvester, opt-in Web Crypto Webcam QRNG, and 19-stream bare-metal Ryzen AI 9 HX 370 scorecard
 - **[`project_alfven/alfven_mhd_studio.html`](project_alfven/alfven_mhd_studio.html)** — Live 2D resistive MHD plasma & magnetic reconnection sandbox (Orszag–Tang, Harris Sheet, Alfvén Pulse; click-drag stirring)
 - **[`project_boltzmann/boltzmann_statmech_studio.html`](project_boltzmann/boltzmann_statmech_studio.html)** — Live 2D Ising (`T_c=2.269`) & 2D XY BKT topological vortex sandbox (`+1`/`-1` defects, quench button & live `M(T)` sparkline)
 - **[`project_poincare/poincare_chaos_studio.html`](project_poincare/poincare_chaos_studio.html)** — Interactive Double-Pendulum RK4 Chaos Swarm (`20`–`400` twin pendulums) & orbiting 3D Strange Attractors (Lorenz, Aizawa, Halvorsen, Dadras) with WebAudio chimes & PNG export
@@ -133,6 +134,28 @@ Every interactive app is a standalone single-file HTML page — zero external CD
 | **3D Meshes (STL)** | [`genesis_spacetime_fossil.stl`](https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v1.0.0/genesis_spacetime_fossil.stl) · [`sand_alchemy_v2_plate.stl`](https://github.com/ian-cowley/Glacier.ScienceLab/releases/download/v1.0.0/sand_alchemy_v2_plate.stl) | Ready for slicing & 3D printing |
 
 Watertight **Sculta** source scripts (`.sculta`), `.glb`, `.3mf`, `.step`, and dimensioned `.svg` engineering blueprints are committed directly in each suite's `cad/` directory.
+
+---
+
+## Hardware & Quantum Entropy Lab (`PROJECT SHANNON` — Suite #11)
+
+Measured live on bare-metal **Windows 11** and **Linux** (`AMD Ryzen AI 9 HX 370` silicon, `128 KB` per stream) with a standalone **Apple Silicon M6** native probe (`project_shannon/probes/run_mac_quantum_entropy.sh`):
+
+| Source | Platform | Verdict | `H1` (b/B) | `H_inf` | Marsaglia `(9,-6,1)` p | Throughput |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `ctrl_xoshiro256ss` | Linux | **PASS** | `7.9986` | `7.8477` | `0.890` | `14,129.1 MB/s` |
+| `linux_getrandom` | Linux | **PASS** | `7.9985` | `7.8176` | `0.141` | `473.5 MB/s` |
+| `win11_cng_csprng` | Win11 | **PASS** | `7.9986` | `7.8226` | `0.072` | `425.5 MB/s` |
+| `linux_rdrand` (on-die TRNG/DRBG) | Linux | **PASS** | `7.9987` | `7.8351` | `0.632` | `237.8 MB/s` |
+| `linux_rdseed` | Linux | UNSUPP | — | — | — | `CPUID.07H:EBX.18=0` |
+| `linux_rdtscp_naive_stuck` | Linux | **FAIL** | `-0.0000` | `-0.0000` | `0.00e+00` | `6.58 MB/s` (coarse-TSC trap) |
+| `linux_rdtscp_jitter_whitened` | Linux | **PASS** | `7.9988` | `7.8656` | `0.302` | `0.60 MB/s` |
+| `linux_core_race_whitened` | Linux | **PASS** | `7.9986` | `7.8028` | `0.239` | `2.12 MB/s` |
+| `win11_core_race_whitened` | Win11 | **PASS** | `7.9988` | `7.8528` | `0.558` | `0.66 MB/s` |
+| `win11_qpc_jitter_whitened` | Win11 | **PASS** | `7.9988` | `7.8351` | `0.159` | `0.53 MB/s` |
+| `win11_webcam_qrng_whitened` (`d>0` sign-bit) | Win11 | **PASS** | `7.9983` | `7.8262` | `0.403` | `0.04 MB/s` |
+| `win11_audio_adc_whitened` (`64 KB`, 2:1) | Win11 | **PASS** | `7.9976` | `7.7616` | `0.725` | `0.004 MB/s` |
+| `ctrl_randu_lcg` (IBM 1968 control) | Linux | **FAIL** | `7.8269` | `6.9353` | **`0.00e+00`** (15 planes) | `3,503.7 MB/s` |
 
 ---
 
