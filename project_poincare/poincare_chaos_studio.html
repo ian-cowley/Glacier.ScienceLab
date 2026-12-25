@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PROJECT POINCARÉ — Chaos Swarm &amp; 3D Strange Attractor Studio</title>
+<style>
+  :root {
+    --bg: #050912; --panel: rgba(9, 15, 28, 0.88); --border: rgba(244, 186, 92, 0.28);
+    --gold: #f6bd60; --cyan: #6ad4ff; --mint: #72f0be; --text: #eef3fc; --muted: #98aecb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; height: 100vh; display: flex; }
+  canvas { flex: 1; display: block; cursor: grab; background: radial-gradient(circle at 50% 45%, #0c162b 0%, #050912 72%); }
+  canvas:active { cursor: grabbing; }
+  .hud {
+    position: fixed; top: 18px; left: 18px; width: 320px; background: var(--panel);
+    backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 16px;
+    padding: 16px 18px; box-shadow: 0 18px 46px rgba(0,0,0,0.52); z-index: 10;
+  }
+  .kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
+  h1 { font-size: 19px; margin: 3px 0 6px; letter-spacing: -0.01em; }
+  .sub { font-size: 11.5px; color: var(--muted); line-height: 1.4; margin-bottom: 12px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+  .tab {
+    flex: 1; border: 1px solid rgba(255,255,255,0.14); background: rgba(18, 28, 48, 0.85);
+    color: var(--muted); font-size: 11.5px; font-weight: 700; padding: 7px 8px; border-radius: 9px; cursor: pointer;
+  }
+  .tab.active { border-color: var(--gold); color: var(--gold); background: rgba(246, 189, 96, 0.12); }
+  .ctrl { margin-bottom: 10px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .ctrl span { color: var(--cyan); font-variant-numeric: tabular-nums; font-weight: 700; }
+  input[type=range] { width: 100%; accent-color: var(--gold); }
+  select {
+    width: 100%; background: #0f1a30; color: var(--text); border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 8px; padding: 6px 8px; font-size: 12px;
+  }
+  .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  button.act {
+    flex: 1; min-width: 84px; padding: 7px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700;
+    border: 1px solid rgba(106,212,255,0.45); background: rgba(106,212,255,0.12); color: var(--cyan); cursor: pointer;
+  }
+  button.act:hover { border-color: var(--gold); color: var(--gold); background: rgba(246,189,96,0.14); }
+  .metrics {
+    margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.1);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 11px;
+  }
+  .mbox { background: rgba(6, 11, 22, 0.72); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 6px 8px; }
+  .mbox b { display: block; font-size: 13px; color: var(--mint); font-variant-numeric: tabular-nums; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud">
+  <div class="kicker">Glacier.ScienceLab · Suite #8</div>
+  <h1>PROJECT POINCARÉ</h1>
+  <div class="sub">Zero-CDN RK4 double-pendulum chaos swarm &amp; orbiting 3D strange attractors. Drag to orbit, scroll to zoom, press <b>M</b> for sound.</div>
+  <div class="tabs">
+    <button class="tab active" id="tabPend">Double Pendulum</button>
+    <button class="tab" id="tabAttr">3D Attractors</button>
+  </div>
+
+  <div id="pendControls">
+    <div class="ctrl"><label>Swarm Count <span id="vCount">180</span></label><input type="range" id="rCount" min="20" max="400" step="10" value="180" /></div>
+    <div class="ctrl"><label>Initial Angle θ₁ (°) <span id="vT1">132</span></label><input type="range" id="rT1" min="60" max="175" step="1" value="132" /></div>
+    <div class="ctrl"><label>Gravity (m/s²) <span id="vG">9.81</span></label><input type="range" id="rG" min="2.0" max="20.0" step="0.1" value="9.81" /></div>
+  </div>
+
+  <div id="attrControls" class="hidden">
+    <div class="ctrl">
+      <label>Strange Attractor</label>
+      <select id="sAttr">
+        <option value="lorenz">Lorenz Butterfly (σ=10, ρ=28, β=8/3)</option>
+        <option value="aizawa">Aizawa Torus-Chaos</option>
+        <option value="halvorsen">Halvorsen 3-Wing (a=1.89)</option>
+        <option value="dadras">Dadras Multi-Scroll</option>
+      </select>
+    </div>
+    <div class="ctrl"><label>Parameter Bifurcation <span id="vParam">28.0</span></label><input type="range" id="rParam" min="14" max="45" step="0.2" value="28.0" /></div>
+    <div class="ctrl"><label>Auto-Orbit Speed <span id="vSpin">0.35</span></label><input type="range" id="rSpin" min="0" max="1.2" step="0.05" value="0.35" /></div>
+  </div>
+
+  <div class="btns">
+    <button class="act" id="btnReset">Reset / Burst</button>
+    <button class="act" id="btnPause">Pause</button>
+    <button class="act" id="btnMute">Sound: Off (M)</button>
+    <button class="act" id="btnSnap">Save PNG</button>
+  </div>
+
+  <div class="metrics">
+    <div class="mbox">Sim Time<b id="mTime">0.00 s</b></div>
+    <div class="mbox">Spread / λ<b id="mSpread">0.000</b></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  let W = 1280, H = 720, dpr = 1;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = Math.floor(W * dpr); cv.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let mode = 'pend', paused = false, simTime = 0;
+  let yaw = 0.55, pitch = 0.35, zoom = 1.0, dragging = false, lx = 0, ly = 0;
+  cv.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; });
+  window.addEventListener('pointerup', () => dragging = false);
+  window.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    yaw += (e.clientX - lx) * 0.008;
+    pitch = Math.max(-1.4, Math.min(1.4, pitch + (e.clientY - ly) * 0.008));
+    lx = e.clientX; ly = e.clientY;
+  });
+  cv.addEventListener('wheel', e => {
+    e.preventDefault();
+    zoom = Math.max(0.45, Math.min(2.6, zoom * Math.exp(-e.deltaY * 0.001)));
+  }, { passive: false });
+
+  // WebAudio muted by default
+  let audioCtx = null, muted = true, lastChime = 0;
+  function toggleMute() {
+    muted = !muted;
+    if (!muted && !audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    document.getElementById('btnMute').textContent = muted ? 'Sound: Off (M)' : 'Sound: On (M)';
+  }
+  function chime(normVal) {
+    if (muted || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    if (now - lastChime < 0.22) return;
+    lastChime = now;
+    const scale = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 659.25];
+    const f = scale[Math.floor(Math.abs(normVal) * scale.length) % scale.length];
+    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.type = 'sine'; osc.frequency.value = f;
+    g.gain.setValueAtTime(0.035, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(now); osc.stop(now + 0.58);
+  }
+  window.addEventListener('keydown', e => { if (e.key === 'm' || e.key === 'M') toggleMute(); });
+
+  // Double-pendulum RK4 swarm
+  let swarm = [], grav = 9.81, theta1Deg = 132, swarmN = 180;
+  function dpDeriv(t1, w1, t2, w2, g) {
+    const d = t1 - t2, sd = Math.sin(d), cd = Math.cos(d);
+    const den = 2 - cd * cd;
+    const dw1 = (-g * 3 * Math.sin(t1) - g * Math.sin(t1 - 2 * t2) - 2 * sd * (w2 * w2 + w1 * w1 * cd)) / (2 * den);
+    const dw2 = (2 * sd * (2 * w1 * w1 + 2 * g * Math.cos(t1) + w2 * w2 * cd)) / (2 * den);
+    return [w1, dw1, w2, dw2];
+  }
+  function dpStep(p, dt, g) {
+    const k1 = dpDeriv(p.t1, p.w1, p.t2, p.w2, g);
+    const k2 = dpDeriv(p.t1 + 0.5*dt*k1[0], p.w1 + 0.5*dt*k1[1], p.t2 + 0.5*dt*k1[2], p.w2 + 0.5*dt*k1[3], g);
+    const k3 = dpDeriv(p.t1 + 0.5*dt*k2[0], p.w1 + 0.5*dt*k2[1], p.t2 + 0.5*dt*k2[2], p.w2 + 0.5*dt*k2[3], g);
+    const k4 = dpDeriv(p.t1 + dt*k3[0], p.w1 + dt*k3[1], p.t2 + dt*k3[2], p.w2 + dt*k3[3], g);
+    p.t1 += (dt/6)*(k1[0]+2*k2[0]+2*k3[0]+k4[0]);
+    p.w1 += (dt/6)*(k1[1]+2*k2[1]+2*k3[1]+k4[1]);
+    p.t2 += (dt/6)*(k1[2]+2*k2[2]+2*k3[2]+k4[2]);
+    p.w2 += (dt/6)*(k1[3]+2*k2[3]+2*k3[3]+k4[3]);
+  }
+  function initSwarm() {
+    swarm = []; simTime = 0;
+    const base = theta1Deg * Math.PI / 180;
+    for (let i = 0; i < swarmN; i++) {
+      const eps = (i / Math.max(swarmN - 1, 1) - 0.5) * 1.2e-4;
+      swarm.push({ t1: base + eps, w1: 0, t2: base + 0.15 + eps, w2: 0, trail: [], hue: 195 + (i / swarmN) * 175 });
+    }
+    ctx.fillStyle = '#050912'; ctx.fillRect(0, 0, W, H);
+  }
+
+  // 3D Strange Attractor ribbons
+  let attrKind = 'lorenz', attrParam = 28.0, autoSpin = 0.35, ribbons = [];
+  function attrDeriv(x, y, z, kind, param) {
+    if (kind === 'lorenz') return [10*(y - x), x*(param - z) - y, x*y - (8/3)*z];
+    if (kind === 'aizawa') return [(z - 0.7)*x - 3.5*y, 3.5*x + (z - 0.7)*y, 0.6 + 0.95*z - z*z*z/3 - (x*x + y*y)*(1 + 0.25*z) + 0.1*z*x*x*x];
+    if (kind === 'halvorsen') { const a = 1.4 + (param - 14) / 31 * 0.9; return [-a*x - 4*y - 4*z - y*y, -a*y - 4*z - 4*x - z*z, -a*z - 4*x - 4*y - x*x]; }
+    return [y - 3*x + 2.7*y*z, 1.7*y - x*z + z, 2*x*y - 9*z]; // dadras
+  }
+  function initAttractors() {
+    ribbons = []; simTime = 0;
+    const count = 24;
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2;
+      let p = attrKind === 'lorenz' ? [1.2*Math.cos(a), 1.2*Math.sin(a), 24 + (i%3)]
+            : attrKind === 'aizawa' ? [0.1 + 0.08*Math.cos(a), 0.08*Math.sin(a), 0.02]
+            : attrKind === 'halvorsen' ? [-1.48 + 0.4*Math.cos(a), -1.51 + 0.4*Math.sin(a), 2.04]
+            : [1.1 + 0.3*Math.cos(a), 2.1 + 0.3*Math.sin(a), -2.0];
+      ribbons.push({ x: p[0], y: p[1], z: p[2], trail: [], hue: 185 + (i / count) * 190 });
+    }
+    ctx.fillStyle = '#050912'; ctx.fillRect(0, 0, W, H);
+  }
+
+  function stepAttractors() {
+    const dt = attrKind === 'lorenz' ? 0.008 : attrKind === 'aizawa' ? 0.014 : attrKind === 'halvorsen' ? 0.005 : 0.009;
+    for (let r of ribbons) {
+      for (let s = 0; s < 3; s++) {
+        const k1 = attrDeriv(r.x, r.y, r.z, attrKind, attrParam);
+        const k2 = attrDeriv(r.x+0.5*dt*k1[0], r.y+0.5*dt*k1[1], r.z+0.5*dt*k1[2], attrKind, attrParam);
+        const k3 = attrDeriv(r.x+0.5*dt*k2[0], r.y+0.5*dt*k2[1], r.z+0.5*dt*k2[2], attrKind, attrParam);
+        const k4 = attrDeriv(r.x+dt*k3[0], r.y+dt*k3[1], r.z+dt*k3[2], attrKind, attrParam);
+        r.x += (dt/6)*(k1[0]+2*k2[0]+2*k3[0]+k4[0]);
+        r.y += (dt/6)*(k1[1]+2*k2[1]+2*k3[1]+k4[1]);
+        r.z += (dt/6)*(k1[2]+2*k2[2]+2*k3[2]+k4[2]);
+        if (!Number.isFinite(r.x) || Math.abs(r.x) > 80) { r.x = 0.5; r.y = 0.5; r.z = 22; r.trail = []; }
+      }
+      r.trail.push([r.x, r.y, r.z]);
+      if (r.trail.length > 140) r.trail.shift();
+    }
+    simTime += dt * 3;
+    if (!dragging) yaw += autoSpin * 0.012;
+  }
+
+  function draw() {
+    if (!paused) {
+      if (mode === 'pend') {
+        const cx = W * 0.56, cy = H * 0.44, L = Math.min(W, H) * 0.19 * zoom;
+        ctx.fillStyle = 'rgba(5, 9, 18, 0.22)'; ctx.fillRect(0, 0, W, H);
+        let mn = 1e9, mx = -1e9;
+        for (const p of swarm) {
+          for (let s = 0; s < 2; s++) dpStep(p, 0.0085, grav);
+          const x1 = cx + L * Math.sin(p.t1), y1 = cy + L * Math.cos(p.t1);
+          const x2 = x1 + L * Math.sin(p.t2), y2 = y1 + L * Math.cos(p.t2);
+          p.trail.push([x2, y2]); if (p.trail.length > 26) p.trail.shift();
+          mn = Math.min(mn, p.t2); mx = Math.max(mx, p.t2);
+          if (p.trail.length > 1) {
+            ctx.strokeStyle = `hsla(${p.hue}, 92%, 64%, 0.42)`;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.moveTo(p.trail[0][0], p.trail[0][1]);
+            for (let k = 1; k < p.trail.length; k++) ctx.lineTo(p.trail[k][0], p.trail[k][1]);
+            ctx.stroke();
+          }
+          ctx.strokeStyle = `hsla(${p.hue}, 85%, 72%, 0.08)`;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        }
+        simTime += 0.017;
+        const spread = Math.min(mx - mn, 10);
+        document.getElementById('mTime').textContent = simTime.toFixed(2) + ' s';
+        document.getElementById('mSpread').textContent = spread.toFixed(3) + ' rad';
+        if (spread > 0.3) chime(swarm[0].t2 / 3.14);
+      } else {
+        stepAttractors();
+        ctx.fillStyle = 'rgba(5, 9, 18, 0.28)'; ctx.fillRect(0, 0, W, H);
+        const cx = W * 0.56, cy = H * 0.52;
+        const sc = (attrKind === 'lorenz' ? 11 : attrKind === 'aizawa' ? 165 : attrKind === 'halvorsen' ? 30 : 28) * zoom;
+        const zOff = attrKind === 'lorenz' ? 24 : 0;
+        const cY = Math.cos(yaw), sY = Math.sin(yaw), cP = Math.cos(pitch), sP = Math.sin(pitch);
+        for (const r of ribbons) {
+          if (r.trail.length < 2) continue;
+          ctx.strokeStyle = `hsla(${r.hue}, 92%, 64%, 0.72)`;
+          ctx.lineWidth = 1.65;
+          ctx.beginPath();
+          for (let i = 0; i < r.trail.length; i++) {
+            const p = r.trail[i];
+            const x = p[0], y = p[1], z = p[2] - zOff;
+            const x1 = cY*x + sY*z, z1 = -sY*x + cY*z;
+            const y2 = cP*y - sP*z1, z2 = sP*y + cP*z1;
+            const k = 1.0 / (1.0 + z2 * 0.008);
+            const px = cx + x1 * sc * k, py = cy - y2 * sc * k;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+        document.getElementById('mTime').textContent = simTime.toFixed(2) + ' s';
+        document.getElementById('mSpread').textContent = attrKind.toUpperCase();
+        chime(ribbons[0].x / 20);
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+
+  // UI wiring
+  const tabPend = document.getElementById('tabPend'), tabAttr = document.getElementById('tabAttr');
+  tabPend.onclick = () => { mode = 'pend'; tabPend.classList.add('active'); tabAttr.classList.remove('active'); document.getElementById('pendControls').classList.remove('hidden'); document.getElementById('attrControls').classList.add('hidden'); initSwarm(); };
+  tabAttr.onclick = () => { mode = 'attr'; tabAttr.classList.add('active'); tabPend.classList.remove('active'); document.getElementById('attrControls').classList.remove('hidden'); document.getElementById('pendControls').classList.add('hidden'); initAttractors(); };
+  document.getElementById('rCount').oninput = e => { swarmN = +e.target.value; document.getElementById('vCount').textContent = swarmN; initSwarm(); };
+  document.getElementById('rT1').oninput = e => { theta1Deg = +e.target.value; document.getElementById('vT1').textContent = theta1Deg; initSwarm(); };
+  document.getElementById('rG').oninput = e => { grav = +e.target.value; document.getElementById('vG').textContent = grav.toFixed(2); };
+  document.getElementById('sAttr').onchange = e => { attrKind = e.target.value; initAttractors(); };
+  document.getElementById('rParam').oninput = e => { attrParam = +e.target.value; document.getElementById('vParam').textContent = attrParam.toFixed(1); };
+  document.getElementById('rSpin').oninput = e => { autoSpin = +e.target.value; document.getElementById('vSpin').textContent = autoSpin.toFixed(2); };
+  document.getElementById('btnReset').onclick = () => mode === 'pend' ? initSwarm() : initAttractors();
+  document.getElementById('btnPause').onclick = e => { paused = !paused; e.target.textContent = paused ? 'Resume' : 'Pause'; };
+  document.getElementById('btnMute').onclick = toggleMute;
+  document.getElementById('btnSnap').onclick = () => { const a = document.createElement('a'); a.download = `poincare_${mode}.png`; a.href = cv.toDataURL('image/png'); a.click(); };
+
+  initSwarm();
+  draw();
+})();
+</script>
+</body>
+</html>
